@@ -3085,7 +3085,7 @@
       </svg>
       <div>
         <h1>스포츠 분석 & 예측 노트</h1>
-        <p class="sub">2027.01.01 (금) · 오늘 6경기 · 최근 결과 11</p>
+        <p class="sub">2027.01.01 (금) · 오늘 6경기 · 최근 결과 16</p>
       </div>
     </div>
     <div class="head-actions">
@@ -4116,8 +4116,78 @@ const MATCHES = [
   }
 ];
 
-/* 최근 결과 (12/31 배구·KBL · 12/30~31 EPL 18R) */
+/* 최근 결과 (1/1 배구·농구 5경기 · 12/31 배구·KBL · 12/30~31 EPL 18R) */
 const RESULTS = [
+  {
+    type: 'result',
+    id: 'res-20270101-kal-sam',
+    tab: 'recent',
+    sport: 'volleyball',
+    league: 'V-리그 남자',
+    when: '1/1 (금)',
+    home: { name: '대한항공', score: '3', emblem: 'emblems/korean-air-jumbos.svg' },
+    away: { name: '삼성화재', score: '0', emblem: 'emblems/samsung-bluefangs.svg' },
+    lines: [
+      '세트 25-21, 25-16, 25-23 · 총 135점',
+      '세트 합계 대한항공 75점 · 삼성화재 60점'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270101-db-lg',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'KBL',
+    when: '1/1 (금)',
+    home: { name: '원주 DB', score: '93', emblem: 'emblems/wonju-db-promy.png' },
+    away: { name: '창원 LG', score: '89', emblem: 'emblems/changwon-lg-sakers.png' },
+    lines: [
+      '쿼터 12-25, 32-21, 28-16, 21-27 · 총 182점',
+      '원주 DB 93점 · 창원 LG 89점'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270101-gs-soop',
+    tab: 'recent',
+    sport: 'volleyball',
+    league: 'V-리그 여자',
+    when: '1/1 (금)',
+    home: { name: 'GS칼텍스', score: '2', emblem: 'emblems/gs-caltex-kixx.svg' },
+    away: { name: 'SOOP', score: '3', emblem: 'emblems/soop-supers.svg' },
+    lines: [
+      '세트 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점',
+      'GS칼텍스 105점 · SOOP 89점 — 총득점은 GS가 앞섰으나 세트 스코어 2-3'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270101-woori-kb',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'WKBL',
+    when: '1/1 (금)',
+    home: { name: '우리은행', score: '72', emblem: 'emblems/asan-woori-bank.png' },
+    away: { name: 'KB스타즈', score: '60', emblem: 'emblems/cheongju-kb-stars.png' },
+    lines: [
+      '쿼터 21-8, 14-18, 23-20, 14-14 · 총 132점',
+      '우리은행 72점 · KB스타즈 60점'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270101-mobis-sk',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'KBL',
+    when: '1/1 (금)',
+    home: { name: '현대모비스', score: '98', emblem: 'emblems/ulsan-hyundai-mobis.png' },
+    away: { name: '서울 SK', score: '73', emblem: 'emblems/seoul-sk-knights.png' },
+    lines: [
+      '쿼터 23-19, 28-16, 26-19, 21-19 · 총 171점',
+      '현대모비스 98점 · 서울 SK 73점'
+    ]
+  },
   {
     type: 'result',
     id: 'res-20261231-wori-hyundai',
@@ -6506,7 +6576,13 @@ const UPD_KEYWORDS = [
 ];
 const updateState = { pushes: [], seen: {}, loaded: false };
 if (!window.SPORTS_NOTE_UPDATE_META) {
-  window.SPORTS_NOTE_UPDATE_META = { version: "2027-01-01-v9", tabs: [], matchIds: [], message: "" };
+  /* v11: 오늘(1/1) 5경기 최종 결과 반영 공지 — ★ 내 픽 + 최근 결과(res→recent) + 해당 경기 카드에 `!` 표시 */
+  window.SPORTS_NOTE_UPDATE_META = {
+    version: "2027-01-01-1900-v11",
+    tabs: ["picks", "res"],
+    matchIds: ["vb-20270101-gs-soop", "wkbl-20270101-woori-kb", "kbl-20270101-mobis-sk"],
+    message: "오늘(1/1) 배구·농구 5경기 최종 결과가 반영됐어요."
+  };
 }
 
 function updDotHtml() {
@@ -6845,7 +6921,24 @@ initUpdateIndicators();
     } catch (e) {}
   }
 
+  function refreshServiceWorkers() {
+    try {
+      if (typeof navigator === 'undefined' || !navigator || !navigator.serviceWorker) return;
+      if (typeof navigator.serviceWorker.getRegistrations !== 'function') return;
+      Promise.resolve(navigator.serviceWorker.getRegistrations()).then(function (rs) {
+        (rs || []).forEach(function (r) {
+          try {
+            if (!r || typeof r.update !== 'function') return;
+            var p = r.update();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          } catch (e) {}
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   try { clearUnreadAppBadge(); } catch (e) {}
+  try { refreshServiceWorkers(); } catch (e) {}
   try { window.addEventListener('focus', clearUnreadAppBadge); } catch (e) {}
   try {
     document.addEventListener('visibilitychange', function () {
