@@ -3546,6 +3546,107 @@
   }
   .tf-abs-pill.is-out { background: var(--tf-out-bg); color: var(--tf-out-ink); }
   .tf-abs-pill.is-q { background: var(--tf-q-bg); color: var(--tf-q-ink); }
+
+  /* v14: 인앱 브라우저(카카오톡·네이버 등) 열기 안내 팝업 — 2번째 스타일 블록에만 추가 */
+  .inapp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .55);
+    box-sizing: border-box;
+  }
+  .inapp-modal-backdrop.open {
+    display: flex;
+    animation: push-modal-fade .16s ease-out;
+  }
+  .inapp-modal {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 22px 18px 16px;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    color: var(--text);
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .28), 0 2px 8px rgba(0, 0, 0, .12);
+    animation: push-modal-rise .2s ease-out;
+  }
+  .inapp-modal-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .inapp-modal-icon .glyph { width: 26px; height: 26px; }
+  .inapp-modal-title {
+    margin: 0 0 8px;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -.01em;
+    color: var(--text);
+    word-break: keep-all;
+  }
+  .inapp-modal-msg {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -.01em;
+    color: var(--quiet);
+    word-break: keep-all;
+  }
+  .inapp-modal-url {
+    display: block;
+    margin: 0 0 14px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(138, 144, 153, .35);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: left;
+    word-break: break-all;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .inapp-modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .inapp-modal-btn {
+    flex: 1 1 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .inapp-modal-btn:active { transform: scale(.97); }
+  .inapp-modal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .inapp-modal-copy { background: #1E3A8A; color: #FFFFFF; }
+  .inapp-modal-close { background: var(--fill); color: var(--quiet); }
+  @media (prefers-color-scheme: dark) {
+    .inapp-modal-copy { background: var(--accent); color: #101114; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inapp-modal-backdrop.open, .inapp-modal { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -3649,6 +3750,22 @@
     <div class="push-modal-actions">
       <button type="button" class="push-modal-btn push-modal-later" id="pushPromptCancel">다음에</button>
       <button type="button" class="push-modal-btn push-modal-accept" id="pushPromptAccept">알림 받기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v14: 인앱 브라우저(카카오톡·네이버 등)에서 알림을 누르면 다른 브라우저로 열도록 안내 -->
+<div class="inapp-modal-backdrop" id="inappModal" aria-hidden="true">
+  <div class="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="inappModalTitle" aria-describedby="inappModalMsg">
+    <div class="inapp-modal-icon" aria-hidden="true">
+      <svg class="glyph"><use href="#glyph-share"></use></svg>
+    </div>
+    <p class="inapp-modal-title" id="inappModalTitle">인앱 브라우저에서는 알림을 켤 수 없어요</p>
+    <p class="inapp-modal-msg" id="inappModalMsg">오른쪽 메뉴 → 다른 브라우저로 열기 또는 아래 주소 복사로 Chrome·삼성 인터넷에서 열어 주세요</p>
+    <span class="inapp-modal-url" id="inappModalUrl"></span>
+    <div class="inapp-modal-actions">
+      <button type="button" class="inapp-modal-btn inapp-modal-close" id="inappCloseBtn">닫기</button>
+      <button type="button" class="inapp-modal-btn inapp-modal-copy" id="inappCopyBtn">주소 복사</button>
     </div>
   </div>
 </div>
@@ -7141,6 +7258,7 @@ function turnPushOn() {
   const os = oneSignalPush.sdk;
   const sub = os && os.User && os.User.PushSubscription;
   if (!sub || typeof sub.optIn !== 'function') {
+    if (isInAppBrowser()) { openInAppGuide(); return; }
     pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
     return;
   }
@@ -7179,12 +7297,14 @@ function turnPushOn() {
 function requestPush() {
   try {
     if (oneSignalPush.busy) return;
+    if (isInAppBrowser()) { openInAppGuide(); return; }
     if (oneSignalPush.optedIn) { turnPushOff(); return; }
     if (oneSignalPush.denied || (typeof Notification !== 'undefined' && Notification.permission === 'denied')) {
       pushToast('브라우저에서 알림이 차단돼 있어요. 주소창 옆 사이트 설정에서 알림을 허용해 주세요.');
       return;
     }
     if (!oneSignalPush.ready) {
+      if (isInAppBrowser()) { openInAppGuide(); return; }
       pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
       return;
     }
@@ -7298,6 +7418,7 @@ function requestPushPermission() {
       return;
     }
     syncPushStateFromSdk();
+    if (isInAppBrowser()) { openInAppGuide(); return; }
     pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
   } catch (e) {
     syncPushStateFromSdk();
@@ -7328,6 +7449,132 @@ function bindPushPrompt() {
     if (!ev) return;
     const key = ev.key;
     if ((key === 'Escape' || key === 'Esc') && isPushPromptOpen()) closePushPrompt();
+    if ((key === 'Escape' || key === 'Esc') && isInAppGuideOpen()) closeInAppGuide();
+  });
+}
+
+/* ---------- v14: 인앱 브라우저(카카오톡·네이버 등) 대응 ----------
+   - 카카오톡(/KAKAOTALK/i): 세션당 한 번(sessionStorage pub:inapp:auto) 외부 브라우저 열기를 시도하고,
+     계속 카카오톡 안에 있으면 다른 브라우저로 여는 방법을 토스트로 안내합니다.
+   - 네이버 등 인앱 브라우저(/NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i): 알림을 누르거나
+     OneSignal 준비 전이면 '알림 기능을 불러오는 중이에요' 대신 다른 브라우저 열기 안내 팝업을 띄웁니다.
+   - 일반 Chrome / Safari / 삼성 인터넷에서는 아무 동작도 하지 않습니다. */
+const INAPP_KAKAO_RE = /KAKAOTALK/i;
+const INAPP_ETC_RE = /NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i;
+const INAPP_AUTO_KEY = 'inapp:auto';
+
+function inAppUserAgent() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator && typeof navigator.userAgent === 'string') return navigator.userAgent;
+  } catch (e) {}
+  return '';
+}
+function isKakaoInApp() { return INAPP_KAKAO_RE.test(inAppUserAgent()); }
+function isOtherInApp() { return INAPP_ETC_RE.test(inAppUserAgent()); }
+function isInAppBrowser() { return isKakaoInApp() || isOtherInApp(); }
+function inAppPageUrl() {
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.href === 'string' && location.href) return location.href;
+  } catch (e) {}
+  return '';
+}
+
+/* 카카오톡: 세션당 한 번 외부 브라우저 열기 시도, 계속 안에 있으면 수동 안내 토스트 */
+function tryKakaoExternalOnce() {
+  if (!isKakaoInApp()) return false;
+  if (ssGet(INAPP_AUTO_KEY)) return false;
+  ssSet(INAPP_AUTO_KEY, '1');
+  const url = inAppPageUrl();
+  try {
+    if (typeof location !== 'undefined' && location) {
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function kakaoStayFallbackNotice() {
+  try {
+    setTimeout(function () {
+      try {
+        if (typeof document !== 'undefined' && document && document.visibilityState === 'hidden') return;
+      } catch (e) {}
+      pushToast('카카오톡 안에서 열려 있어요. 오른쪽 메뉴(⋯) → 다른 브라우저로 열기로 열어 주세요.');
+    }, 900);
+  } catch (e) {}
+}
+function initInAppBrowser() {
+  if (!isKakaoInApp()) return;
+  if (tryKakaoExternalOnce()) kakaoStayFallbackNotice();
+}
+
+/* 인앱 브라우저 안내 팝업 */
+function isInAppGuideOpen() {
+  const modal = document.getElementById('inappModal');
+  return !!(modal && modal.classList && modal.classList.contains('open'));
+}
+function openInAppGuide() {
+  const modal = document.getElementById('inappModal');
+  if (!modal) return;
+  const urlEl = document.getElementById('inappModalUrl');
+  if (urlEl) urlEl.textContent = inAppPageUrl();
+  if (modal.classList) modal.classList.add('open');
+  if (modal.setAttribute) modal.setAttribute('aria-hidden', 'false');
+  const copy = document.getElementById('inappCopyBtn');
+  if (copy && typeof copy.focus === 'function') {
+    try { copy.focus(); } catch (e) {}
+  }
+}
+function closeInAppGuide() {
+  const modal = document.getElementById('inappModal');
+  if (!modal) return;
+  if (modal.classList) modal.classList.remove('open');
+  if (modal.setAttribute) modal.setAttribute('aria-hidden', 'true');
+}
+function copyInAppUrl() {
+  const url = inAppPageUrl();
+  function done() { pushToast('주소를 복사했어요. Chrome·삼성 인터넷 주소창에 붙여 넣어 열어 주세요.'); }
+  function fallback() {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); } catch (e) {}
+      ta.select();
+      try { ta.setSelectionRange(0, url.length); } catch (e) {}
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    if (ok) done();
+    else pushToast('주소가 복사되지 않았어요. 주소를 길게 눌러 직접 복사해 주세요.');
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(url)).then(done).catch(fallback);
+      return;
+    }
+  } catch (e) {}
+  fallback();
+}
+function bindInAppGuide() {
+  const modal = document.getElementById('inappModal');
+  const copy = document.getElementById('inappCopyBtn');
+  const close = document.getElementById('inappCloseBtn');
+  if (copy) copy.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    copyInAppUrl();
+  });
+  if (close) close.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    closeInAppGuide();
+  });
+  if (modal) modal.addEventListener('click', function (ev) {
+    if (ev && ev.target === modal) closeInAppGuide();
   });
 }
 
@@ -7361,13 +7608,13 @@ const UPD_KEYWORDS = [
 ];
 const updateState = { pushes: [], seen: {}, loaded: false };
 if (!window.SPORTS_NOTE_UPDATE_META) {
-  /* v12: 팀별 핵심 요약 개편 · 2026-27 개인 순위 배지 + 오늘(1/1) 5경기 최종 결과 반영 공지
+  /* v14: 카카오톡·네이버 인앱 브라우저 열기 안내 추가 공지
      — 배구(vb)·농구(bb) 탭 + ★ 내 픽(picks) + 최근 결과(res→recent) + 해당 5경기 카드에 `!` 표시 */
   window.SPORTS_NOTE_UPDATE_META = {
-    version: "2027-01-01-2030-v12",
+    version: "2027-01-01-2120-v14",
     tabs: ["vb", "bb", "picks", "res"],
     matchIds: ["vb-20270101-kal-sam", "vb-20270101-gs-soop", "kbl-20270101-db-lg", "wkbl-20270101-woori-kb", "kbl-20270101-mobis-sk"],
-    message: "팀별 핵심 요약·개인 순위 배지 및 오늘(1/1) 최종 결과가 반영됐어요."
+    message: "카톡·네이버 앱에서 열릴 때 브라우저 전환 안내를 추가했어요."
   };
 }
 
@@ -7654,6 +7901,8 @@ function initUpdateIndicators() {
 bindRefreshBtn();
 bindPushBtn();
 bindPushPrompt();
+bindInAppGuide();
+initInAppBrowser();
 bindTopPicksBtn();
 bindFooterActions();
 render();
