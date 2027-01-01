@@ -3673,6 +3673,710 @@
     .inapp-url-link { color: #93B4FF; border-color: #93B4FF; }
     .inapp-modal-open { background: var(--accent); color: #101114; }
   }
+
+  /* ===== v16: 개인용 개편 반영 (헤더·탭 간격 · 나노 스코어판 · KP · H2H · 직전 지표) ===== */
+  /* v16: 개인용 헤더·탭 간격 개편 반영 — 헤더 컴팩트 상단 정렬 · ★ 내 픽 확대 · 탭 아래 여백 축소 */
+  header {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .head-actions {
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 1px;
+  }
+  .push-btn,
+  #refreshBtn {
+    flex: 0 0 auto;
+    position: relative;
+    min-height: 30px;
+    margin-top: 1px;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .push-btn .glyph,
+  #refreshBtn .glyph { width: 13px; height: 13px; }
+  /* 보이는 높이는 30px 알약 그대로, 손가락 탭 영역만 44px 로 넓힘 (레이아웃 영향 0) */
+  .push-btn::after,
+  #refreshBtn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .top-picks-bar { margin: 0 0 5px; }
+  .top-picks-btn {
+    min-width: 152px;
+    min-height: 36px;
+    padding: 6px 20px;
+  }
+  /* 보이는 높이는 36px 알약 그대로, 손가락 탭 영역만 44px 로 넓힘 (레이아웃 영향 0) */
+  .top-picks-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .tabs { margin-bottom: 5px; }
+  .filters { margin-bottom: 6px; }
+  .filters[hidden] { display: none; }
+  .match-strip { margin-bottom: 6px; }
+
+  /* ---- 최근 양팀 맞대결 (H2H) 축소 — 개인용 v16 그대로 ---- */
+  /* ---- Recent head-to-head (IMG_4698 middle) ---- */
+  .h2h-table {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .h2h-match {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-top: 1px solid var(--fill);
+    min-width: 0;
+  }
+  .h2h-match:first-child { border-top: 0; padding-top: 1px; }
+  .h2h-match:last-child { padding-bottom: 1px; }
+  .h2h-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .h2h-side {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .h2h-side.left { justify-content: flex-end; }
+  .h2h-side.right { justify-content: flex-start; }
+  .h2h-team {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .h2h-side.left .h2h-team { text-align: right; }
+  .h2h-emblem {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+  .h2h-score {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+    flex: 0 0 auto;
+  }
+  .h2h-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 50px;
+    text-align: center;
+  }
+  .h2h-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .h2h-round {
+    font-size: 9px;
+    color: var(--quiet);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .h2h-sub {
+    margin: 0;
+    font-size: 10.5px;
+    color: var(--quiet);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* ---- 키 플레이어 VS 축소 — 개인용 v16 그대로 ---- */
+  /* ---- Key player VS (IMG_4699, compact IMG_4714) ---- */
+  .kp-title {
+    margin: -4px 0 -8px;
+    font-size: 13px;
+  }
+  .kp {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .kp-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 5px;
+    min-width: 0;
+  }
+  .kp-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  /* 전 종목 공용 — 축구·배구·농구 모두 같은 상자(390px: 62→52px, 360px: 61.2→50.4px) */
+  .kp-photo {
+    width: clamp(46px, 14vw, 52px);
+    height: clamp(46px, 14vw, 52px);
+    object-fit: cover;
+    object-position: 50% 18%;
+    border-radius: 10px;
+    background: var(--fill);
+    flex: 0 0 auto;
+  }
+  .kp-photo.avatar { object-fit: contain; }
+  .kp-name {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    line-height: 1.25;
+    text-align: center;
+    min-width: 0;
+  }
+  .kp-sub {
+    font-size: 9.5px;
+    color: var(--quiet);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .kp-vs {
+    padding-bottom: 15px;
+    font-size: 12px;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--faint);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .kp-divider {
+    display: flex;
+    height: 2px;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .kp-divider .h { flex: 1 1 0; background: var(--bar-home); }
+  .kp-divider .a { flex: 1 1 0; background: var(--bar-away); }
+  .kp-rows {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .kp-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0;
+    border-top: 1px solid var(--fill);
+    min-width: 0;
+  }
+  .kp-row:first-child { border-top: 0; }
+  .kp-val {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .kp-row .kp-val.home { text-align: right; }
+  .kp-row .kp-val.away { text-align: left; }
+  .kp-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .kp-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0;
+    border-top: 1px solid var(--fill);
+    min-width: 0;
+  }
+  .kp-metric:first-child { border-top: 0; padding-top: 1px; }
+  .kp-metric .kp-row { padding: 0; border-top: 0; }
+  .kp-val-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .kp-val-wrap.home { justify-content: flex-end; }
+  .kp-val-wrap.away { justify-content: flex-start; }
+  .kp-rank {
+    flex: 0 0 auto;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .kp-rank.top1 { background: var(--accent-bg); color: var(--accent); }
+  .kp-rank.unknown { background: transparent; padding: 1px 2px; }
+  .kp-leader {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .kp-leader-crown { font-size: 9.5px; line-height: 1; }
+  .kp-note {
+    margin: -1px 0 0;
+    font-size: 10px;
+    color: var(--quiet);
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  /* ---- 내 픽 조합 카드 초소형 스코어판 + 상태 알약·중계 링크 ---- */
+  .group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .group-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 28px;
+    padding: 3px 6px;
+    border-radius: 9px;
+    background: var(--fill);
+    min-width: 0;
+  }
+  .group-item.has-score { padding-bottom: 4px; }
+  .group-item-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 22px;
+    min-width: 0;
+  }
+  .group-score-sep {
+    height: 1px;
+    margin: 3px 0 0;
+    background: var(--calc-line);
+  }
+  .group-embs {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .group-emblem {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    display: block;
+  }
+  .group-item-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .group-match {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 5px;
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .group-match-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .group-match-tags {
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 4px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* '팀 vs 팀' 오른쪽 — 상태 알약(● 진행중 · 경기종료) 먼저, 컴팩트 중계 링크 알약이 그 뒤 */
+  .group-item {
+    --gi-link-bg: #EAF0FF;
+    --gi-link-line: #C7D7FE;
+    --gi-link-ink: #1D4ED8;
+    --gi-final-bg: #E2E8F0;
+    --gi-final-ink: #334155;
+  }
+  @media (prefers-color-scheme: dark) {
+    .group-item {
+      --gi-link-bg: #1E2A44;
+      --gi-link-line: #33415C;
+      --gi-link-ink: #93B4FF;
+      --gi-final-bg: #334155;
+      --gi-final-ink: #E2E8F0;
+    }
+  }
+  .gi-live-link {
+    flex: 0 0 auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border: 1px solid var(--gi-link-line);
+    border-radius: 999px;
+    background: var(--gi-link-bg);
+    color: var(--gi-link-ink);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  /* 보이는 높이는 9px 알약 그대로, 손가락 탭 영역만 44px 로 넓힘 (레이아웃 영향 0) */
+  .gi-live-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .gi-live-link:active { transform: scale(.96); }
+  .gi-live-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .gi-state {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px 1px 4px;
+    border-radius: 999px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  /* 진행중 — 선명한 크림슨 알약 + 흰 글씨 bold 8.5px + 맥동 점 (흰 글씨 대비 4.83:1) */
+  .gi-state.is-live {
+    background: #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(185, 28, 28, .3);
+  }
+  .gi-state.is-live i {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .28);
+    animation: gi-live-pulse 1.5s ease-in-out infinite;
+  }
+  /* 경기종료 — 차분한 슬레이트 알약 (라이트 #E2E8F0/#334155 · 다크 #334155/#E2E8F0, 8.40:1) */
+  .gi-state.is-final {
+    padding: 1px 6px;
+    background: var(--gi-final-bg);
+    color: var(--gi-final-ink);
+    box-shadow: inset 0 0 0 1px rgba(51, 65, 85, .14);
+  }
+  @media (prefers-color-scheme: dark) {
+    .gi-state.is-live {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 1px 6px rgba(220, 38, 38, .5);
+    }
+    .gi-state.is-final {
+      box-shadow: inset 0 0 0 1px rgba(226, 232, 240, .14);
+    }
+  }
+  @keyframes gi-live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.78); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gi-state.is-live i { animation: none; }
+  }
+  /* ---------- 내 픽 조합 카드 전용 나노 스코어판 (배지 스케일 · 라이트 슬레이트-화이트 / 다크 네이비-슬레이트) ---------- */
+  .ls {
+    --ls-bg: #FFFFFF;
+    --ls-border: #E2E8F0;
+    --ls-line: #E2E8F0;
+    --ls-head-bg: #F1F5F9;
+    --ls-head-ink: #475569;
+    --ls-emb-bg: #F8FAFC;
+    --ls-win-h-bg: #FEE2E2; --ls-win-h-ink: #991B1B;
+    --ls-win-a-bg: #E0F2FE; --ls-win-a-ink: #075985;
+    --ls-lose-bg: #F1F5F9; --ls-lose-ink: #526074;
+    --ls-total-bg: #EEF2FF; --ls-total-ink: #3730A3;
+    --ls-leader-bg: #FEF3C7; --ls-leader-ink: #92400E;
+    --ls-grand-bg: #1E293B; --ls-grand-ink: #FFFFFF;
+    --ls-grand-head-ink: #CBD5E1;
+    --ls-fb-bg: #F8FAFC;
+    --ls-fb-period-ink: #334155;
+    --ls-fb-sep: #64748B;
+    --ls-fb-live: #DC2626;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+    padding: 2px 3px 1px;
+    border: 1px solid var(--ls-border);
+    border-radius: 4px;
+    background: var(--ls-bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    .ls {
+      --ls-bg: #1A1F2B;
+      --ls-border: #2E384C;
+      --ls-line: #2E384C;
+      --ls-head-bg: #232938;
+      --ls-head-ink: #A5B1C4;
+      --ls-emb-bg: #1E2433;
+      --ls-win-h-bg: #3B1D22; --ls-win-h-ink: #FCA5A5;
+      --ls-win-a-bg: #14304A; --ls-win-a-ink: #7DD3FC;
+      --ls-lose-bg: #232938; --ls-lose-ink: #9AA7B8;
+      --ls-total-bg: #232938; --ls-total-ink: #C7D2FE;
+      --ls-leader-bg: #3A2E12; --ls-leader-ink: #FCD34D;
+      --ls-grand-bg: #334155; --ls-grand-ink: #FFFFFF;
+      --ls-grand-head-ink: #CBD5E1;
+      --ls-fb-bg: #232938;
+      --ls-fb-period-ink: #E2E8F0;
+      --ls-fb-sep: #94A3B8;
+      --ls-fb-live: #F87171;
+    }
+  }
+  .ls-board {
+    display: flex;
+    gap: 1px;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--ls-line);
+    box-shadow: 0 0 0 1px var(--ls-line);
+  }
+  .ls-grid {
+    flex: 0 0 auto;
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    background: var(--ls-line);
+  }
+  .ls-cell,
+  .ls-total,
+  .ls-hcell,
+  .ls-emb,
+  .ls-div,
+  .ls-grand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .ls-cell,
+  .ls-total {
+    min-height: 13px;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ls-cell { padding: 1px 3px; }
+  .ls-cell.is-h { background: var(--ls-lose-bg); color: var(--ls-lose-ink); }
+  .ls-cell.is-a { background: var(--ls-lose-bg); color: var(--ls-lose-ink); }
+  .ls-cell.is-h.is-win { background: var(--ls-win-h-bg); color: var(--ls-win-h-ink); }
+  .ls-cell.is-a.is-win { background: var(--ls-win-a-bg); color: var(--ls-win-a-ink); }
+  .ls-cell.is-empty { color: var(--ls-lose-ink); }
+  .ls-total {
+    padding: 1px 2px;
+    font-size: 8.5px;
+    background: var(--ls-total-bg);
+    color: var(--ls-total-ink);
+  }
+  .ls-total.is-leader { background: var(--ls-leader-bg); color: var(--ls-leader-ink); }
+  .ls-hcell {
+    min-height: 9px;
+    background: var(--ls-head-bg);
+    color: var(--ls-head-ink);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  /* 매치 줄 머리 — 빨강/파랑 점 대신 실제 팀 엠블럼(11px) */
+  .ls-emb { min-height: 13px; background: var(--ls-emb-bg); }
+  .ls-emblem {
+    display: block;
+    width: 10px;
+    height: 10px;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+  .ls-div { background: var(--ls-line); }
+  .ls-grand {
+    flex: 0 0 22px;
+    flex-direction: column;
+    background: var(--ls-grand-bg);
+    color: var(--ls-grand-ink);
+  }
+  .ls-grand-head {
+    width: 100%;
+    min-height: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ls-grand-head-ink);
+    font-size: 7px;
+    font-weight: 700;
+  }
+  .ls-grand-body {
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ls-grand strong {
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .ls-fb-bar {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 15px;
+    min-height: 15px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--ls-fb-bg);
+    box-shadow: inset 0 0 0 1px var(--ls-line);
+    min-width: 0;
+    font-size: 8px;
+  }
+  .ls-fb-score {
+    min-width: 12px;
+    padding: 0 3px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .ls-fb-score.is-h { background: var(--ls-win-h-bg); color: var(--ls-win-h-ink); }
+  .ls-fb-score.is-a { background: var(--ls-win-a-bg); color: var(--ls-win-a-ink); }
+  .ls-fb-mid {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ls-fb-dot {
+    font-style: normal;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ls-fb-sep);
+  }
+  .ls-fb-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ls-fb-period-ink);
+    white-space: nowrap;
+  }
+  .ls-fb-live-dot {
+    display: block;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ls-fb-live);
+    flex: 0 0 auto;
+  }
+  .ls-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 1px;
+  }
+  .ls-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    font-size: 7px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .ls-meta .ls-sep { opacity: .65; }
+  .ls-meta .ls-upd.is-live { color: var(--ls-fb-live); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -3888,6 +4592,14 @@ const MATCHES = [
     league: 'V-리그 남자 3R',
     title: '오늘 14:00 대한항공 vs 삼성화재',
     heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 25-21, 25-16, 25-23 · 총 135점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [25, 25, 25],
+      away: [21, 16, 23],
+      url: 'https://search.naver.com/search.naver?query=%EB%8C%80%ED%95%9C%ED%95%AD%EA%B3%B5%20%EC%82%BC%EC%84%B1%ED%99%94%EC%9E%AC%20%EC%A4%91%EA%B3%84'
+    },
     lean: '대한항공 근소 우세',
     home: {
       name: '대한항공',
@@ -3898,7 +4610,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/29 · 원정 vs KB손해보험 1-3 패 (23-25, 25-22, 20-25, 23-25 · 총 188점)'],
         ['최고 활약', '정지석 19점(공격 64.29%) · 이상욱 디그 13개(수비 27회 72.22%) · 김민재 블로킹 3개'],
-        ['주요 지표', '공격 성공률 48.36% · 리시브 효율 36.47% · 블로킹 10개 · 서브 3개'],
+        ['주요 지표 (직전 경기)', '공격 성공률 48.36% · 리시브 효율 36.47% · 블로킹 10개 · 서브 3개'],
         ['주요 장면', '리시브는 앞섰으나 1·3·4세트 2~3점 차 승부처에서 범실 차(상대 19 vs 자체 25)로 5연승 마감'],
         ['주요 선수', '정지석 · 케트진스키(직전 16점 · 2R 삼성전 30점 · 서브 5) · 정한용(15점) · 김민재'],
         ['부상·결장', '부상자 0명 (K-lineup 11:30 기준) · 김규민 최근 1경기 결장(12/29 · 공식 출전 기록)']
@@ -3913,7 +4625,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/27 · 홈 vs 우리카드 3-1 승 (26-28, 25-19, 25-16, 25-23 · 총 187점)'],
         ['최고 활약 (MVP)', '호키 33점(56.86% · 평점 8.4) · 김준우 블로킹 7개(11점) · 김우진 19점'],
-        ['주요 지표', '공격 성공률 57.66% · 리시브 효율 36.36% · 블로킹 13개 · 서브 4개'],
+        ['주요 지표 (직전 경기)', '공격 성공률 57.66% · 리시브 효율 36.36% · 블로킹 13개 · 서브 4개'],
         ['주요 장면', '1세트 듀스 패배 후 2세트 이호건 세터 투입 반전, 4세트 23-23에서 김우진·김준우 연속 득점'],
         ['주요 선수', '호키(왕빈 결장 · 공격 부담 가중) · 김우진 · 김준우 · 유광우'],
         ['부상·결장', '왕빈 OUT (결장 · K-lineup 11:30 기준 · 다음 경기 복귀 예정)']
@@ -4052,6 +4764,14 @@ const MATCHES = [
     league: 'V-리그 여자 3R',
     title: '오늘 16:00 GS칼텍스 vs SOOP',
     heroTime: '오늘 16:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [19, 25, 23, 25, 13],
+      away: [25, 12, 25, 12, 15],
+      url: 'https://search.naver.com/search.naver?query=GS%EC%B9%BC%ED%85%8D%EC%8A%A4%20SOOP%20%EC%A4%91%EA%B3%84'
+    },
     lean: 'GS칼텍스 우세',
     home: {
       name: 'GS칼텍스',
@@ -4062,7 +4782,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/29 · 홈 vs 흥국생명 3-0 승 (25-17, 25-22, 25-21 · 총 135점)'],
         ['최고 활약', '실바 23점(52.63%) · 권민지 13점(61.11% · 평점 8.3) · 타나차 13점(45.83%) · 팡팡 한수진'],
-        ['주요 지표', '공격 성공률 51.65% · 리시브 효율 18.52% · 블로킹 8개 · 서브 3개 · 범실 16개 · 디그 47개'],
+        ['주요 지표 (직전 경기)', '공격 성공률 51.65% · 리시브 효율 18.52% · 블로킹 8개 · 서브 3개 · 범실 16개 · 디그 47개'],
         ['주요 장면', '3세트 14-12에서 권민지 서브 타임 등 8연속 득점으로 1시간 22분 셧아웃'],
         ['주요 선수', '실바(시즌 339점) · 타나차 · 권민지 · 김지원'],
         ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
@@ -4077,6 +4797,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/27 · 홈 vs 현대건설 3-2 승 (22-25, 18-25, 25-22, 25-21, 15-12 · 총 210점)'],
         ['최고 활약', '오드리아나 21점(5세트 6득점) · 고예림 18점(매치포인트) · 박은서 14점'],
+        ['주요 지표 (직전 경기)', '공격 성공률 40.34% · 리시브 효율 34.74% · 블로킹 7개 · 서브 7개'],
         ['주요 장면', '1·2세트 패배 뒤 세터 박수빈 재투입으로 리버스 스윕 대역전승'],
         ['주요 선수', '오드리아나 · 이즈쉬에(시즌 194점) · 고예림 · 박은서 · 박수빈'],
         ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
@@ -4221,7 +4942,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/29 · 원정 vs 헐시티 5-0 승 (총 5골 · 2.5 기준 오버)'],
         ['최고 평점 (MOTM)', '안톤 슈타흐(교체 29분 2골 · BBC 8.73 · StatCaddie 9.3) · 롱스태프 2도움'],
-        ['주요 지표', '점유율 70.9% · 슈팅 15개(유효 6개) · xG 2.05'],
+        ['주요 지표 (직전 경기)', '점유율 70.9% · 슈팅 15개(유효 6개) · xG 2.05'],
         ['주요 장면', '칼버트-르윈 PK 선제골 뒤 저스틴·엘베디 연속골, 후반 슈타흐 멀티골'],
         ['주요 선수', '칼버트-르윈(리그 11골 · 친정팀 대결) · 안톤 슈타흐 · 션 롱스태프 · 니코 엘베디'],
         ['부상·결장', '애런슨(발목) · 조셉(무릎) 결장 / 슈타흐·오카포·구드문드손 최종 체크 (Farke 12/31)']
@@ -4236,7 +4957,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/29 · 홈 vs 맨체스터 시티 0-0 무 (총 0골 · 2.5 기준 언더)'],
         ['최고 평점 (MOTM)', '제임스 가너(BBC 기자 8점) · 팬 선정 POTM 듀스버리-홀(7.51)'],
-        ['주요 지표', '점유율 42% · 슈팅 11개(유효 3개) · 맨시티 xG 0.52 봉쇄'],
+        ['주요 지표 (직전 경기)', '점유율 42% · 슈팅 11개(유효 3개)'],
         ['주요 장면', '알카라즈 슈팅이 GK 룰리 선방에 막혔고, 타르코프스키가 홀란드 헤더를 골라인 클리어링'],
         ['주요 선수', '티에르노 배리(리그 7골) · 잭 그릴리시(맨시티전 결장 후 복귀) · 제임스 가너 · 듀스버리-홀'],
         ['부상·결장', '뇌르고르(아킬레스/종아리) 결장 · 그릴리시 복귀 예상 · 징계 없음']
@@ -4352,6 +5073,14 @@ const MATCHES = [
     league: 'KBL 3라운드',
     title: '오늘 14:00 원주 DB vs 창원 LG',
     heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 12-25, 32-21, 28-16, 21-27 · 총 182점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [12, 32, 28, 21],
+      away: [25, 21, 16, 27],
+      url: 'https://search.naver.com/search.naver?query=%EC%9B%90%EC%A3%BC%20DB%20%EC%B0%BD%EC%9B%90%20LG%20%EC%A4%91%EA%B3%84'
+    },
     lean: '창원 LG 근소 우세',
     home: {
       name: '원주 DB',
@@ -4362,7 +5091,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/28 · 홈 vs 수원 KT 75-104 패 (17-35, 15-34, 23-17, 20-18 · 총 179점)'],
         ['최고 활약', '이선 알바노 24점 5리바운드 5어시스트 · 레이션 해먼즈 19점 6리바운드 · 헨리 엘런슨 17점 12리바운드'],
-        ['주요 지표', '팀 3점슛 성공률 31.3%(9위) · 리바운드 35.3개(3위) · 어시스트 17.1개(9위) · 평균 85.0득점 86.5실점'],
+        ['주요 지표 (직전 경기)', '야투 성공률 39.4%(28/71) · 팀 3점슛 성공률 23.3%(7/30) · 리바운드 35개 · 어시스트 16개'],
         ['주요 장면', 'KT전 전반에만 69점 허용(50-19까지 벌어짐) · 4연패 기간 평균 78.3득점 91.5실점, 수비 조직력 회복이 과제'],
         ['주요 선수', '이선 알바노(18.6점 6.8어시) · 헨리 엘런슨(23.9점 9.5리바) · 레이션 해먼즈(19.1점 8.7리바) · 강상재(복귀)'],
         ['부상·결장', '이채형 OUT (발·발등 인대 · 러닝 훈련 시작, 복귀 조만간 · K-lineup 11:35)']
@@ -4377,7 +5106,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/29 · 원정 vs 안양 정관장 74-76 패 (총 150점)'],
         ['최고 활약', '아셈 마레이 18점 15리바운드(복귀전) · 최형찬 15점 · 양준석 10점 7어시스트 6리바운드'],
-        ['주요 지표', '팀 3점슛 성공률 37.2%(2위) · 리바운드 34.5개(6위) · 어시스트 18.2개(7위) · 평균 84.3득점 83.5실점'],
+        ['주요 지표 (직전 경기)', '야투 성공률 41.4%(24/58) · 팀 3점슛 성공률 35.3%(12/34) · 리바운드 36개 · 어시스트 11개'],
         ['주요 장면', '정관장전 마레이 고글 복귀에도 턴오버 17개 · 종료 직전 변준형 3점·토마스 풋백에 역전패 · 3연패 기간 평균 70.7득점'],
         ['주요 선수', '아셈 마레이(16.9점 15.0리바 · 리바운드 1위) · 양홍석 12.4점 · 유기상 12.1점 · 칼 타마요 · 양준석'],
         ['부상·결장', '윤원상 OUT (사타구니 · 복귀 예상 일주일) · 홍상민 Q (종아리 · 출전 불투명)']
@@ -4502,6 +5231,14 @@ const MATCHES = [
     league: 'WKBL 4라운드',
     title: '오늘 16:00 우리은행 vs KB스타즈',
     heroTime: '오늘 16:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 21-8, 14-18, 23-20, 14-14 · 총 132점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [21, 14, 23, 14],
+      away: [8, 18, 20, 14],
+      url: 'https://search.naver.com/search.naver?query=%EC%9A%B0%EB%A6%AC%EC%9D%80%ED%96%89%20KB%EC%8A%A4%ED%83%80%EC%A6%88%20%EC%A4%91%EA%B3%84'
+    },
     lean: 'KB 근소 우세',
     home: {
       name: '우리은행',
@@ -4512,7 +5249,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/26 · 원정 vs 부산 BNK 80-67 승 (총 147점)'],
         ['최고 활약', '김단비 25점 10어시스트 9리바운드 · 강이슬 12점 11리바운드 · 변하정 12점(3점 4개) · 이명관 12점 7리바운드'],
-        ['주요 지표', '평균 63.9득점 63.0실점 · 리바운드 34.1개(4위) · 어시스트 14.1개(6위) · 3점슛 성공률 26.7%(6위)'],
+        ['주요 지표 (직전 경기)', '야투 성공률 46.8%(29/62) · 팀 3점슛 성공률 37.9%(11/29) · 리바운드 39개 · 어시스트 26개'],
         ['주요 장면', 'BNK전 선발 5명 전원 두 자릿수 득점 · 3점슛 11개 성공 · 5할 승률 회복 후 5일 휴식'],
         ['주요 선수', '김단비(16.1점 9.3리바 4.4어시) · 강이슬(15.6점 5.8리바) · 카타야마 나나(10.1점 2.8어시) · 이명관'],
         ['부상·결장', '이민지 OUT(무릎 장기) · 후지모토 마코 OUT(시즌 아웃) · 한연우 OUT(무릎)']
@@ -4527,7 +5264,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/27 · 홈 vs 인천 신한은행 77-67 승 (총 144점)'],
         ['최고 활약', '박지수 14점 14리바운드 8어시스트 6블록 · 송윤하 16점 9리바운드 · 허예은·사카이 사라·나윤정 두 자릿수'],
-        ['주요 지표', '평균 67.8득점 66.2실점 · 리바운드 37.2개(1위) · 어시스트 16.9개(5위) · 3점슛 성공률 27.9%(5위)'],
+        ['주요 지표 (직전 경기)', '야투 성공률 43.1%(28/65) · 팀 3점슛 성공률 32.0%(8/25) · 리바운드 37개 · 어시스트 21개'],
         ['주요 장면', '12/26 하나은행전 54-61 패 하루 뒤 12/27 신한은행 77-67 완승 · 단독 선두 탈환 · 2개 라운드 연속 MVP 박지수'],
         ['주요 선수', '박지수(20.4점 13.9리바 4.4어시) · 허예은(12.3점 5.3어시) · 송윤하(8.4점) · 사카이 사라(7.5점 3.8어시)'],
         ['부상·결장', '윤예빈 OUT(재활 · 1월 복귀 목표) · 박지수 Q(어깨 통증 · 출전 불투명)']
@@ -4654,6 +5391,14 @@ const MATCHES = [
     league: 'KBL 3라운드',
     title: '오늘 16:30 현대모비스 vs 서울 SK',
     heroTime: '오늘 16:30',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 23-19, 28-16, 26-19, 21-19 · 총 171점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [23, 28, 26, 21],
+      away: [19, 16, 19, 19],
+      url: 'https://search.naver.com/search.naver?query=%ED%98%84%EB%8C%80%EB%AA%A8%EB%B9%84%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20SK%20%EC%A4%91%EA%B3%84'
+    },
     lean: 'SK 근소 우세',
     home: {
       name: '현대모비스',
@@ -4664,7 +5409,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/30 · 홈 vs 대구 한국가스공사 81-89 패 (총 170점)'],
         ['최고 활약', '다리우스 베즐리 29점 13리바운드 7어시스트(3점 4개) · 이우석 13점 6어시스트 · 이승현 10점 4리바운드'],
-        ['주요 지표', '팀 3점슛 성공률 35.4%(4위) · 리바운드 33.3개(8위) · 어시스트 18.2개(7위) · 평균 81.7득점 86.5실점'],
+        ['주요 지표 (직전 경기)', '야투 성공률 45.2%(33/73) · 팀 3점슛 성공률 32.1%(9/28) · 리바운드 30개 · 어시스트 21개'],
         ['주요 장면', '가스공사전 베즐리 분전에도 4쿼터 외곽 난조로 패배 · 9주 만에 복귀한 게이지 프림 6점 5리바운드(야투 3/16)'],
         ['주요 선수', '다리우스 베즐리(22.1점 10.6리바 4.9어시) · 이우석(13.2점 5.7리바) · 박무빈(8.7점 3.7어시) · 게이지 프림(복귀)'],
         ['부상·결장', '알려진 결장 없음 (K-lineup 11:35) · 베즐리·이우석·프림 복귀 완료']
@@ -4679,7 +5424,7 @@ const MATCHES = [
       facts: [
         ['직전 경기', '12/27 · 홈 vs 울산 현대모비스 79-86 패 (총 165점)'],
         ['최고 활약', '자밀 워니 29점 11리바운드 6어시스트 · 안영준 20점 · 고찬유 14점 7리바운드 7어시스트'],
-        ['주요 지표', '팀 3점슛 성공률 27.6%(10위) · 리바운드 35.3개(4위) · 어시스트 18.9개(3위) · 평균 80.4득점 80.8실점'],
+        ['주요 지표 (직전 경기)', '야투 성공률 44.3%(31/70) · 팀 3점슛 성공률 20.0%(5/25) · 리바운드 31개 · 어시스트 18개'],
         ['주요 장면', '12/27 현대모비스전 3점슛 25개 중 5개(20%) · 3쿼터 15-31 열세 · 힉스 결장으로 워니 40분 소화'],
         ['주요 선수', '자밀 워니(21.6점 11.0리바 6.6어시) · 안영준(15.2점) · 김낙현(8.5점) · 고찬유 · 최부경'],
         ['부상·결장', '아이재아 힉스 OUT(허리) · 에디 다니엘 OUT(햄스트링) · 김형빈 OUT']
@@ -5324,6 +6069,151 @@ function visibleItems() {
 
 function emblemImg(cls, src, alt) {
   return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt || '')}" loading="lazy">`;
+}
+
+/* ---------- 내 픽 조합 카드 전용 초소형 스코어판 (선택 필드 m.liveScore) — 배구 세트표 · 농구 쿼터표 · 축구 1줄 바 ---------- */
+function lsNum(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function lsSum(arr) {
+  let t = 0;
+  (arr || []).forEach(v => { const n = lsNum(v); if (n !== null) t += n; });
+  return t;
+}
+function liveSportOf(m) {
+  if (!m) return '';
+  if (m.tab === 'football') return 'fb';
+  if (m.tab === 'basketball') return 'bb';
+  if (m.tab === 'volleyball') return 'vb';
+  return '';
+}
+function liveSearchUrl(m) {
+  const h = (m && m.home && m.home.name) ? m.home.name : '';
+  const a = (m && m.away && m.away.name) ? m.away.name : '';
+  return 'https://search.naver.com/search.naver?query=' + encodeURIComponent((h + ' ' + a + ' 중계').trim());
+}
+function matchPhaseLabel(m) {
+  /* 경기 선택 스트립 라벨 — 미니 스코어판을 내 픽 조합 카드로 옮기면서 원래의 '예정' 그대로 */
+  return '예정';
+}
+function heroStatusLabel(m) {
+  /* 경기 상세 히어로 상태 필 — 원래의 '경기전' 그대로 */
+  return '경기전';
+}
+function liveQuarterLabel(i) {
+  if (i < 4) return (i + 1) + 'Q';
+  return (i === 4) ? 'OT' : ((i - 3) + 'OT');
+}
+function liveCellRow(side, mine, other, n, splitAt) {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    if (splitAt && i === splitAt) out += '<span class="ls-div" aria-hidden="true"></span>';
+    const v = (i < mine.length) ? mine[i] : null;
+    const ov = (i < other.length) ? other[i] : null;
+    if (v === null) {
+      out += `<span class="ls-cell is-${side} is-empty" aria-hidden="true">–</span>`;
+      continue;
+    }
+    const win = (ov !== null && v > ov);
+    out += `<span class="ls-cell is-${side}${win ? ' is-win' : ''}">${esc(String(v))}</span>`;
+  }
+  return out;
+}
+function isLiveMatch(m) {
+  return !!(m && m.liveScore && typeof m.liveScore === 'object' && m.liveScore.state === 'live');
+}
+/* 상태 알약 — live: ● 진행중(크림슨) · final: 경기종료(슬레이트) */
+function liveStatePill(m) {
+  const ls = m && m.liveScore;
+  if (!ls || typeof ls !== 'object') return '';
+  if (ls.state === 'live') return `<span class="gi-state is-live" data-gi-state="live"><i aria-hidden="true"></i>진행중</span>`;
+  return `<span class="gi-state is-final" data-gi-state="final">경기종료</span>`;
+}
+/* '팀 vs 팀' → 상태 알약 뒤에 놓는 컴팩트 중계 링크 알약 */
+function liveWatchLink(m) {
+  const ls = m && m.liveScore;
+  const url = (ls && ls.url) ? String(ls.url) : liveSearchUrl(m);
+  return `<a class="gi-live-link" href="${esc(url)}" target="_blank" rel="noopener">실시간 중계 보기</a>`;
+}
+function renderCompactComboScore(m) {
+  const ls = m && m.liveScore;
+  if (!ls || typeof ls !== 'object') return '';
+  const sport = liveSportOf(m);
+  if (!sport) return '';
+  const state = ls.state === 'live' ? 'live' : 'final';
+  const hName = (m.home && m.home.name) ? m.home.name : '홈';
+  const aName = (m.away && m.away.name) ? m.away.name : '원정';
+  const hEmb = (m.home && m.home.emblem) ? m.home.emblem : '';
+  const aEmb = (m.away && m.away.emblem) ? m.away.emblem : '';
+  const upd = ls.updatedAt ? String(ls.updatedAt) : (state === 'live' ? '실시간' : '종료');
+  const updCls = state === 'live' ? ' is-live' : '';
+  const stateTxt = state === 'live' ? '진행 중' : '종료';
+  let board = '';
+  let aria = '';
+
+  if (sport === 'fb') {
+    const hs = lsNum(ls.homeScore);
+    const as = lsNum(ls.awayScore);
+    if (hs === null || as === null) return '';
+    const period = ls.period ? String(ls.period) : stateTxt;
+    const liveDot = state === 'live' ? '<i class="ls-fb-live-dot" aria-hidden="true"></i>' : '';
+    aria = `${hName} ${hs} 대 ${as} ${aName} · ${period} · ${stateTxt}`;
+    board = `<div class="ls-fb-bar" data-ls-fb="1">
+        <span class="ls-fb-score is-h" data-ls-fb-score="home">${esc(String(hs))}</span>
+        <span class="ls-fb-mid"><i class="ls-fb-dot" aria-hidden="true">·</i><span class="ls-fb-period" data-ls-fb-period="1">${liveDot}${esc(period)}</span><i class="ls-fb-dot" aria-hidden="true">·</i></span>
+        <span class="ls-fb-score is-a" data-ls-fb-score="away">${esc(String(as))}</span>
+      </div>`;
+  } else if (sport === 'vb' || sport === 'bb') {
+    const home = (Array.isArray(ls.home) ? ls.home : []).map(lsNum);
+    const away = (Array.isArray(ls.away) ? ls.away : []).map(lsNum);
+    const hasAny = home.some(v => v !== null) || away.some(v => v !== null);
+    if (!hasAny) return '';
+    let n = Math.max(home.length, away.length);
+    if (sport === 'bb' && n < 4) n = 4;
+    const hs = lsSum(home), as = lsSum(away), grand = hs + as;
+    const leadH = hs > as, leadA = as > hs;
+    if (sport === 'vb') {
+      const cols = `12px repeat(${n}, 16px) 22px`;
+      let head = '<span class="ls-hcell" aria-hidden="true"></span>';
+      for (let i = 0; i < n; i++) head += `<span class="ls-hcell" aria-hidden="true">${i + 1}</span>`;
+      head += '<span class="ls-hcell" aria-hidden="true">합계</span>';
+      aria = `${hName} 대 ${aName} 세트별 점수 · ${hName} ${home.filter(v => v !== null).join(' ')} 합계 ${hs} · ${aName} ${away.filter(v => v !== null).join(' ')} 합계 ${as} · 총점 ${grand} · ${stateTxt}`;
+      board = `<div class="ls-board" data-ls-board="vb">
+        <div class="ls-grid" style="grid-template-columns:${cols}">
+          ${head}
+          <span class="ls-emb is-h" aria-hidden="true">${emblemImg('ls-emblem', hEmb, '')}</span>${liveCellRow('h', home, away, n)}<span class="ls-total${leadH ? ' is-leader' : ''}" data-ls-total="home">${hs}</span>
+          <span class="ls-emb is-a" aria-hidden="true">${emblemImg('ls-emblem', aEmb, '')}</span>${liveCellRow('a', away, home, n)}<span class="ls-total${leadA ? ' is-leader' : ''}" data-ls-total="away">${as}</span>
+        </div>
+        <div class="ls-grand" data-ls-grand="1"><span class="ls-grand-head" aria-hidden="true">총점</span><span class="ls-grand-body"><strong>${grand}</strong></span></div>
+      </div>`;
+    } else {
+      const rest = n - 2;
+      const cols = `12px repeat(2, 16px) 3px repeat(${rest}, 16px)`;
+      let head = '<span class="ls-hcell" aria-hidden="true"></span>';
+      for (let i = 0; i < n; i++) {
+        if (i === 2) head += '<span class="ls-div is-head" aria-hidden="true"></span>';
+        head += `<span class="ls-hcell" aria-hidden="true">${esc(liveQuarterLabel(i))}</span>`;
+      }
+      aria = `${hName} 대 ${aName} 쿼터별 점수 · ${hName} ${home.filter(v => v !== null).join(' ')} · ${aName} ${away.filter(v => v !== null).join(' ')} · 총점 ${grand} · ${stateTxt}`;
+      board = `<div class="ls-board" data-ls-board="bb">
+        <div class="ls-grid" style="grid-template-columns:${cols}">
+          ${head}
+          <span class="ls-emb is-h" aria-hidden="true">${emblemImg('ls-emblem', hEmb, '')}</span>${liveCellRow('h', home, away, n, 2)}
+          <span class="ls-emb is-a" aria-hidden="true">${emblemImg('ls-emblem', aEmb, '')}</span>${liveCellRow('a', away, home, n, 2)}
+        </div>
+        <div class="ls-grand" data-ls-grand="1"><span class="ls-grand-head" aria-hidden="true">총점</span><span class="ls-grand-body"><strong>${grand}</strong></span></div>
+      </div>`;
+    }
+  }
+  if (!board) return '';
+  return `<section class="ls" data-ls-sport="${sport}" data-ls-state="${state}" aria-label="${esc(aria)}">
+      ${board}
+      <div class="ls-foot">
+        <span class="ls-meta"><span>10분마다 갱신</span><span class="ls-sep" aria-hidden="true">·</span><span class="ls-upd${updCls}">${esc(upd)}</span></span>
+      </div>
+    </section>`;
 }
 
 function renderHero(m) {
@@ -6762,15 +7652,21 @@ function renderGroupCard(x) {
     const e = it.entry;
     const res = readItemResult(it.key || e.key || '');
     const stamp = renderResultStamp(res);
-    const stampLine = stamp ? `\n      ${stamp}` : '';
+    const stampLine = stamp ? `\n        ${stamp}` : '';
     const scoreHtml = (res && res.score) ? `<span class="group-score"> · ${esc(res.score)}</span>` : '';
-    return `<div class="group-item">
-      <span class="group-embs">${emblemImg('group-emblem', m.home.emblem, '')}${emblemImg('group-emblem', m.away.emblem, '')}</span>
-      <div class="group-item-main">
-        <span class="group-match">${esc(m.home.name)} vs ${esc(m.away.name)}</span>
-        <span class="group-pick"><span class="group-market">${esc(e.market)}</span> · ${esc(e.selection)}${scoreHtml}</span>
-      </div>${stampLine}
-      <span class="group-odds">${esc(e.oddsText)}</span>
+    const statePill = liveStatePill(m);
+    const watchLink = liveWatchLink(m);
+    const compactScore = renderCompactComboScore(m);
+    const scoreBlock = compactScore ? `\n      <div class="group-score-sep" aria-hidden="true"></div>\n      ${compactScore}` : '';
+    return `<div class="group-item${compactScore ? ' has-score' : ''}" data-group-item="${esc(m.id || '')}">
+      <div class="group-item-row">
+        <span class="group-embs">${emblemImg('group-emblem', m.home.emblem, '')}${emblemImg('group-emblem', m.away.emblem, '')}</span>
+        <div class="group-item-main">
+          <span class="group-match"><span class="group-match-name">${esc(m.home.name)} vs ${esc(m.away.name)}</span><span class="group-match-tags">${statePill}${watchLink}</span></span>
+          <span class="group-pick"><span class="group-market">${esc(e.market)}</span> · ${esc(e.selection)}${scoreHtml}</span>
+        </div>${stampLine}
+        <span class="group-odds">${esc(e.oddsText)}</span>
+      </div>${scoreBlock}
     </div>`;
   }).join('');
   const c = groupCalc(g, x.entries);
@@ -7691,7 +8587,7 @@ const UPD_DB_STORE = 'meta';
 const UPD_LAST_KEY = 'lastUpdates';
 const UPD_MAX_PUSHES = 10;
 const UPD_TAB_ALIASES = {
-  vb: 'volleyball', bb: 'basketball', sc: 'football', res: 'recent',
+  epl: 'football', vb: 'volleyball', bb: 'basketball', sc: 'football', res: 'recent',
   volleyball: 'volleyball', basketball: 'basketball', football: 'football',
   recent: 'recent', picks: 'picks'
 };
@@ -7704,13 +8600,13 @@ const UPD_KEYWORDS = [
 ];
 const updateState = { pushes: [], seen: {}, loaded: false };
 if (!window.SPORTS_NOTE_UPDATE_META) {
-  /* v15: 인앱 안내 팝업 주소 클릭·외부 브라우저 열기 개선 공지
-     — 배구(vb)·농구(bb) 탭 + ★ 내 픽(picks) + 최근 결과(res→recent) + 해당 5경기 카드에 `!` 표시 */
+  /* v16: 헤더·탭 간격, 조합 카드 초소형 스코어판, 직전 경기 지표 통일 및 맞대결 축소 공지
+     — 해외축구(epl→football)·배구(vb)·농구(bb) 탭 + ★ 내 픽(picks) + 최근 결과(res→recent) + 6경기 카드에 `!` 표시 */
   window.SPORTS_NOTE_UPDATE_META = {
-    version: "2027-01-01-2135-v15",
-    tabs: ["vb", "bb", "picks", "res"],
-    matchIds: ["vb-20270101-kal-sam", "vb-20270101-gs-soop", "kbl-20270101-db-lg", "wkbl-20270101-woori-kb", "kbl-20270101-mobis-sk"],
-    message: "인앱 안내 팝업에서 주소를 누르면 바로 열리도록 개선했어요."
+    version: "2027-01-01-2300-v16",
+    tabs: ["epl", "vb", "bb", "picks", "res"],
+    matchIds: ["vb-20270101-kal-sam", "vb-20270101-gs-soop", "kbl-20270101-db-lg", "wkbl-20270101-woori-kb", "kbl-20270101-mobis-sk", "epl-20270102-lee-eve"],
+    message: "헤더·탭 간격, 조합 카드 초소형 스코어판, 직전 경기 지표 통일 및 맞대결 축소가 반영됐어요."
   };
 }
 
