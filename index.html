@@ -4584,968 +4584,1585 @@ const PLAYER_SEASON_RANKS = {
   }
 };
 
+/* 2027-01-02(토) 데이터 — 팀 배지·선수 아바타 인라인 생성(파일 수 한도 보호 · 오프라인 동작) */
+function badgeSvg(code, color, fg) {
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="' + code + '"><rect x="3" y="3" width="58" height="58" rx="16" fill="' + color + '"/><text x="32" y="41" text-anchor="middle" font-family="Pretendard, system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5" fill="' + (fg || '#FFFFFF') + '">' + code + '</text></svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function avatarSvg(name, color) {
+  var ch = String(name || '').slice(0, 1);
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" width="80" height="96" role="img" aria-label="' + name + '"><rect width="80" height="96" rx="12" fill="' + color + '"/><circle cx="40" cy="34" r="14" fill="rgba(255,255,255,0.9)"/><path d="M14 92c2-18 12-28 26-28s24 10 26 28z" fill="rgba(255,255,255,0.9)"/><text x="40" y="40" text-anchor="middle" font-family="Pretendard, system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" fill="' + color + '">' + ch + '</text></svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+const C_KEP = '#D71920';
+const C_KB = '#F5B800';
+const C_IBK = '#0B5CAD';
+const C_HK = '#E8336D';
+const C_KCC = '#1B2A5B';
+const C_KGAS = '#0B72B5';
+const C_SL = '#1E4FA3';
+const C_BNK = '#D6002B';
+const C_SH = '#0046FF';
+const C_HN = '#008485';
+const C_BHA = '#0057B8';
+const C_ESP = '#007FC8';
+const C_BAR = '#A50044';
+const C_FIO = '#5B2C83';
+const C_LAZ = '#87D8F7';
+
 const MATCHES = [
   {
     type: 'match',
-    id: 'vb-20270101-kal-sam',
+    id: 'vb-20270102-kepco-kb',
     tab: 'volleyball',
     league: 'V-리그 남자 3R',
-    title: '오늘 14:00 대한항공 vs 삼성화재',
+    title: '오늘 14:00 한국전력 vs KB손해보험',
     heroTime: '오늘 14:00',
-    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 25-21, 25-16, 25-23 · 총 135점) */
-    liveScore: {
-      state: 'final',
-      updatedAt: '종료',
-      home: [25, 25, 25],
-      away: [21, 16, 23],
-      url: 'https://search.naver.com/search.naver?query=%EB%8C%80%ED%95%9C%ED%95%AD%EA%B3%B5%20%EC%82%BC%EC%84%B1%ED%99%94%EC%9E%AC%20%EC%A4%91%EA%B3%84'
-    },
-    lean: '대한항공 근소 우세',
+    lean: '한국전력 우세',
     home: {
-      name: '대한항공',
-      emblem: 'emblems/korean-air-jumbos.svg',
-      rank: '3위 · 27점 · 9승 6패 · 세트 32/25',
-      form: ['W', 'W', 'W', 'W', 'L'],
-      formRecord: '4승 1패 · 직전 5연승 마감',
+      name: '한국전력',
+      emblem: badgeSvg('한전', C_KEP),
+      rank: '1위 · 32점 · 11승 4패 · 세트 득실률 1.727',
+      form: ['L', 'W', 'W', 'W', 'W'],
+      formRecord: '4승 1패 · 4연승',
       facts: [
-        ['직전 경기', '12/29 · 원정 vs KB손해보험 1-3 패 (23-25, 25-22, 20-25, 23-25 · 총 188점)'],
-        ['최고 활약', '정지석 19점(공격 64.29%) · 이상욱 디그 13개(수비 27회 72.22%) · 김민재 블로킹 3개'],
-        ['주요 지표 (직전 경기)', '공격 성공률 48.36% · 리시브 효율 36.47% · 블로킹 10개 · 서브 3개'],
-        ['주요 장면', '리시브는 앞섰으나 1·3·4세트 2~3점 차 승부처에서 범실 차(상대 19 vs 자체 25)로 5연승 마감'],
-        ['주요 선수', '정지석 · 케트진스키(직전 16점 · 2R 삼성전 30점 · 서브 5) · 정한용(15점) · 김민재'],
-        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준) · 김규민 최근 1경기 결장(12/29 · 공식 출전 기록)']
+        ['직전 경기', '12/30 · 홈 vs OK저축은행 3-0 승 (25-21, 26-24, 25-19 · 총 140점)'],
+        ['최고 활약', '쇼(베논) 26점(공격 성공률 68.97% · 서브 4 · 블로킹 2)'],
+        ['주요 지표 (직전 경기)', '공격 성공률 58.82% · 블로킹 6개 · 서브 6개 · 상대 범실 14개 · 리시브 효율 22.03%'],
+        ['주요 장면', 'OK저축은행전 3-0 셧아웃으로 4연승 · 승점 32로 리그 1위'],
+        ['주요 선수', '쇼(베논 · 시즌 팀 내 득점 1위 348점) · 우스만(15경기 272득점 · 공격 243 · 블로킹 13 · 서브 16) · 윤하준 · 정민수'],
+        ['부상·결장', '신영석 OUT(무릎 통증 관리 · 최근 경기 결장) · 박승수 Q(무릎 불편감 · 12/30 OK저축은행전 엔트리 제외)']
       ]
     },
     away: {
-      name: '삼성화재',
-      emblem: 'emblems/samsung-bluefangs.svg',
-      rank: '4위 · 26점 · 9승 6패 · 세트 33/26',
-      form: ['W', 'L', 'W', 'L', 'W'],
-      formRecord: '3승 2패 · 직전 1승',
+      name: 'KB손해보험',
+      emblem: badgeSvg('KB', C_KB, '#1A1A1A'),
+      rank: '7위 · 12점 · 4승 11패 · 세트 득실률 0.622',
+      form: ['L', 'L', 'L', 'W', 'W'],
+      formRecord: '2승 3패 · 2연승',
       facts: [
-        ['직전 경기', '12/27 · 홈 vs 우리카드 3-1 승 (26-28, 25-19, 25-16, 25-23 · 총 187점)'],
-        ['최고 활약 (MVP)', '호키 33점(56.86% · 평점 8.4) · 김준우 블로킹 7개(11점) · 김우진 19점'],
-        ['주요 지표 (직전 경기)', '공격 성공률 57.66% · 리시브 효율 36.36% · 블로킹 13개 · 서브 4개'],
-        ['주요 장면', '1세트 듀스 패배 후 2세트 이호건 세터 투입 반전, 4세트 23-23에서 김우진·김준우 연속 득점'],
-        ['주요 선수', '호키(왕빈 결장 · 공격 부담 가중) · 김우진 · 김준우 · 유광우'],
-        ['부상·결장', '왕빈 OUT (결장 · K-lineup 11:30 기준 · 다음 경기 복귀 예정)']
+        ['직전 경기', '12/29 · 홈 vs 대한항공 3-1 승 (25-23, 22-25, 25-20, 25-23 · 총 188점)'],
+        ['최고 활약', '아히 31점(양 팀 최다) · 나경복 19점'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 세부 기록 미확보)'],
+        ['주요 장면', '대한항공전 3-1 승리로 상대 6연승 저지 · 2연승 (12/24 삼성화재 3-1, 12/29 대한항공 3-1)'],
+        ['주요 선수', '아히(8경기 227득점 · 공격 198 · 블로킹 14 · 서브 15) · 나경복 · 황택의 · 장지원'],
+        ['부상·결장', '보이 OUT(허리 · 12/24 삼성화재전·12/29 대한항공전 2경기 연속 결장) · 임동균 Q(최근 2경기 연속 결장 · 사유 미확인)']
       ]
     },
-    rankLine: { home: '3위 · 9승 6패', away: '4위 · 9승 6패' },
+    rankLine: { home: '1위 · 11승 4패', away: '7위 · 4승 11패' },
     statBars: [
-      { label: '시즌승률', home: '60%', away: '60%', hw: 60, aw: 60 },
-      { label: '공격성공률', home: '52.3%', away: '53.2%', hw: 87.2, aw: 88.7 }
+      { label: '시즌승률', home: '73.3%', away: '26.7%', hw: 73.3, aw: 26.7 },
+      { label: '세트 득실률', home: '1.73', away: '0.62', hw: 86.4, aw: 31.1 }
     ],
-    statNote: '대한항공·삼성화재 시즌 수치는 제공 화면 기준',
+    statNote: '2026-27 V-리그 남자 정규시즌 · K-lineup 2027-01-02 08:05 기준',
     h2h: [
       {
-        date: '2026.12.17', round: '26-27 2라운드',
-        home: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '1' },
-        away: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '3' },
-        sub: '홈 삼성화재 기준 · 15-25, 25-16, 19-25, 23-25 · 총 173점'
+        date: '2026.12.08', round: '26-27 2라운드',
+        home: { name: 'KB손해보험', emblem: badgeSvg('KB', C_KB, '#1A1A1A'), score: '2' },
+        away: { name: '한국전력', emblem: badgeSvg('한전', C_KEP), score: '3' },
+        sub: '홈 KB손해보험 기준 · 26-24, 20-25, 25-22, 25-27, 11-15 · 총 220점'
       },
       {
-        date: '2026.11.14', round: '26-27 1라운드',
-        home: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '1' },
-        away: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '3' },
-        sub: '홈 대한항공 기준 · 28-30, 25-20, 17-25, 16-25 · 총 186점'
+        date: '2026.11.13', round: '26-27 1라운드',
+        home: { name: '한국전력', emblem: badgeSvg('한전', C_KEP), score: '3' },
+        away: { name: 'KB손해보험', emblem: badgeSvg('KB', C_KB, '#1A1A1A'), score: '0' },
+        sub: '홈 한국전력 기준 · 세트 스코어 3-0 (세부 세트 점수 미확인)'
       },
       {
-        date: '2026.02.27', round: '25-26 6라운드',
-        home: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '0' },
-        away: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '3' },
-        sub: '홈 삼성화재 기준 · 20-25, 18-25, 16-25 · 총 129점'
+        date: '2026.10.19', round: '2026 KOVO컵',
+        home: { name: '한국전력', emblem: badgeSvg('한전', C_KEP), score: '3' },
+        away: { name: 'KB손해보험', emblem: badgeSvg('KB', C_KB, '#1A1A1A'), score: '1' },
+        sub: 'KOVO컵 · 세트 스코어 3-1 (세부 세트 점수 미확인)'
       }
     ],
-    matchupStats: {
-      label: '상대전적 성공률',
-      home: [{ name: '리시브', val: 17.8 }, { name: '공격', val: 54.3 }],
-      away: [{ name: '공격', val: 55.2 }, { name: '리시브', val: 26.8 }],
-      note: '26-27 맞대결 2경기(12/17 · 11/14) · 제공 화면 기준'
-    },
-    teamRanks: {
-      competition: 'V-리그 남자부 2026-27',
-      items: [
-        { label: '블로킹', home: '2.33개', away: '2.39개', homeRank: 5, awayRank: 4, leader: 'OK저축은행 2.69개' },
-        { label: '디그', home: '16.23개', away: '15.59개', homeRank: 1, awayRank: 4, leader: '대한항공 16.23개' },
-        { label: '리시브 효율', home: '26.52%', away: '27.96%', homeRank: 4, awayRank: 2, leader: '현대캐피탈 28.77%' }
-      ],
-      note: '네이버 스포츠 기록실 2026-27 · 세트당 블로킹·디그 · 12/31 조회 기준'
-    },
     keyPlayer: {
-      home: { name: '케트진스키', sub: '대한항공 · OP', photo: 'players/ketrzynski.webp' },
-      away: { name: '호키', sub: '삼성화재 · OP', photo: 'players/hoki.webp' },
+      home: { name: '우스만', sub: '한국전력 · OP', photo: avatarSvg('우스만', C_KEP) },
+      away: { name: '아히', sub: 'KB손해보험 · OP', photo: avatarSvg('아히', C_KB) },
       rows: [
-        { label: '득점', home: '284점', away: '404점', homeRank: 6, awayRank: 1, leader: '호키(삼성화재) 404점' },
-        { label: '공격 성공률', home: '52.52%', away: '52.77%', homeRank: 7, awayRank: 6, leader: '장추안(현대캐피탈) 56.47%' },
-        { label: '오픈공격 성공률', home: '34.39%', away: '38.42%', homeRank: 9, awayRank: 7, leader: '아히(KB손해보험) 47.01%' }
+        { label: '득점', home: '272점', away: '227점' },
+        { label: '공격 득점', home: '243점', away: '198점' },
+        { label: '블로킹', home: '13개', away: '14개' },
+        { label: '서브', home: '16개', away: '15개' }
       ],
-      note: '네이버 스포츠 기록실 2026-27 정규시즌(12/31 조회) · 순위는 선수 기록 산출 기준 충족 선수 대상'
+      note: '2026-27 정규시즌 누적 (아히 8경기) · K-lineup 2027-01-02 기준 · 개인 순위 미확인'
     },
-    notice: { tag: '결장', text: '삼성화재 왕빈 OUT · K-lineup 11:30 기준 (다음 경기 복귀 예정)' },
     lineup: {
       kind: 'vb',
-      src: 'K-lineup 11:30 · Scorebase 추정 · 공식 발표 전',
+      src: 'K-lineup 08:05 · 최근 출전 기록 기반 예상 · 공식 발표 전',
       home: {
-        label: '대한항공(홈)', teamName: '대한항공', team: 'kal',
-        text: 'OP 케트진스키 · OH 정한용 · OH 정지석(또는 김선호) · MB 김민재 · MB 최준혁(또는 조재영) · S 한선수 · L 이상욱',
+        label: '한국전력(홈)', teamName: '한국전력', team: 'kepco',
+        text: 'OH 쇼 · OH 방강호 · OP 우스만 · MB 진지위 · MB 전진선 · S 이민규 · L 정민수',
         back: [
-          { pos: 'S', name: '한선수', photo: 'players/han-seonsu.webp' },
-          { pos: 'OP', name: '케트진스키', photo: 'players/ketrzynski.webp' },
-          { pos: 'OH', name: '정한용', photo: 'players/jeong-hanyong.webp' }
+          { pos: 'S', name: '이민규', photo: avatarSvg('이민규', C_KEP) },
+          { pos: 'OP', name: '우스만', photo: avatarSvg('우스만', C_KEP) },
+          { pos: 'OH', name: '쇼', photo: avatarSvg('쇼', C_KEP) }
         ],
         front: [
-          { pos: 'MB', name: '김민재', photo: 'players/kim-minjae.webp' },
-          { pos: 'MB', name: '최준혁', photo: 'players/choi-junhyeok.webp', alt: { name: '조재영', photo: 'players/jo-jaeyeong.webp' } },
-          { pos: 'OH', name: '정지석', photo: 'players/jeong-jiseok.webp' }
+          { pos: 'MB', name: '진지위', photo: avatarSvg('진지위', C_KEP) },
+          { pos: 'MB', name: '전진선', photo: avatarSvg('전진선', C_KEP) },
+          { pos: 'OH', name: '방강호', photo: avatarSvg('방강호', C_KEP) }
         ],
-        libero: { name: '이상욱', photo: 'players/lee-sangwook.webp' }
+        libero: { name: '정민수', photo: avatarSvg('정민수', C_KEP) }
       },
       away: {
-        label: '삼성화재(원정)', teamName: '삼성화재', team: 'sam',
-        text: 'OP 호키 · OH 이우진 · OH 송명근 · MB 김준우 · MB 박찬웅 · S 유광우 · L 강승일',
+        label: 'KB손해보험(원정)', teamName: 'KB손해보험', team: 'kb',
+        text: 'OH 황경민 · OH 나경복 · OP 아히 · MB 차영석 · MB 박상하 · S 황택의 · L 장지원',
         front: [
-          { pos: 'MB', name: '김준우', photo: 'players/kim-junwoo.webp' },
-          { pos: 'MB', name: '박찬웅', photo: 'players/park-chanwoong.webp' },
-          { pos: 'OH', name: '송명근', photo: 'players/song-myeonggeun.webp' }
+          { pos: 'MB', name: '차영석', photo: avatarSvg('차영석', C_KB) },
+          { pos: 'MB', name: '박상하', photo: avatarSvg('박상하', C_KB) },
+          { pos: 'OH', name: '나경복', photo: avatarSvg('나경복', C_KB) }
         ],
         back: [
-          { pos: 'S', name: '유광우', photo: 'players/yoo-gwangwoo.webp' },
-          { pos: 'OP', name: '호키', photo: 'players/hoki.webp' },
-          { pos: 'OH', name: '이우진', photo: 'players/lee-woojin.webp' }
+          { pos: 'S', name: '황택의', photo: avatarSvg('황택의', C_KB) },
+          { pos: 'OP', name: '아히', photo: avatarSvg('아히', C_KB) },
+          { pos: 'OH', name: '황경민', photo: avatarSvg('황경민', C_KB) }
         ],
-        libero: { name: '강승일', photo: 'players/kang-seungil.webp' }
+        libero: { name: '장지원', photo: avatarSvg('장지원', C_KB) }
       },
       absences: {
         rows: [
-          { team: '삼성화재', out: ['왕빈'], detail: '핵심 OH · 득점 5위 297점 · 학위수여식 결장 · 다음 경기 복귀 예정', photo: 'players/wang-bin.webp' }
+          { team: '한국전력', out: ['신영석'], detail: '무릎 통증 관리 · 최근 경기 결장', photo: avatarSvg('신영석', C_KEP) },
+          { team: '한국전력', out: ['박승수'], tag: 'Q', detail: '무릎 불편감 · 12/30 OK저축은행전 엔트리 제외 · 경과 관찰', photo: avatarSvg('박승수', C_KEP) },
+          { team: 'KB손해보험', out: ['보이'], detail: '허리 · 12/24 삼성화재전·12/29 대한항공전 결장 · 점프 아직 무리', photo: avatarSvg('보이', C_KB) },
+          { team: 'KB손해보험', out: ['임동균'], tag: 'Q', detail: '최근 2경기 연속 결장(마지막 출전 12/19) · 사유 미확인', photo: avatarSvg('임동균', C_KB) }
         ],
-        quietLine: '대한항공 · 알려진 결장 없음'
+        quietLine: 'K-lineup 2027-01-02 08:05 기준'
       }
     },
     blocks: [
       {
         title: '팬·여론 분위기',
-        lines: ['X·공개 반응 제한적. 프리뷰 매체들은 연말 순위 경쟁 속 대한항공 홈 근소 우세로 봐요.']
+        lines: ['K-lineup 예측은 한국전력 승 67% · 예상 스코어 3-1. 보이 결장으로 아히 의존도가 커진 KB를 상대로 한국전력의 외인 듀오와 중앙 블로킹 우위를 점쳐요.']
       }
     ],
-    verdict: '대한항공(홈) 근소 우세 — 승점 1점 차 상위권 대결. 대한항공의 범실 억제·케트진스키 서브 vs 삼성화재 호키 화력·김준우 중앙 높이. 단 삼성화재는 왕빈 결장으로 호키 공격 부담이 커졌어요.',
+    verdict: '한국전력(홈) 우세 — 리그 1위·4연승·올 시즌 상대전적 2승 무패(세트 6-1). 우스만·쇼 외인 듀오 화력과 홈 이점이 커요. 단 신영석 결장 속 중앙 블로킹과 KB 아히의 몰아치기, KB의 최근 2연승 기세가 변수.',
     odds: {
       rows: [
         {
           label: '승 / 패',
           cells: [
-            { name: '대한항공 승', val: '1.45', key: 'WIN:H' },
-            { name: '삼성화재 승', val: '2.30', key: 'WIN:A' }
+            { name: '한국전력 승', val: '1.24', key: 'WIN:H' },
+            { name: 'KB손해보험 승', val: '3.15', key: 'WIN:A' }
           ]
         },
         {
           label: '핸디캡',
           cells: [
-            { name: '대한항공 -1.5', val: '1.96', key: 'HCP:H' },
-            { name: '삼성화재 +1.5', val: '1.63', key: 'HCP:A' }
+            { name: '한국전력 -1.5', val: '1.60', key: 'HCP:H' },
+            { name: 'KB손해보험 +1.5', val: '2.01', key: 'HCP:A' }
           ]
         },
         {
-          label: 'U/O 183.5',
-          cells: [
-            { name: '언더', val: '1.83', key: 'OU:U' },
-            { name: '오버', val: '1.73', key: 'OU:O' }
-          ]
-        }
-      ],
-      note: '배당 발매 중 · 11:45 기준'
-    }
-  },
-  {
-    type: 'match',
-    id: 'vb-20270101-gs-soop',
-    tab: 'volleyball',
-    league: 'V-리그 여자 3R',
-    title: '오늘 16:00 GS칼텍스 vs SOOP',
-    heroTime: '오늘 16:00',
-    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점) */
-    liveScore: {
-      state: 'final',
-      updatedAt: '종료',
-      home: [19, 25, 23, 25, 13],
-      away: [25, 12, 25, 12, 15],
-      url: 'https://search.naver.com/search.naver?query=GS%EC%B9%BC%ED%85%8D%EC%8A%A4%20SOOP%20%EC%A4%91%EA%B3%84'
-    },
-    lean: 'GS칼텍스 우세',
-    home: {
-      name: 'GS칼텍스',
-      emblem: 'emblems/gs-caltex-kixx.svg',
-      rank: '2위 · 32점 · 11승 4패 · 세트 35/17',
-      form: ['L', 'W', 'L', 'W', 'W'],
-      formRecord: '3승 2패 · 2연승',
-      facts: [
-        ['직전 경기', '12/29 · 홈 vs 흥국생명 3-0 승 (25-17, 25-22, 25-21 · 총 135점)'],
-        ['최고 활약', '실바 23점(52.63%) · 권민지 13점(61.11% · 평점 8.3) · 타나차 13점(45.83%) · 팡팡 한수진'],
-        ['주요 지표 (직전 경기)', '공격 성공률 51.65% · 리시브 효율 18.52% · 블로킹 8개 · 서브 3개 · 범실 16개 · 디그 47개'],
-        ['주요 장면', '3세트 14-12에서 권민지 서브 타임 등 8연속 득점으로 1시간 22분 셧아웃'],
-        ['주요 선수', '실바(시즌 339점) · 타나차 · 권민지 · 김지원'],
-        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
-      ]
-    },
-    away: {
-      name: 'SOOP',
-      emblem: 'emblems/soop-supers.svg',
-      rank: '7위 · 10점 · 3승 12패 · 세트 19/39',
-      form: ['L', 'L', 'L', 'L', 'W'],
-      formRecord: '1승 4패 · 4연패 탈출',
-      facts: [
-        ['직전 경기', '12/27 · 홈 vs 현대건설 3-2 승 (22-25, 18-25, 25-22, 25-21, 15-12 · 총 210점)'],
-        ['최고 활약', '오드리아나 21점(5세트 6득점) · 고예림 18점(매치포인트) · 박은서 14점'],
-        ['주요 지표 (직전 경기)', '공격 성공률 40.34% · 리시브 효율 34.74% · 블로킹 7개 · 서브 7개'],
-        ['주요 장면', '1·2세트 패배 뒤 세터 박수빈 재투입으로 리버스 스윕 대역전승'],
-        ['주요 선수', '오드리아나 · 이즈쉬에(시즌 194점) · 고예림 · 박은서 · 박수빈'],
-        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
-      ]
-    },
-    rankLine: { home: '2위 · 11승 4패', away: '7위 · 3승 12패' },
-    statBars: [
-      { label: '시즌승률', home: '73.3%', away: '20.0%', hw: 73.3, aw: 20 },
-      { label: '공격성공률', home: '42.3%', away: '35.1%', hw: 70.5, aw: 58.5 }
-    ],
-    statNote: '2026-27 정규시즌 누적 (KOVO 공식 팀 기록 기준)',
-    h2h: [
-      {
-        date: '2026.12.17', round: '26-27 2라운드',
-        home: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
-        away: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
-        sub: '홈 SOOP 기준 · 21-25, 16-25, 17-25 · 총 129점'
-      },
-      {
-        date: '2026.11.14', round: '26-27 1라운드',
-        home: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
-        away: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
-        sub: '홈 GS칼텍스 기준 · 26-24, 25-18, 25-17 · 총 135점'
-      },
-      {
-        date: '2026.03.11', round: '25-26 6라운드',
-        home: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
-        away: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
-        sub: '홈 SOOP(당시 페퍼저축은행) 기준 · 17-25, 17-25, 23-25 · 총 132점'
-      }
-    ],
-    matchupStats: {
-      label: '상대전적 성공률',
-      home: [{ name: '리시브', val: 19.2 }, { name: '공격', val: 46.5 }],
-      away: [{ name: '공격', val: 32.0 }, { name: '리시브', val: 22.2 }],
-      note: '26-27 맞대결 2경기(12/17 · 11/14) KOVO 기록지 합산'
-    },
-    teamRanks: {
-      competition: 'V-리그 여자부 2026-27',
-      items: [
-        { label: '블로킹', home: '2.71개', away: '2.05개', homeRank: 1, awayRank: 4, leader: 'GS칼텍스 2.71개' },
-        { label: '디그', home: '23.52개', away: '26.76개', homeRank: 7, awayRank: 3, leader: 'IBK기업은행 30.02개' },
-        { label: '리시브 효율', home: '24.76%', away: '25.88%', homeRank: 6, awayRank: 5, leader: '한국도로공사 31.56%' }
-      ],
-      note: '네이버 스포츠 기록실 2026-27 · 세트당 블로킹·디그 · 12/31 조회 기준'
-    },
-    keyPlayer: {
-      home: { name: '실바', sub: 'GS칼텍스 · OP', photo: 'players/silva.webp' },
-      away: { name: '이즈쉬에', sub: 'SOOP · MB', photo: 'players/xue.webp' },
-      rows: [
-        { label: '득점', home: '339점', away: '194점', homeRank: 2, awayRank: 10, leader: '모마(한국도로공사) 384점' },
-        { label: '공격 성공률', home: '46.18%', away: '52.40%', homeRank: 1, awayRank: null, leader: '실바(GS칼텍스) 46.18%' },
-        { label: '오픈공격 성공률', home: '44.13%', away: '51.16%', homeRank: 2, awayRank: null, leader: '모마(한국도로공사) 46.12%' }
-      ],
-      note: '네이버 스포츠 기록실 2026-27 정규시즌(12/31 조회) · 이즈쉬에 공격·오픈공격 성공률은 기록실 순위표 미등재로 순위 미확인(수치는 선수 기록 기준)'
-    },
-    lineup: {
-      kind: 'vb',
-      src: 'K-lineup 11:30 · 공식 발표 전',
-      home: {
-        label: 'GS칼텍스(홈)', teamName: 'GS칼텍스', team: 'gs',
-        text: 'OP 실바 · OH 타나차 · OH 권민지 · MB 최가은 · MB 오세연 · S 김지원 · L 한수진',
-        back: [
-          { pos: 'S', name: '김지원', photo: 'players/kim-jiwon.webp' },
-          { pos: 'OP', name: '실바', photo: 'players/silva.webp' },
-          { pos: 'OH', name: '권민지', photo: 'players/kwon-minji.webp' }
-        ],
-        front: [
-          { pos: 'MB', name: '최가은', photo: 'players/choi-gaeun.webp' },
-          { pos: 'MB', name: '오세연', photo: 'players/oh-seyeon.webp' },
-          { pos: 'OH', name: '타나차', photo: 'players/thanacha.webp' }
-        ],
-        libero: { name: '한수진', photo: 'players/han-sujin.webp' }
-      },
-      away: {
-        label: 'SOOP(원정)', teamName: 'SOOP', team: 'soop',
-        text: 'OP 오드리아나 · OH 고예림 · OH 박은서 · MB 하혜진 · MB 이즈쉬에 · S 박수빈 · L 한다혜',
-        front: [
-          { pos: 'MB', name: '하혜진', photo: 'players/ha-hyejin.webp' },
-          { pos: 'MB', name: '이즈쉬에', photo: 'players/xue.webp' },
-          { pos: 'OH', name: '고예림', photo: 'players/ko-yerim.webp' }
-        ],
-        back: [
-          { pos: 'S', name: '박수빈', photo: 'players/park-subin.webp' },
-          { pos: 'OP', name: '오드리아나', photo: 'players/audriana.webp' },
-          { pos: 'OH', name: '박은서', photo: 'players/park-eunseo.webp' }
-        ],
-        libero: { name: '한다혜', photo: 'players/han-dahye.webp' }
-      },
-      absences: { quietLine: '양 팀 알려진 결장자 없음' }
-    },
-    blocks: [
-      {
-        title: '팬·여론 분위기',
-        lines: ['X·공개 반응 제한적. 프리뷰 매체들은 GS칼텍스 3-0 또는 3-1 승리(72~85%)를 예상해요.']
-      }
-    ],
-    verdict: 'GS칼텍스(홈) 우세 — 2연속 셧아웃 화력과 압도적 상성. 단 SOOP의 4일 휴식(GS 2일)·리버스 스윕 기세와 오드리아나 정상 가동이 세트 수 변수',
-    odds: {
-      rows: [
-        {
-          label: '승 / 패',
-          cells: [
-            { name: 'GS칼텍스 승', val: '1.13', key: 'WIN:H' },
-            { name: 'SOOP 승', val: '4.19', key: 'WIN:A' }
-          ]
-        },
-        {
-          label: '핸디캡',
-          cells: [
-            { name: 'GS칼텍스 -2.5', val: '2.33', key: 'HCP:H' },
-            { name: 'SOOP +2.5', val: '1.44', key: 'HCP:A' }
-          ]
-        },
-        {
-          label: 'U/O 174.5',
+          label: 'U/O 182.5',
           cells: [
             { name: '언더', val: '1.78', key: 'OU:U' },
             { name: '오버', val: '1.78', key: 'OU:O' }
           ]
         }
       ],
-      note: '배당 발매 중 · 11:45 기준'
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 12개사 1.29 / 3.26'
     },
     link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
   },
   {
     type: 'match',
-    id: 'epl-20270102-lee-eve',
-    tab: 'football',
-    league: 'EPL 19R',
-    title: '오늘 05:00(1/2 새벽) 리즈 유나이티드 vs 에버튼',
-    heroTime: '오늘 05:00',
-    heroTimeSub: '1/2 새벽',
-    lean: '리즈 우세',
+    id: 'vb-20270102-ibk-heungkuk',
+    tab: 'volleyball',
+    league: 'V-리그 여자 3R',
+    title: '오늘 16:00 IBK기업은행 vs 흥국생명',
+    heroTime: '오늘 16:00',
+    lean: 'IBK기업은행 우세',
     home: {
-      name: '리즈 유나이티드',
-      emblem: 'emblems/leeds-united.svg',
-      rank: '5위 · 30점 · 8승 6무 4패 · 27득 14실',
-      form: ['W', 'D', 'W', 'L', 'W'],
-      formRecord: '3승 1무 1패',
+      name: 'IBK기업은행',
+      emblem: badgeSvg('IBK', C_IBK),
+      rank: '3위 · 28점 · 9승 6패 · 세트 득실률 1.391',
+      form: ['W', 'W', 'L', 'L', 'W'],
+      formRecord: '3승 2패 · 직전 1승',
       facts: [
-        ['직전 경기', '12/29 · 원정 vs 헐시티 5-0 승 (총 5골 · 2.5 기준 오버)'],
-        ['최고 평점 (MOTM)', '안톤 슈타흐(교체 29분 2골 · BBC 8.73 · StatCaddie 9.3) · 롱스태프 2도움'],
-        ['주요 지표 (직전 경기)', '점유율 70.9% · 슈팅 15개(유효 6개) · xG 2.05'],
-        ['주요 장면', '칼버트-르윈 PK 선제골 뒤 저스틴·엘베디 연속골, 후반 슈타흐 멀티골'],
-        ['주요 선수', '칼버트-르윈(리그 11골 · 친정팀 대결) · 안톤 슈타흐 · 션 롱스태프 · 니코 엘베디'],
-        ['부상·결장', '애런슨(발목) · 조셉(무릎) 결장 / 슈타흐·오카포·구드문드손 최종 체크 (Farke 12/31)']
+        ['직전 경기', '12/30 · 홈 vs 정관장 3-1 승 (세부 세트 점수 미확인) · 빅토리아 20점 · 이주아 19점 · 최정민 13점'],
+        ['최고 활약', '빅토리아 20점 · 이주아 19점 · 최정민 13점(통산 400블로킹) — 3인 합작 52점'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 세부 기록 미확보)'],
+        ['주요 장면', '정관장전 3-1 승리로 2연패 탈출 · 승점 28로 3위'],
+        ['주요 선수', '빅토리아(15경기 338득점 · 공격 300 · 블로킹 19 · 서브 19) · 최정민 · 이주아 · 임명옥'],
+        ['부상·결장', '미와 OUT(발목 · 12/8 경기 중 부상 · 약 6주 결장 예상)']
       ]
     },
     away: {
-      name: '에버튼',
-      emblem: 'emblems/everton.svg',
-      rank: '14위 · 19점 · 4승 7무 7패 · 18득 25실',
-      form: ['D', 'L', 'L', 'L', 'D'],
-      formRecord: '2무 3패 · 11월 초 이후 무승',
+      name: '흥국생명',
+      emblem: badgeSvg('흥국', C_HK),
+      rank: '5위 · 18점 · 6승 9패 · 세트 득실률 0.774',
+      form: ['W', 'L', 'L', 'W', 'L'],
+      formRecord: '2승 3패 · 직전 1패',
       facts: [
-        ['직전 경기', '12/29 · 홈 vs 맨체스터 시티 0-0 무 (총 0골 · 2.5 기준 언더)'],
-        ['최고 평점 (MOTM)', '제임스 가너(BBC 기자 8점) · 팬 선정 POTM 듀스버리-홀(7.51)'],
-        ['주요 지표 (직전 경기)', '점유율 42% · 슈팅 11개(유효 3개)'],
-        ['주요 장면', '알카라즈 슈팅이 GK 룰리 선방에 막혔고, 타르코프스키가 홀란드 헤더를 골라인 클리어링'],
-        ['주요 선수', '티에르노 배리(리그 7골) · 잭 그릴리시(맨시티전 결장 후 복귀) · 제임스 가너 · 듀스버리-홀'],
-        ['부상·결장', '뇌르고르(아킬레스/종아리) 결장 · 그릴리시 복귀 예상 · 징계 없음']
+        ['직전 경기', '12/29 · 원정 vs GS칼텍스 0-3 패 (17-25, 22-25, 21-25 · 총 135점)'],
+        ['최고 활약', '미확인 (직전 경기 개인 기록 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 세부 기록 미확보)'],
+        ['주요 장면', 'GS칼텍스전 0-3 셧아웃 패 · 올 시즌 GS칼텍스전 3연패'],
+        ['주요 선수', '킨델란(시즌 295득점) · 자스티스 · 표승주 · 신연경'],
+        ['부상·결장', '고민지 Q(최근 8경기 연속 결장 · 마지막 출전 11/27 · 사유 미확인)']
       ]
     },
-    rankLine: { home: '5위 · 8승 6무 4패', away: '14위 · 4승 7무 7패' },
+    rankLine: { home: '3위 · 9승 6패', away: '5위 · 6승 9패' },
     statBars: [
-      { label: '시즌승률', home: '44.4%', away: '22.2%', hw: 44.4, aw: 22.2 },
-      { label: '경기당 득점', home: '1.50', away: '1.00', hw: 75, aw: 50 },
-      { label: '경기당 실점', home: '0.78', away: '1.39', hw: 39, aw: 69.5 }
+      { label: '시즌승률', home: '60.0%', away: '40.0%', hw: 60, aw: 40 },
+      { label: '세트 득실률', home: '1.39', away: '0.77', hw: 69.6, aw: 38.7 }
     ],
-    statNote: '2026-27 EPL 18경기 기준',
+    statNote: '2026-27 V-리그 여자 정규시즌 · K-lineup 2027-01-02 07:55 기준',
     h2h: [
       {
-        date: '2026.01.26', round: '25-26 시즌',
-        home: { name: '에버튼', emblem: 'emblems/everton.svg', score: '1' },
-        away: { name: '리즈 유나이티드', emblem: 'emblems/leeds-united.svg', score: '1' },
-        sub: '홈 에버튼 기준 · 총 2골'
+        date: '2026.12.08', round: '26-27 2라운드',
+        home: { name: '흥국생명', emblem: badgeSvg('흥국', C_HK), score: '1' },
+        away: { name: 'IBK기업은행', emblem: badgeSvg('IBK', C_IBK), score: '3' },
+        sub: '홈 흥국생명 기준 · 21-25, 23-25, 25-19, 19-25 · 총 182점'
       },
       {
-        date: '2025.08.18', round: '25-26 시즌',
-        home: { name: '리즈 유나이티드', emblem: 'emblems/leeds-united.svg', score: '1' },
-        away: { name: '에버튼', emblem: 'emblems/everton.svg', score: '0' },
-        sub: '홈 리즈 기준 · 총 1골'
+        date: '2026.11.13', round: '26-27 1라운드',
+        home: { name: 'IBK기업은행', emblem: badgeSvg('IBK', C_IBK), score: '3' },
+        away: { name: '흥국생명', emblem: badgeSvg('흥국', C_HK), score: '0' },
+        sub: '홈 IBK기업은행 기준 · 세트 스코어 3-0 (세부 세트 점수 미확인)'
       },
       {
-        date: '2023.02.18', round: '22-23 시즌',
-        home: { name: '에버튼', emblem: 'emblems/everton.svg', score: '1' },
-        away: { name: '리즈 유나이티드', emblem: 'emblems/leeds-united.svg', score: '0' },
-        sub: '홈 에버튼 기준 · 총 1골'
+        date: '2026.03.10', round: '25-26 시즌',
+        home: { name: '흥국생명', emblem: badgeSvg('흥국', C_HK), score: '3' },
+        away: { name: 'IBK기업은행', emblem: badgeSvg('IBK', C_IBK), score: '2' },
+        sub: '홈 흥국생명 기준 · 세트 스코어 3-2 (세부 세트 점수 미확인)'
       }
     ],
     keyPlayer: {
-      home: { name: '칼버트-르윈', sub: '리즈 · FW', photo: 'players/calvert-lewin.jpg' },
-      away: { name: '티에르노 배리', sub: '에버튼 · FW', photo: 'players/avatar-barry.svg', avatar: true },
+      home: { name: '빅토리아', sub: 'IBK기업은행 · OP', photo: avatarSvg('빅토리아', C_IBK) },
+      away: { name: '킨델란', sub: '흥국생명 · MB/OP', photo: avatarSvg('킨델란', C_HK) },
       rows: [
-        { label: '리그 득점', home: '11', away: '7' },
-        { label: '슈팅', home: '39', away: '50' },
-        { label: '유효 슈팅', home: '21', away: '17' },
-        { label: 'xG', home: '11.0', away: '10.0' }
+        { label: '득점', home: '338점', away: '295점' }
       ],
-      note: '2026-12-29/30 공개 기록 기준 · 배리는 공개 인물 사진이 없어 팀 컬러 아바타로 대체'
+      note: '2026-27 정규시즌 팀 내 득점 1위 · K-lineup 2027-01-02 기준 · 개인 순위 미확인 (K-lineup 예상 매치업은 문지윤 10경기 58득점)'
     },
     lineup: {
-      kind: 'fb',
-      src: 'Racing Post · Sports Mole · Leeds 공식 (12/31) · 공식 발표 전',
+      kind: 'vb',
+      src: 'K-lineup 07:55 · 최근 출전 기록 기반 예상 · 공식 발표 전',
       home: {
-        label: '리즈(홈 · 3-4-2-1)', teamName: '리즈(홈)', team: 'leeds', emblem: 'emblems/leeds-united.svg', formation: '3-4-2-1',
-        text: '트래포드(GK) · 저스틴/로돈 · 엘베디 · 무하레모비치 · 보글 · 암파두 · 다나카/슈타흐 · 구드문드손 · 롱스태프 · 오카포/윌슨 · 칼버트-르윈',
-        groups: [
-          { role: 'GK', names: ['트래포드'] },
-          { role: '수비', names: ['저스틴/로돈', '엘베디', '무하레모비치', '보글'] },
-          { role: '중원', names: ['암파두', '다나카/슈타흐', '구드문드손', '롱스태프'] },
-          { role: '공격', names: ['오카포/윌슨', '칼버트-르윈'] }
-        ]
+        label: 'IBK기업은행(홈)', teamName: 'IBK기업은행', team: 'ibk',
+        text: 'OP 빅토리아 · OH 이소영 · OH 육서영 · MB 최정민 · MB 이주아 · S 오드리박 · L 임명옥',
+        back: [
+          { pos: 'S', name: '오드리박', photo: avatarSvg('오드리박', C_IBK) },
+          { pos: 'OP', name: '빅토리아', photo: avatarSvg('빅토리아', C_IBK) },
+          { pos: 'OH', name: '이소영', photo: avatarSvg('이소영', C_IBK) }
+        ],
+        front: [
+          { pos: 'MB', name: '최정민', photo: avatarSvg('최정민', C_IBK) },
+          { pos: 'MB', name: '이주아', photo: avatarSvg('이주아', C_IBK) },
+          { pos: 'OH', name: '육서영', photo: avatarSvg('육서영', C_IBK) }
+        ],
+        libero: { name: '임명옥', photo: avatarSvg('임명옥', C_IBK) }
       },
       away: {
-        label: '에버튼(원정 · 4-2-3-1)', teamName: '에버튼(원정)', team: 'everton', emblem: 'emblems/everton.svg', formation: '4-2-3-1',
-        text: '픽포드(GK) · 오브라이언 · 타르코프스키 · 브랜스웨이트 · 미콜렌코 · 암스트롱/해크니 · 가너 · 알카라즈 · 듀스버리-홀 · 그릴리시(복귀 예상) · 배리',
-        groups: [
-          { role: 'GK', names: ['픽포드'] },
-          { role: '수비', names: ['오브라이언', '타르코프스키', '브랜스웨이트', '미콜렌코'] },
-          { role: '중원', names: ['암스트롱/해크니', '가너', '알카라즈', '듀스버리-홀', '그릴리시(복귀 예상)'] },
-          { role: '공격', names: ['배리'] }
-        ]
+        label: '흥국생명(원정)', teamName: '흥국생명', team: 'heungkuk',
+        text: 'OP 문지윤 · OH 자스티스 · OH 표승주 · MB 킨델란 · MB 정호영 · S 이나연 · L 신연경',
+        front: [
+          { pos: 'MB', name: '킨델란', photo: avatarSvg('킨델란', C_HK) },
+          { pos: 'MB', name: '정호영', photo: avatarSvg('정호영', C_HK) },
+          { pos: 'OH', name: '표승주', photo: avatarSvg('표승주', C_HK) }
+        ],
+        back: [
+          { pos: 'S', name: '이나연', photo: avatarSvg('이나연', C_HK) },
+          { pos: 'OP', name: '문지윤', photo: avatarSvg('문지윤', C_HK) },
+          { pos: 'OH', name: '자스티스', photo: avatarSvg('자스티스', C_HK) }
+        ],
+        libero: { name: '신연경', photo: avatarSvg('신연경', C_HK) }
       },
       absences: {
         rows: [
-          { team: '리즈', out: ['애런슨(발목)', '조셉(무릎)'], detail: '슈타흐 · 오카포 · 구드문드손 최종 체크' },
-          { team: '에버튼', out: ['뇌르고르(아킬레스/종아리)'], detail: '그릴리시 복귀 예상' }
-        ]
+          { team: 'IBK기업은행', out: ['미와'], detail: '발목 · 12/8 경기 중 부상 · 약 6주 결장 예상', photo: avatarSvg('미와', C_IBK) },
+          { team: '흥국생명', out: ['고민지'], tag: 'Q', detail: '최근 8경기 연속 결장(마지막 출전 11/27) · 사유 미확인', photo: avatarSvg('고민지', C_HK) }
+        ],
+        quietLine: 'K-lineup 2027-01-02 07:55 기준'
       }
     },
     blocks: [
       {
         title: '팬·여론 분위기',
-        lines: ['X 프리뷰 계정들(@strikersgoals0 등)은 리즈 2-0 승리 등 홈 우세를 예상하고, 칼버트-르윈의 친정팀 맞대결을 주요 관전 포인트로 꼽아요 (공식 기록과 구분되는 프리뷰 반응).']
+        lines: ['K-lineup 예측은 IBK 승 65% · 예상 스코어 3-1. 올 시즌 맞대결 2전 전승(세트 6-1)과 빅토리아·최정민/이주아 중앙 블로킹 우위, 흥국생명 킨델란 포지션 기용에 따른 공격 편차를 근거로 들어요.']
       }
     ],
-    verdict: '리즈(홈) 우세 — 홈 8경기 무패와 5-0 대승 기세가 뚜렷. 단 에버튼이 직전 맨시티를 0-0으로 묶은 수비력과 그릴리시 복귀로 저득점 접전 가능성',
+    verdict: 'IBK기업은행(홈) 우세 — 올 시즌 상대전적 2승 무패(세트 6-1), 홈 이점과 빅토리아·중앙 블로킹 우위. 단 흥국생명이 12/24 SOOP전 3-1 승 등 반등 여지가 있고, 미와 결장 공백과 킨델란 포지션이 변수.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: 'IBK기업은행 승', val: '1.31', key: 'WIN:H' },
+            { name: '흥국생명 승', val: '2.78', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: 'IBK기업은행 -1.5', val: '1.67', key: 'HCP:H' },
+            { name: '흥국생명 +1.5', val: '1.91', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 179.5',
+          cells: [
+            { name: '언더', val: '1.78', key: 'OU:U' },
+            { name: '오버', val: '1.78', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 11개사 1.35 / 2.95'
+    },
+    link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
+  },
+  {
+    type: 'match',
+    id: 'epl-20270102-bha-mun',
+    tab: 'football',
+    league: 'EPL 19R',
+    title: '오늘 21:30 브라이턴 vs 맨체스터 유나이티드',
+    heroTime: '오늘 21:30',
+    lean: '브라이턴 우세',
+    home: {
+      name: '브라이턴',
+      emblem: badgeSvg('BHA', C_BHA),
+      rank: '3위 · 34점 · 10승 4무 4패 · 득실 +25',
+      form: ['D', 'W', 'W', 'W', 'D'],
+      formRecord: '3승 2무 · 12월 무패',
+      facts: [
+        ['직전 경기', '12/29 · 원정 vs 토트넘 1-1 무 (코스툴라스 동점골 · 그로스 도움)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '12월 무패 마감 · 파스칼 그로스는 맨유전 커리어 8골로 특정 상대 최다 득점'],
+        ['주요 선수', '코스툴라스 · 그로스 · 카디올루 · 판스코비치 · 보스카글리(복귀 예정)'],
+        ['부상·결장', '던(둔부) · 미토마(햄스트링) · 요한나(허벅지) · 퍼거슨(발목) · 얄쿠예(무릎) 결장 · 치마스(ACL 회복) 출전 불투명']
+      ]
+    },
+    away: {
+      name: '맨체스터 유나이티드',
+      emblem: 'emblems/res-man-utd.svg',
+      rank: '15위 · 17점 · 4승 5무 9패 · 득실 -10',
+      form: ['W', 'L', 'L', 'W', 'W'],
+      formRecord: '3승 2패 · 2연승',
+      facts: [
+        ['직전 경기', '12/30 · 홈 vs 선덜랜드 2-0 승 (총 2골)'],
+        ['최고 평점 (MOTM)', '마커스 래시포드(부상 복귀 후 2골 3도움)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '노팅엄·선덜랜드전 연속 2-0 승리로 강등권에서 벗어나 15위'],
+        ['주요 선수', '브루노 페르난데스 · 래시포드 · 음베우모 · 마이누 · 틸레만스'],
+        ['부상·결장', '산투스 출장정지(경고 5회) · 마운트(발목) · 세스코(정강이) · 우가르테(무릎) · 요로(햄스트링) · 발레바(햄스트링) · 더 리흐트 결장 · 쿠냐·마르티네스 출전 불투명']
+      ]
+    },
+    rankLine: { home: '3위 · 10승 4무 4패', away: '15위 · 4승 5무 9패' },
+    statBars: [
+      { label: '시즌승률', home: '55.6%', away: '22.2%', hw: 55.6, aw: 22.2 },
+      { label: '승점', home: '34', away: '17', hw: 100, aw: 50 }
+    ],
+    statNote: '2026-27 EPL 18경기 기준 · 브라이턴 3위(34점) · 맨유 15위(17점)',
+    h2h: [
+      {
+        date: '2026.09.16', round: 'EFL컵 3라운드',
+        home: { name: '맨체스터 유나이티드', emblem: 'emblems/res-man-utd.svg', score: '2' },
+        away: { name: '브라이턴', emblem: badgeSvg('BHA', C_BHA), score: '3' },
+        sub: '홈 맨유 기준 · 총 5골'
+      },
+      {
+        date: '2026.05.24', round: 'EPL 38라운드',
+        home: { name: '브라이턴', emblem: badgeSvg('BHA', C_BHA), score: '0' },
+        away: { name: '맨체스터 유나이티드', emblem: 'emblems/res-man-utd.svg', score: '3' },
+        sub: '홈 브라이턴 기준 · 총 3골'
+      },
+      {
+        date: '2026.01.11', round: 'FA컵 3라운드',
+        home: { name: '맨체스터 유나이티드', emblem: 'emblems/res-man-utd.svg', score: '1' },
+        away: { name: '브라이턴', emblem: badgeSvg('BHA', C_BHA), score: '2' },
+        sub: '홈 맨유 기준 · 총 3골'
+      }
+    ],
+    lineup: {
+      kind: 'fb',
+      src: 'Racing Post · Sports Mole · The Standard (01.01) · 공식 발표 전',
+      home: {
+        label: '브라이턴(홈 · 4-2-3-1)', teamName: '브라이턴(홈)', team: 'bha', emblem: badgeSvg('BHA', C_BHA), formation: '4-2-3-1',
+        text: '베르브루헌(GK) · 카디올루 · 부슈코비치 · 스트라위크 · 보스카글리 · 그로스 · 안드레스 · 고메스 · 힌셜우드 · 더 카이퍼 · 코스툴라스',
+        groups: [
+          { role: 'GK', names: ['베르브루헌'] },
+          { role: '수비', names: ['카디올루', '부슈코비치', '스트라위크', '보스카글리'] },
+          { role: '중원', names: ['그로스', '안드레스', '고메스', '힌셜우드', '더 카이퍼'] },
+          { role: '공격', names: ['코스툴라스'] }
+        ]
+      },
+      away: {
+        label: '맨체스터 유나이티드(원정 · 4-2-3-1)', teamName: '맨체스터 유나이티드(원정)', team: 'mun', emblem: 'emblems/res-man-utd.svg', formation: '4-2-3-1',
+        text: '라멘스(GK) · 마즈라위 · 매과이어 · 쇼 · 도르구(또는 달로) · 마이누 · 틸레만스 · 음베우모 · 페르난데스 · 아마드(또는 도르구) · 래시포드',
+        groups: [
+          { role: 'GK', names: ['라멘스'] },
+          { role: '수비', names: ['마즈라위', '매과이어', '쇼', '도르구(또는 달로)'] },
+          { role: '중원', names: ['마이누', '틸레만스', '음베우모', '페르난데스', '아마드(또는 도르구)'] },
+          { role: '공격', names: ['래시포드'] }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '브라이턴', out: ['던(둔부)', '미토마(햄스트링)', '요한나(허벅지)', '퍼거슨(발목)', '얄쿠예(무릎)'], detail: '치마스(ACL 회복) 출전 불투명 · 보스카글리 복귀 예정' },
+          { team: '맨체스터 유나이티드', out: ['산투스(출장정지)', '마운트(발목)', '세스코(정강이)', '우가르테(무릎)', '요로(햄스트링)', '발레바(햄스트링)', '더 리흐트'], detail: '쿠냐·마르티네스 출전 불투명' }
+        ],
+        quietLine: 'Racing Post · Sports Mole · The Standard 2027-01-01 기준 · 공식 발표 전'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['Racing Post·Sports Mole 모두 브라이턴 2-1 승리를 예측해요. 그로스의 맨유전 커리어 8골, 브라이턴의 12월 무패 흐름과 맨유의 원정 부진이 근거예요.']
+      }
+    ],
+    verdict: '브라이턴(홈) 우세 — 3위·12월 무패·홈 이점과 그로스·코스툴라스 공격진. 단 맨유가 노팅엄·선덜랜드전 2연속 2-0 승리로 반등했고 래시포드(2골 3도움)가 살아난 점, 브라이턴 수비수 던 결장이 변수.',
     odds: {
       rows: [
         {
           label: '승 / 무 / 패',
           cells: [
-            { name: '리즈 승', val: '1.81', key: '1X2:H' },
-            { name: '무승부', val: '3.55', key: '1X2:D' },
-            { name: '에버튼 승', val: '4.60', key: '1X2:A' }
+            { name: '브라이턴 승', val: '1.70', key: '1X2:H' },
+            { name: '무승부', val: '3.80', key: '1X2:D' },
+            { name: '맨유 승', val: '3.50', key: '1X2:A' }
           ]
         },
         {
           label: '핸디캡',
           cells: [
-            { name: '리즈 -0.5', val: '1.79' },
-            { name: '에버튼 +0.5', val: '1.97' }
+            { name: '브라이턴 -1.0', val: '2.90' },
+            { name: '무승부', val: '3.60' },
+            { name: '맨유 +1.0', val: '1.95' }
+          ]
+        },
+        {
+          label: 'U/O 3.5',
+          cells: [
+            { name: '언더', val: '1.52', key: 'OU:U' },
+            { name: '오버', val: '2.15', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 1.80 / 3.80 / 4.00'
+    }
+  },
+  {
+    type: 'match',
+    id: 'seriea-20270102-fio-laz',
+    tab: 'football',
+    league: '세리에A 17R',
+    title: '오늘 23:00 피오렌티나 vs 라치오',
+    heroTime: '오늘 23:00',
+    lean: '라치오 우세',
+    home: {
+      name: '피오렌티나',
+      emblem: badgeSvg('FIO', C_FIO),
+      rank: '17위 · 12점 · 3승 3무 10패 · 득실 -13 (16경기)',
+      form: ['L', 'L', 'W', 'L', 'L'],
+      formRecord: '1승 4패 · 2연패',
+      facts: [
+        ['직전 경기', '12/20 · 홈 vs 볼로냐 1-3 패 (펠레그리노 선제골 · 울라이 2경고 퇴장)'],
+        ['최고 평점 (MOTM)', '마테오 펠레그리노(리그 7골 · 홈 3경기 연속 득점: 유벤투스·칼리아리·볼로냐)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '리그 유일 무실점 0 · 34실점(구단 최다 타이) · 앞서고도 놓친 승점 13점 · 홈 리그 1승(1승 3무 4패)'],
+        ['주요 선수', '펠레그리노(7골) · 뇬토 · 은지에 · 파지올리 · 드 헤아'],
+        ['부상·결장', '울라이 출장정지(퇴장) · 파리시(ACL) · 발데페냐스(햄스트링) 결장 · 페드루 곤살베스 Q(직전 경기 13분 만에 교체)']
+      ]
+    },
+    away: {
+      name: '라치오',
+      emblem: badgeSvg('LAZ', C_LAZ, '#0B1F3A'),
+      rank: '1위 · 42점 · 13승 3무 0패 · 득실 +25 (16경기)',
+      form: ['W', 'W', 'D', 'W', 'W'],
+      formRecord: '4승 1무 · 리그 무패(13승 3무)',
+      facts: [
+        ['직전 경기', '프로시노네 원정 6-2 승 (로벨라 2골 · 날짜 미확인)'],
+        ['최고 평점 (MOTM)', '이삭센(수페르코파 인테르전 멀티골 · 2-1 승) · 로벨라(프로시노네전 2골)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '8월 코파 이탈리아 탈락 후 17경기 무패 · 리그 원정 8경기 7승 1무 23골 · 2위 인테르에 5점 차 선두'],
+        ['주요 선수', '차카니(리그 3경기 연속 득점 도전) · 이삭센 · 노슬린 · 프라테시 · 벨라히아네'],
+        ['부상·결장', '로벨라(근육 피로) · 수탈로 · 도에키 · 푸를라네토(ACL) 결장 · 잔첼리 Q(경미한 부상 · 출전 가능 전망)']
+      ]
+    },
+    rankLine: { home: '17위 · 3승 3무 10패', away: '1위 · 13승 3무 0패' },
+    statBars: [
+      { label: '시즌승률', home: '18.8%', away: '81.3%', hw: 18.8, aw: 81.3 },
+      { label: '경기당 득점', home: '1.31', away: '2.50', hw: 32.8, aw: 62.5 },
+      { label: '경기당 실점', home: '2.13', away: '0.94', hw: 53.3, aw: 23.5 }
+    ],
+    statNote: '2026-27 세리에A · 피오렌티나 16경기(21득 34실) · 라치오 16경기(40득 15실) · TNT Sports·90cup 표 기준',
+    h2h: [
+      {
+        date: '2026.04.13', round: '25-26 세리에A',
+        home: { name: '피오렌티나', emblem: badgeSvg('FIO', C_FIO), score: '1' },
+        away: { name: '라치오', emblem: badgeSvg('LAZ', C_LAZ, '#0B1F3A'), score: '0' },
+        sub: '홈 피오렌티나 기준 · 총 1골 · 고센스 28분 결승골'
+      },
+      {
+        date: '2026.01.07', round: '25-26 세리에A',
+        home: { name: '라치오', emblem: badgeSvg('LAZ', C_LAZ, '#0B1F3A'), score: '2' },
+        away: { name: '피오렌티나', emblem: badgeSvg('FIO', C_FIO), score: '2' },
+        sub: '홈 라치오 기준 · 총 4골'
+      },
+      {
+        date: '2025.01.26', round: '24-25 세리에A',
+        home: { name: '라치오', emblem: badgeSvg('LAZ', C_LAZ, '#0B1F3A'), score: '1' },
+        away: { name: '피오렌티나', emblem: badgeSvg('FIO', C_FIO), score: '2' },
+        sub: '홈 라치오 기준 · 총 3골'
+      }
+    ],
+    lineup: {
+      kind: 'fb',
+      src: 'Sky Sport 이탈리아 · Sports Mole (01.01) · 공식 발표 전',
+      home: {
+        label: '피오렌티나(홈 · 4-3-3)', teamName: '피오렌티나(홈)', team: 'fio', emblem: badgeSvg('FIO', C_FIO), formation: '4-3-3',
+        text: '드 헤아(GK) · 히메네스(또는 도도) · 드라구신 · 비에리(또는 라니에리) · 주앙 마리우 · 브레시아니니 · 파지올리 · 아타 · 뇬토 · 펠레그리노 · 은지에',
+        groups: [
+          { role: 'GK', names: ['드 헤아'] },
+          { role: '수비', names: ['히메네스(또는 도도)', '드라구신', '비에리(또는 라니에리)', '주앙 마리우'] },
+          { role: '중원', names: ['브레시아니니', '파지올리', '아타'] },
+          { role: '공격', names: ['뇬토', '펠레그리노', '은지에'] }
+        ]
+      },
+      away: {
+        label: '라치오(원정 · 4-3-3)', teamName: '라치오(원정)', team: 'laz', emblem: badgeSvg('LAZ', C_LAZ, '#0B1F3A'), formation: '4-3-3',
+        text: '만다스(GK) · 플로리아니 무솔리니 · 디오구 레이테 · 프로브스트고르 · 누누 타바레스 · 프라테시 · 벨라히아네 · 테일러 · 이삭센 · 노슬린 · 차카니',
+        groups: [
+          { role: 'GK', names: ['만다스'] },
+          { role: '수비', names: ['플로리아니 무솔리니', '디오구 레이테', '프로브스트고르', '누누 타바레스'] },
+          { role: '중원', names: ['프라테시', '벨라히아네', '테일러'] },
+          { role: '공격', names: ['이삭센', '노슬린', '차카니'] }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '피오렌티나', out: ['울라이(출장정지)', '파리시(ACL)', '발데페냐스(햄스트링)'], detail: '페드루 곤살베스 Q(직전 경기 13분 교체) · 마스탄투오노 출전 여부 미확인' },
+          { team: '라치오', out: ['로벨라(근육 피로)', '수탈로', '도에키', '푸를라네토(ACL)'], detail: '잔첼리 Q(경미한 부상 · 출전 가능 전망)' }
+        ],
+        quietLine: 'Sky Sport · Sports Mole · ScoutingStats 2027-01-01 기준 · 공식 발표 전'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['Sports Mole·매치필드·ToffeeWeb 모두 라치오 승리를 예상해요(1-2, 1-3). 다만 피오렌티나가 최근 리그 맞대결 5경기 4승 1무, 홈 라치오전 3연승이라는 상성도 있어요.']
+      }
+    ],
+    verdict: '라치오(원정) 우세 — 리그 1위·17경기 무패·원정 8경기 7승 1무(23골), 최근 공식전 5경기 모두 2골 이상. 단 피오렌티나가 라치오 상대 리그 최근 5경기 4승 1무·홈 3연승이고 펠레그리노가 홈 3경기 연속 득점 중이며, 라치오도 최근 5경기 연속 실점했어요.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 무 / 패',
+          cells: [
+            { name: '피오렌티나 승', val: '3.05', key: '1X2:H' },
+            { name: '무승부', val: '3.65', key: '1X2:D' },
+            { name: '라치오 승', val: '1.87', key: '1X2:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '피오렌티나 +1.0', val: '1.78' },
+            { name: '무승부', val: '3.70' },
+            { name: '라치오 -1.0', val: '3.30' }
+          ]
+        },
+        {
+          label: 'U/O 3.5',
+          cells: [
+            { name: '언더', val: '1.48', key: 'OU:U' },
+            { name: '오버', val: '2.23', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 3.25 / 3.80 / 2.00'
+    }
+  },
+  {
+    type: 'match',
+    id: 'epl-20270103-ars-ips',
+    tab: 'football',
+    league: 'EPL 19R',
+    title: '내일 00:00 아스널 vs 입스위치',
+    heroTime: '내일 00:00',
+    heroTimeSub: '1/3 새벽',
+    lean: '아스널 대승 우세',
+    home: {
+      name: '아스널',
+      emblem: 'emblems/res-arsenal.svg',
+      rank: '1위 · 41점 · 12승 5무 1패 · 득실 +15',
+      form: ['D', 'W', 'W', 'D', 'W'],
+      formRecord: '3승 2무 · 최근 13경기 무패',
+      facts: [
+        ['직전 경기', '12/30 · 원정 vs 풀럼 2-1 승 (힌카피에·초리스 득점 · 점유율 55% · 유효슈팅 8)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '점유율 55% · 유효슈팅 8개'],
+        ['주요 장면', '홈 8경기 7승 1무(19골) · 2위 맨시티와 6점 차 선두 · 최근 13경기 무패'],
+        ['주요 선수', '외데고르 · 귀마랑에스 · 요케레스 · 하베르츠 · 라이스 · 사카(복귀 임박)'],
+        ['부상·결장', '결장 확정 없음 · 사카 Q(허벅지 · 10/21 바이에른전 이후 결장 · 복귀 임박, 선발 여부 미정)']
+      ]
+    },
+    away: {
+      name: '입스위치',
+      emblem: 'emblems/res-ipswich.svg',
+      rank: '20위 · 13점 · 3승 4무 11패 · 득실 -21',
+      form: ['L', 'L', 'L', 'D', 'L'],
+      formRecord: '1무 4패 · 12경기 무승',
+      facts: [
+        ['직전 경기', '12/30 · 홈 vs 첼시 0-4 패 (점유율 34% · 유효슈팅 1)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '점유율 34% · 유효슈팅 1개'],
+        ['주요 장면', '12경기 무승·원정 4연패·최근 4경기 연속 무득점(최근 6경기 1골) · 강등권과 3점 차'],
+        ['주요 선수', '월튼(GK) · 데이비스 · 파타우 · 엔시소 · 에메르손'],
+        ['부상·결장', '루키치(햄스트링) · 펄롱(무릎) · 팔라시오스(허벅지) 결장 · 게리 오닐 경질 후 손 아룰로 대행 체제']
+      ]
+    },
+    rankLine: { home: '1위 · 12승 5무 1패', away: '20위 · 3승 4무 11패' },
+    statBars: [
+      { label: '시즌승률', home: '66.7%', away: '16.7%', hw: 66.7, aw: 16.7 },
+      { label: '승점', home: '41', away: '13', hw: 100, aw: 31.7 }
+    ],
+    statNote: '2026-27 EPL 18경기 기준 · 1위 아스널(41점) · 20위 입스위치(13점)',
+    h2h: [
+      {
+        date: '2026.09.15', round: 'EFL컵 3라운드',
+        home: { name: '입스위치', emblem: 'emblems/res-ipswich.svg', score: '2' },
+        away: { name: '아스널', emblem: 'emblems/res-arsenal.svg', score: '4' },
+        sub: '홈 입스위치 기준 · 총 6골 · 다우먼 2골·매두에케·메리노'
+      },
+      {
+        date: '2025.04.20', round: '24-25 EPL',
+        home: { name: '입스위치', emblem: 'emblems/res-ipswich.svg', score: '0' },
+        away: { name: '아스널', emblem: 'emblems/res-arsenal.svg', score: '4' },
+        sub: '홈 입스위치 기준 · 총 4골'
+      },
+      {
+        date: '2024.12.27', round: '24-25 EPL',
+        home: { name: '아스널', emblem: 'emblems/res-arsenal.svg', score: '1' },
+        away: { name: '입스위치', emblem: 'emblems/res-ipswich.svg', score: '0' },
+        sub: '홈 아스널 기준 · 총 1골 · 하베르츠 결승골'
+      }
+    ],
+    lineup: {
+      kind: 'fb',
+      src: 'Sports Mole · The Standard · Sportsgambler (01.01) · 공식 발표 전',
+      home: {
+        label: '아스널(홈 · 4-2-3-1)', teamName: '아스널(홈)', team: 'ars', emblem: 'emblems/res-arsenal.svg', formation: '4-2-3-1',
+        text: '라야(GK) · 화이트(또는 팀버) · 콘사(또는 살리바) · 가브리엘 · 칼라피오리(또는 힌카피에) · 수비미엔디·귀마랑에스(또는 라이스) · 다우먼(또는 매두에케) · 외데고르 · 에제(또는 초리스) · 요케레스(또는 하베르츠)',
+        groups: [
+          { role: 'GK', names: ['라야'] },
+          { role: '수비', names: ['화이트(또는 팀버)', '콘사(또는 살리바)', '가브리엘', '칼라피오리(또는 힌카피에)'] },
+          { role: '중원', names: ['수비미엔디', '귀마랑에스(또는 라이스)', '다우먼(또는 매두에케)', '외데고르', '에제(또는 초리스)'] },
+          { role: '공격', names: ['요케레스(또는 하베르츠)'] }
+        ]
+      },
+      away: {
+        label: '입스위치(원정 · 3-4-2-1)', teamName: '입스위치(원정)', team: 'ips', emblem: 'emblems/res-ipswich.svg', formation: '3-4-2-1',
+        text: '월튼(GK) · 오셰이 · 디오프 · 그리브스 · 우아타라 · 마투시와 · 플로렌티노 · 데이비스 · 파타우 · 엔시소 · 에메르손',
+        groups: [
+          { role: 'GK', names: ['월튼'] },
+          { role: '수비', names: ['오셰이', '디오프', '그리브스'] },
+          { role: '중원', names: ['우아타라', '마투시와', '플로렌티노', '데이비스', '파타우', '엔시소'] },
+          { role: '공격', names: ['에메르손'] }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '아스널', out: ['사카'], tag: 'Q', detail: '허벅지 부상 회복 · 10/21 바이에른전 이후 결장 · 복귀 임박(선발 여부 미정)' },
+          { team: '입스위치', out: ['루키치(햄스트링)', '펄롱(무릎)', '팔라시오스(허벅지)'], detail: '모두 장기 결장' }
+        ],
+        quietLine: '아스널 결장 확정 없음 · Sports Mole 2027-01-01 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['Sportsgambler·101GreatGoals 모두 아스널 무난한 승리를 예상해요. 다만 아스널은 최근 14경기 중 1경기만 1골 차 초과 승리였고, 입스위치는 최근 4경기 연속 무득점이에요.']
+      }
+    ],
+    verdict: '아스널(홈) 대승 우세 — 선두·홈 7승 1무·최근 13경기 무패, 상대전적 3연승(합계 9-2). 단 아스널은 최근 14경기 중 1골 차 초과 승리가 1번뿐이고 로테이션 가능성, 입스위치는 12경기 무승·4경기 연속 무득점.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 무 / 패',
+          cells: [
+            { name: '아스널 승', val: '1.13', key: '1X2:H' },
+            { name: '무승부', val: '6.10', key: '1X2:D' },
+            { name: '입스위치 승', val: '11.50', key: '1X2:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '아스널 -2.0', val: '2.22' },
+            { name: '무승부', val: '3.60' },
+            { name: '입스위치 +2.0', val: '2.45' }
+          ]
+        },
+        {
+          label: 'U/O 3.5',
+          cells: [
+            { name: '언더', val: '1.61', key: 'OU:U' },
+            { name: '오버', val: '1.99', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 1.16 / 6.66 / 16.00'
+    }
+  },
+  {
+    type: 'match',
+    id: 'epl-20270103-bou-avl',
+    tab: 'football',
+    league: 'EPL 19R',
+    title: '내일 02:30 AFC 본머스 vs 애스턴 빌라',
+    heroTime: '내일 02:30',
+    heroTimeSub: '1/3 새벽',
+    lean: '팽팽 (근소 빌라)',
+    home: {
+      name: 'AFC 본머스',
+      emblem: 'emblems/res-bournemouth.svg',
+      rank: '10위 · 26점 · 7승 5무 6패 · 득실 +1',
+      form: ['L', 'L', 'D', 'L', 'W'],
+      formRecord: '1승 1무 3패 · 직전 2-0 승으로 부진 탈출',
+      facts: [
+        ['직전 경기', '12/30 · 원정 vs 크리스털 팰리스 2-0 승'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '직전 승리 전까지 7경기 무승 · 최근 6리그경기 4골 · 홈 최근 4경기 무승'],
+        ['주요 선수', '에바니우송(초반 12경기 6골 5도움 후 최근 6경기 공격포인트 0) · 클라위버르트(최근 7경기 3골) · 레이안 · 타베르니어'],
+        ['부상·결장', '라이언 크리스티 출장정지(경고 5회) · 후안루 산체스(발목) · 알렉스 토트(허벅지) · 훌리안 아라우호(허벅지) · 개넌-도크 결장 · 제임스 힐 Q(머리)']
+      ]
+    },
+    away: {
+      name: '애스턴 빌라',
+      emblem: 'emblems/res-aston-villa.svg',
+      rank: '8위 · 28점 · 7승 7무 4패 · 득실 +5',
+      form: ['D', 'W', 'W', 'W', 'L'],
+      formRecord: '3승 1무 1패 · 직전 리버풀전 패',
+      facts: [
+        ['직전 경기', '12/30 · 홈 vs 리버풀 2-5 패 (토레스 선제골·맥긴 PK · 40분 밍스 퇴장)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (점유율·슈팅 세부 미확보)'],
+        ['주요 장면', '직전 패배 전까지 리그 13경기 무패 · 코번트리·첼시·리즈에 연속 무실점 승리 · 원정 7경기 무패(4승 3무)'],
+        ['주요 선수', '알리송(최근 원정 4경기 연속 득점) · 잭슨 · 맥긴 · 맨자비 · 하워드-벨리스'],
+        ['부상·결장', '밍스 출장정지(레드카드 · 3경기) · 고레츠카(햄스트링) · 오나나(ACL) 결장 · 린델뢰프 Q(햄스트링)']
+      ]
+    },
+    rankLine: { home: '10위 · 7승 5무 6패', away: '8위 · 7승 7무 4패' },
+    statBars: [
+      { label: '승점', home: '26', away: '28', hw: 92.9, aw: 100 }
+    ],
+    statNote: '2026-27 EPL 18경기 기준 · 승점 26 vs 28 (2점 차) · 본머스 10위 · 빌라 8위',
+    h2h: [
+      {
+        date: '2026.10.28', round: 'EFL컵',
+        home: { name: 'AFC 본머스', emblem: 'emblems/res-bournemouth.svg', score: '3' },
+        away: { name: '애스턴 빌라', emblem: 'emblems/res-aston-villa.svg', score: '0' },
+        sub: '홈 본머스 기준 · 총 3골 · 빌라는 로테이션 팀'
+      },
+      {
+        date: '2026.02.07', round: '25-26 EPL',
+        home: { name: 'AFC 본머스', emblem: 'emblems/res-bournemouth.svg', score: '1' },
+        away: { name: '애스턴 빌라', emblem: 'emblems/res-aston-villa.svg', score: '1' },
+        sub: '홈 본머스 기준 · 총 2골'
+      },
+      {
+        date: '2025.11.09', round: '25-26 EPL',
+        home: { name: '애스턴 빌라', emblem: 'emblems/res-aston-villa.svg', score: '4' },
+        away: { name: 'AFC 본머스', emblem: 'emblems/res-bournemouth.svg', score: '0' },
+        sub: '홈 빌라 기준 · 총 4골'
+      }
+    ],
+    lineup: {
+      kind: 'fb',
+      src: 'Racing Post · Sports Mole · Opta Analyst (01.01) · 공식 발표 전',
+      home: {
+        label: 'AFC 본머스(홈 · 4-2-3-1)', teamName: 'AFC 본머스(홈)', team: 'bou', emblem: 'emblems/res-bournemouth.svg', formation: '4-2-3-1',
+        text: '페트로비치(GK) · 스미스(또는 쿡) · 힐 · 안토니우 실바 · 트루페르 · 애덤스 · 스콧 · 레이안 · 클라위버트 · 타베르니어(또는 크루피) · 에바니우송',
+        groups: [
+          { role: 'GK', names: ['페트로비치'] },
+          { role: '수비', names: ['스미스(또는 쿡)', '힐', '안토니우 실바', '트루페르'] },
+          { role: '중원', names: ['애덤스', '스콧', '레이안', '클라위버트', '타베르니어(또는 크루피)'] },
+          { role: '공격', names: ['에바니우송'] }
+        ]
+      },
+      away: {
+        label: '애스턴 빌라(원정 · 4-2-3-1)', teamName: '애스턴 빌라(원정)', team: 'avl', emblem: 'emblems/res-aston-villa.svg', formation: '4-2-3-1',
+        text: '스즈키(GK) · 캐시 · 하워드-벨리스 · 파우 토레스 · 마첸 · 카마라 · 주앙 고메스 · 맥긴 · 맨자비 · 알리송 · 잭슨',
+        groups: [
+          { role: 'GK', names: ['스즈키'] },
+          { role: '수비', names: ['캐시', '하워드-벨리스', '파우 토레스', '마첸'] },
+          { role: '중원', names: ['카마라', '주앙 고메스', '맥긴', '맨자비', '알리송'] },
+          { role: '공격', names: ['잭슨'] }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: 'AFC 본머스', out: ['크리스티(출장정지)', '후안루 산체스(발목)', '알렉스 토트(허벅지)', '아라우호(허벅지)', '개넌-도크'], detail: '제임스 힐 Q(머리 부상 · 경기 전 평가) · 트루페르는 출장정지 복귀' },
+          { team: '애스턴 빌라', out: ['밍스(출장정지 · 3경기)', '고레츠카(햄스트링)', '오나나(ACL)'], detail: '린델뢰프 Q(햄스트링) · 주앙 고메스는 출장정지 복귀' }
+        ],
+        quietLine: 'Racing Post · Sports Mole · Opta Analyst 2027-01-01 기준 · 공식 발표 전'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['Racing Post·Sports Mole은 빌라 2-1 승리, Opta 슈퍼컴퓨터는 본머스 승 43.2%·무 26.7%·빌라 30.1%로 팽팽하게 봐요. 빌라는 본머스전 리그 7경기 무패(4승 3무)예요.']
+      }
+    ],
+    verdict: '팽팽 (근소 빌라) — 빌라는 원정 7경기 무패(4승 3무)와 알리송의 원정 4경기 연속 득점, 본머스는 홈 최근 4경기 무승·최근 6경기 4골로 공격 침체. 단 빌라는 밍스 퇴장 여파와 리버풀전 2-5 패배 직후, 본머스는 팰리스전 2-0 승으로 분위기 반전.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 무 / 패',
+          cells: [
+            { name: '본머스 승', val: '2.15', key: '1X2:H' },
+            { name: '무승부', val: '3.50', key: '1X2:D' },
+            { name: '빌라 승', val: '2.60', key: '1X2:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '본머스 -1.0', val: '4.10' },
+            { name: '무승부', val: '3.90' },
+            { name: '빌라 +1.0', val: '1.57' }
           ]
         },
         {
           label: 'U/O 2.5',
           cells: [
-            { name: '언더', val: '1.75', key: 'OU:U' },
-            { name: '오버', val: '2.05', key: 'OU:O' }
+            { name: '언더', val: '2.15', key: 'OU:U' },
+            { name: '오버', val: '1.52', key: 'OU:O' }
           ]
         }
       ],
-      note: '국내 미발매 · 해외 평균 11개사 1.81 / 3.55 / 4.60 · U/O 2.5 평균 오버 2.05 / 언더 1.75'
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 2.20 / 3.66 / 2.90'
     }
   },
   {
     type: 'match',
-    id: 'kbl-20270101-db-lg',
-    tab: 'basketball',
-    league: 'KBL 3라운드',
-    title: '오늘 14:00 원주 DB vs 창원 LG',
-    heroTime: '오늘 14:00',
-    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 12-25, 32-21, 28-16, 21-27 · 총 182점) */
-    liveScore: {
-      state: 'final',
-      updatedAt: '종료',
-      home: [12, 32, 28, 21],
-      away: [25, 21, 16, 27],
-      url: 'https://search.naver.com/search.naver?query=%EC%9B%90%EC%A3%BC%20DB%20%EC%B0%BD%EC%9B%90%20LG%20%EC%A4%91%EA%B3%84'
-    },
-    lean: '창원 LG 근소 우세',
+    id: 'laliga-20270103-esp-bar',
+    tab: 'football',
+    league: '라리가 18R',
+    title: '내일 05:00 에스파뇰 vs 바르셀로나',
+    heroTime: '내일 05:00',
+    heroTimeSub: '1/3 새벽',
+    lean: '바르셀로나 우세',
     home: {
-      name: '원주 DB',
-      emblem: 'emblems/wonju-db-promy.png',
-      rank: '8위 · 11승 14패 · 승률 .440 · 4연패',
-      form: ['W', 'L', 'L', 'L', 'L'],
-      formRecord: '1승 4패 · 4연패',
+      name: '에스파뇰',
+      emblem: badgeSvg('ESP', C_ESP),
+      rank: '10위 · 21점 · 5승 6무 6패 · 득실 +2 (17경기)',
+      form: ['W', 'D', 'D', 'D', 'W'],
+      formRecord: '2승 3무 · 7경기 무패',
       facts: [
-        ['직전 경기', '12/28 · 홈 vs 수원 KT 75-104 패 (17-35, 15-34, 23-17, 20-18 · 총 179점)'],
-        ['최고 활약', '이선 알바노 24점 5리바운드 5어시스트 · 레이션 해먼즈 19점 6리바운드 · 헨리 엘런슨 17점 12리바운드'],
-        ['주요 지표 (직전 경기)', '야투 성공률 39.4%(28/71) · 팀 3점슛 성공률 23.3%(7/30) · 리바운드 35개 · 어시스트 16개'],
-        ['주요 장면', 'KT전 전반에만 69점 허용(50-19까지 벌어짐) · 4연패 기간 평균 78.3득점 91.5실점, 수비 조직력 회복이 과제'],
-        ['주요 선수', '이선 알바노(18.6점 6.8어시) · 헨리 엘런슨(23.9점 9.5리바) · 레이션 해먼즈(19.1점 8.7리바) · 강상재(복귀)'],
-        ['부상·결장', '이채형 OUT (발·발등 인대 · 러닝 훈련 시작, 복귀 조만간 · K-lineup 11:35)']
+        ['직전 경기', '12/20 · 원정 vs 발렌시아 2-0 승 (로베르토 페르난데스 득점 · 코페테 자책골 · 점유율 49% · 유효슈팅 7)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '점유율 49% · 유효슈팅 7개'],
+        ['주요 장면', '에데르 사라비아 감독 체제 7경기 무패(3승 4무) · 감독 부임 후 홈 3경기 연속 무 · 홈 최근 7경기 무승'],
+        ['주요 선수', '로베르토 페르난데스 · 브라이언 사라고사 · 하비 에르난데스 · 폴 로사노 · 로헤르 이노호'],
+        ['부상·결장', '에두 엑스포시토(어깨 수술) · 모스카르도(무릎) · 칼라트라바(무릎) · 키케 가르시아(햄스트링) 결장']
       ]
     },
     away: {
-      name: '창원 LG',
-      emblem: 'emblems/changwon-lg-sakers.png',
-      rank: '5위 · 13승 13패 · 승률 .500 · 3연패',
-      form: ['W', 'W', 'L', 'L', 'L'],
-      formRecord: '2승 3패 · 3연패',
+      name: '바르셀로나',
+      emblem: badgeSvg('BAR', C_BAR),
+      rank: '1위 · 51점 · 17승 1패 · 득실 +53 (18경기)',
+      form: ['W', 'W', 'W', 'W', 'W'],
+      formRecord: '5연승 · 공식전 12연승',
       facts: [
-        ['직전 경기', '12/29 · 원정 vs 안양 정관장 74-76 패 (총 150점)'],
-        ['최고 활약', '아셈 마레이 18점 15리바운드(복귀전) · 최형찬 15점 · 양준석 10점 7어시스트 6리바운드'],
-        ['주요 지표 (직전 경기)', '야투 성공률 41.4%(24/58) · 팀 3점슛 성공률 35.3%(12/34) · 리바운드 36개 · 어시스트 11개'],
-        ['주요 장면', '정관장전 마레이 고글 복귀에도 턴오버 17개 · 종료 직전 변준형 3점·토마스 풋백에 역전패 · 3연패 기간 평균 70.7득점'],
-        ['주요 선수', '아셈 마레이(16.9점 15.0리바 · 리바운드 1위) · 양홍석 12.4점 · 유기상 12.1점 · 칼 타마요 · 양준석'],
-        ['부상·결장', '윤원상 OUT (사타구니 · 복귀 예상 일주일) · 홍상민 Q (종아리 · 출전 불투명)']
+        ['직전 경기', '12/20 · 홈 vs 레알 소시에다드 3-0 승 (하피냐 2골 · 칸셀루 득점 · 점유율 61% · 유효슈팅 7)'],
+        ['최고 평점 (MOTM)', '미확인 (직전 경기 평점 미확보)'],
+        ['주요 지표 (직전 경기)', '점유율 61% · 유효슈팅 7개'],
+        ['주요 장면', '공식전 12연승 · 최근 3경기 12골 무실점 · 2위 레알 마드리드와 8점 차 선두'],
+        ['주요 선수', '하피냐 · 페드리 · 로드리 · 라민 야말(복귀 예정) · 쿠바르시 · 칸셀루'],
+        ['부상·결장', '데 용(종아리) · 크리스텐센 · 바르지(무릎) · 압델카림(허벅지) 결장 · 제라르드 마르틴 출장정지 · 라민 야말 Q(햄스트링 회복 · 복귀 예정)']
       ]
     },
-    rankLine: { home: '8위 · 11승 14패', away: '5위 · 13승 13패' },
+    rankLine: { home: '10위 · 5승 6무 6패', away: '1위 · 17승 1패' },
     statBars: [
-      { label: '시즌승률', home: '44.0%', away: '50.0%', hw: 44, aw: 50 },
-      { label: '평균득점', home: '85.0', away: '84.3', hw: 85, aw: 84.3 },
-      { label: '평균실점', home: '86.5', away: '83.5', hw: 86.5, aw: 83.5 }
+      { label: '시즌승률', home: '29.4%', away: '94.4%', hw: 29.4, aw: 94.4 },
+      { label: '경기당 득점', home: '1.12', away: '3.94', hw: 28, aw: 98.5 },
+      { label: '경기당 실점', home: '1.00', away: '1.00', hw: 25, aw: 25 }
     ],
-    statNote: '2026-27 KBL 정규시즌 · 12/31 기준 (DB 25경기 · LG 26경기)',
+    statNote: '2026-27 라리가 · 에스파뇰 17경기(19득 17실) · 바르셀로나 18경기(71득 18실) · BBC·101GreatGoals 표 기준',
     h2h: [
       {
-        date: '2026.11.01', round: '26-27 2차전',
-        home: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '98' },
-        away: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '104' },
-        sub: '홈 창원 LG 기준 · 총 202점'
+        date: '2026.04.11', round: '25-26 라리가 31R',
+        home: { name: '바르셀로나', emblem: badgeSvg('BAR', C_BAR), score: '4' },
+        away: { name: '에스파뇰', emblem: badgeSvg('ESP', C_ESP), score: '1' },
+        sub: '홈 바르셀로나 기준 · 총 5골'
       },
       {
-        date: '2026.10.08', round: '26-27 1차전',
-        home: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '92' },
-        away: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '96' },
-        sub: '홈 원주 DB 기준 · 총 188점'
+        date: '2026.01.03', round: '25-26 라리가 18R',
+        home: { name: '에스파뇰', emblem: badgeSvg('ESP', C_ESP), score: '0' },
+        away: { name: '바르셀로나', emblem: badgeSvg('BAR', C_BAR), score: '2' },
+        sub: '홈 에스파뇰 기준 · 총 2골'
       },
       {
-        date: '2026.03.15', round: '25-26 정규리그',
-        home: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '69' },
-        away: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '77' },
-        sub: '홈 원주 DB 기준 · 총 146점'
+        date: '2025.05.15', round: '24-25 라리가 36R',
+        home: { name: '에스파뇰', emblem: badgeSvg('ESP', C_ESP), score: '0' },
+        away: { name: '바르셀로나', emblem: badgeSvg('BAR', C_BAR), score: '2' },
+        sub: '홈 에스파뇰 기준 · 총 2골'
       }
     ],
-    teamRanks: {
-      competition: 'KBL 2026-27 (10팀)',
-      items: [
-        { label: '리바운드', home: '35.3개', away: '34.5개', homeRank: 3, awayRank: 6, leader: '수원 KT 37.7개' },
-        { label: '어시스트', home: '17.1개', away: '18.2개', homeRank: 9, awayRank: 7, leader: '안양 정관장 20.6개' },
-        { label: '3점슛 성공률', home: '31.3%', away: '37.2%', homeRank: 9, awayRank: 2, leader: '부산 KCC 38.1%' }
-      ],
-      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 12/31 기준 (FYC 기록실)'
-    },
-    keyPlayer: {
-      home: { name: '이선 알바노', sub: '원주 DB · PG', photo: 'players/albano.webp' },
-      away: { name: '아셈 마레이', sub: '창원 LG · C', photo: 'players/marey.webp' },
-      rows: [
-        { label: '득점', home: '18.6점', away: '16.9점', homeRank: 10, awayRank: 12, leader: '패리스 배스(수원 KT) 30.3점' },
-        { label: '리바운드', home: '4.2개', away: '15.0개', homeRank: 22, awayRank: 1, leader: '아셈 마레이(창원 LG) 15.0개' },
-        { label: '어시스트', home: '6.8개', away: '5.8개', homeRank: 2, awayRank: 4, leader: '허훈(부산 KCC) 8.0개' }
-      ],
-      note: '2026-27 KBL 정규시즌 경기당 기록 · 12/31 기준 · 팀 경기 70% 이상 출전 선수 순위'
-    },
     lineup: {
-      kind: 'bb',
-      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      kind: 'fb',
+      src: 'Sports Mole · 101GreatGoals · Flashscore (01.01) · 공식 발표 전',
       home: {
-        label: '원주 DB(홈)', teamName: '원주 DB', team: 'db',
-        starters: [
-          { pos: 'PG', name: '이선 알바노', short: '알바노', photo: 'players/albano.webp' },
-          { pos: 'SG', name: '이유진', photo: BB_PHOTOS['lee-yujin'] },
-          { pos: 'SF', name: '정효근', photo: BB_PHOTOS['jeong-hyogeun'] },
-          { pos: 'PF', name: '강상재', photo: BB_PHOTOS['kang-sangjae'] },
-          { pos: 'C', name: '헨리 엘런슨', short: '엘런슨', photo: BB_PHOTOS['ellenson'] }
+        label: '에스파뇰(홈 · 5-3-2)', teamName: '에스파뇰(홈)', team: 'esp', emblem: badgeSvg('ESP', C_ESP), formation: '5-3-2',
+        text: '포르투뇨(GK) · 엘 힐랄리 · 리델 · 드루쿠시치 · 하르트만 · 산티아고 · 이노호 · 로사노 · 에르난데스 · 사라고사 · 페르난데스',
+        groups: [
+          { role: 'GK', names: ['포르투뇨'] },
+          { role: '수비', names: ['엘 힐랄리', '리델', '드루쿠시치', '하르트만', '산티아고'] },
+          { role: '중원', names: ['이노호', '로사노', '에르난데스'] },
+          { role: '공격', names: ['사라고사', '페르난데스'] }
         ]
       },
       away: {
-        label: '창원 LG(원정)', teamName: '창원 LG', team: 'lg',
-        starters: [
-          { pos: 'PG', name: '양준석', photo: BB_PHOTOS['yang-junseok'] },
-          { pos: 'SG', name: '유기상', photo: BB_PHOTOS['yoo-gisang'] },
-          { pos: 'SF', name: '정인덕', photo: BB_PHOTOS['jeong-indeok'] },
-          { pos: 'PF', name: '칼 타마요', short: '타마요', photo: BB_PHOTOS['tamayo'] },
-          { pos: 'C', name: '아셈 마레이', short: '마레이', photo: 'players/marey.webp' }
+        label: '바르셀로나(원정 · 4-2-3-1)', teamName: '바르셀로나(원정)', team: 'bar', emblem: badgeSvg('BAR', C_BAR), formation: '4-2-3-1',
+        text: '호안 가르시아(GK) · 쿤데 · 쿠바르시 · 에릭 가르시아 · 칸셀루 · 로드리 · 페드리 · 라민 야말 · 페르민 로페스 · 앤서니 고든 · 하피냐',
+        groups: [
+          { role: 'GK', names: ['호안 가르시아'] },
+          { role: '수비', names: ['쿤데', '쿠바르시', '에릭 가르시아', '칸셀루'] },
+          { role: '중원', names: ['로드리', '페드리', '라민 야말', '페르민 로페스', '앤서니 고든'] },
+          { role: '공격', names: ['하피냐'] }
         ]
       },
       absences: {
         rows: [
-          { team: '원주 DB', out: ['이채형'], detail: '발·발등 인대 부상 · 러닝 훈련 시작 · 복귀 조만간', photo: BB_PHOTOS['lee-chaehyung'] },
-          { team: '창원 LG', out: ['윤원상'], detail: '사타구니 부상 · 사이드 스텝 불가 · 복귀 예상 일주일', photo: BB_PHOTOS['yoon-wonsang'] },
-          { team: '창원 LG', out: ['홍상민'], tag: 'Q', detail: '종아리 · 발목 인대 파열 후 통증 심화 · 출전 불투명', photo: BB_PHOTOS['hong-sangmin'] }
+          { team: '에스파뇰', out: ['엑스포시토(어깨)', '모스카르도(무릎)', '칼라트라바(무릎)', '키케 가르시아(햄스트링)'], detail: '엑스포시토는 발렌시아전 어깨 탈구로 수술' },
+          { team: '바르셀로나', out: ['데 용(종아리)', '크리스텐센', '바르지(무릎)', '압델카림(허벅지)'], detail: '제라르드 마르틴 출장정지(레드카드) · 라민 야말 Q(햄스트링 회복 · 복귀 예정)' }
         ],
-        quietLine: 'K-lineup 11:35 기준'
+        quietLine: 'Sports Mole · 101GreatGoals · Flashscore 2027-01-01 기준 · 공식 발표 전'
       }
     },
     blocks: [
       {
         title: '팬·여론 분위기',
-        lines: ['K-lineup 예측은 LG 근소 우세(53% · 예상 81-85). 뉴스핌 AI프리뷰도 마레이 복귀 효과를 들어 LG 우세로 봤어요. DB 4연패·LG 3연패 속 4쿼터 집중력이 승부처로 꼽혀요.']
+        lines: ['Sportsgambler는 바르셀로나 -2.5 핸디캡 승리(0-3)를 예상하고, 101GreatGoals는 에스파뇰의 홈 수비(감독 부임 후 홈 3경기 무·1실점)를 들어 0-1 근소 승리를 전망해요.']
       }
     ],
-    verdict: '창원 LG(원정) 근소 우세 — 마레이 복귀(18점 15리바)로 골밑·리바운드 우위, 3점슛 성공률 2위(37.2%). 단 LG는 3연패 기간 평균 70.7득점·턴오버 17개로 공격 침체, DB는 홈에서 알바노·엘런슨·해먼즈 쌍포가 터지고 실책을 줄이면 4연패 탈출 가능. 올 시즌 두 맞대결 모두 총점 188~202점 다득점 접전.',
+    verdict: '바르셀로나(원정) 우세 — 공식전 12연승·최근 3경기 12골 무실점, 라리가 더비 30경기 무패(23승 7무). 단 에스파뇰이 사라비아 체제 7경기 무패·홈 3경기 연속 무(1실점)로 수비가 단단해 저득점 접전 가능, 라민 야말 복귀와 로테이션 변수.',
     odds: {
       rows: [
         {
-          label: '승 / 패',
+          label: '승 / 무 / 패',
           cells: [
-            { name: '원주 DB 승', val: '1.98', key: 'WIN:H' },
-            { name: '창원 LG 승', val: '1.62', key: 'WIN:A' }
+            { name: '에스파뇰 승', val: '10.50', key: '1X2:H' },
+            { name: '무승부', val: '6.40', key: '1X2:D' },
+            { name: '바르셀로나 승', val: '1.13', key: '1X2:A' }
           ]
         },
         {
           label: '핸디캡',
           cells: [
-            { name: 'DB +2.5', val: '1.74', key: 'HCP:H' },
-            { name: 'LG -2.5', val: '1.82', key: 'HCP:A' }
+            { name: '에스파뇰 +2.0', val: '2.55' },
+            { name: '무승부', val: '3.85' },
+            { name: '바르셀로나 -2.0', val: '2.06' }
           ]
         },
         {
-          label: 'U/O 164.5',
+          label: 'U/O 3.5',
           cells: [
-            { name: '언더', val: '1.81', key: 'OU:U' },
-            { name: '오버', val: '1.75', key: 'OU:O' }
+            { name: '언더', val: '1.98', key: 'OU:U' },
+            { name: '오버', val: '1.62', key: 'OU:O' }
           ]
         }
       ],
-      note: '배당 발매 중 · 11:45 기준'
+      note: '배당 발매 중 · 08:00 기준 · 해외(bet365) 10.00 / 8.50 / 1.17'
     }
   },
   {
     type: 'match',
-    id: 'wkbl-20270101-woori-kb',
+    id: 'kbl-20270102-sono-kcc',
+    tab: 'basketball',
+    league: 'KBL 3라운드',
+    title: '오늘 14:00 고양 소노 vs 부산 KCC',
+    heroTime: '오늘 14:00',
+    lean: '소노 근소 우세',
+    home: {
+      name: '고양 소노',
+      emblem: 'emblems/res-sono.svg',
+      rank: '6위 · 12승 13패 · 승률 .480',
+      form: ['L', 'W', 'W', 'W', 'L'],
+      formRecord: '3승 2패 · 직전 1패',
+      facts: [
+        ['직전 경기', '12/31 · 원정 vs 수원 KT 90-92 패 (총 182점 · 켐바오 자유투 실패)'],
+        ['최고 활약', '미확인 (직전 경기 개인 기록 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', 'KT전 1점 차 석패 · 손창환 감독 "리바운드가 승패의 요인" · 최근 10경기 6승 4패'],
+        ['주요 선수', '자니 오브라이언트(21.2점 · 팀 내 득점 1위) · 이정현(23경기 평균 20.2점 2.5리바 5.0어시) · 케빈 켐바오 · 정희재'],
+        ['부상·결장', '스카티 제임스 OUT(발 피로골절 · 9주) · 이재도 OUT(허리) · 김진유 OUT(허리)']
+      ]
+    },
+    away: {
+      name: '부산 KCC',
+      emblem: badgeSvg('KCC', C_KCC),
+      rank: '9위 · 11승 15패 · 승률 .423',
+      form: ['W', 'L', 'L', 'W', 'L'],
+      formRecord: '2승 3패 · 직전 1패(리그)',
+      facts: [
+        ['직전 경기', '12/26 · 원정 vs 수원 KT 78-87 패 (총 165점)'],
+        ['최고 활약', '미확인 (직전 경기 개인 기록 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', '12/24 홈 DB전 101-84 승 · 12/29 EASL 원정(호우촌 92-96 승) 포함 원정 일정 소화'],
+        ['주요 선수', '루이스 킹(20.6점 · 팀 내 득점 1위) · 허웅 · 숀 롱 · 최진광(15경기 평균 1.7점 0.3어시)'],
+        ['부상·결장', '허훈 OUT(햄스트링 미세 손상 · 12/24 DB전 부상, 약 2주 · 12/26 KT전·12/29 EASL 결장)']
+      ]
+    },
+    rankLine: { home: '6위 · 12승 13패', away: '9위 · 11승 15패' },
+    statBars: [
+      { label: '시즌승률', home: '48.0%', away: '42.3%', hw: 48, aw: 42.3 },
+      { label: '평균득점', home: '86.2', away: '86.6', hw: 86.2, aw: 86.6 },
+      { label: '평균실점', home: '85.9', away: '88.7', hw: 85.9, aw: 88.7 }
+    ],
+    statNote: '2026-27 KBL 정규시즌 · 2027-01-02 기준 (소노 25경기 · KCC 26경기)',
+    h2h: [
+      {
+        date: '2026.11.03', round: '26-27 2차전',
+        home: { name: '부산 KCC', emblem: badgeSvg('KCC', C_KCC), score: '105' },
+        away: { name: '고양 소노', emblem: 'emblems/res-sono.svg', score: '102' },
+        sub: '홈 부산 KCC 기준 · 총 207점'
+      },
+      {
+        date: '2026.10.24', round: '26-27 1차전',
+        home: { name: '고양 소노', emblem: 'emblems/res-sono.svg', score: '97' },
+        away: { name: '부산 KCC', emblem: badgeSvg('KCC', C_KCC), score: '96' },
+        sub: '홈 고양 소노 기준 · 총 193점'
+      },
+      {
+        date: '2026.05.13', round: '25-26 정규리그',
+        home: { name: '고양 소노', emblem: 'emblems/res-sono.svg', score: '68' },
+        away: { name: '부산 KCC', emblem: badgeSvg('KCC', C_KCC), score: '76' },
+        sub: '홈 고양 소노 기준 · 총 144점'
+      }
+    ],
+    teamRanks: {
+      competition: 'KBL 2026-27 (10팀)',
+      items: [
+        { label: '리바운드', home: '31.3개', away: '33.7개', homeRank: 10, awayRank: 7, leader: '수원 KT 37.7개' },
+        { label: '어시스트', home: '18.5개', away: '18.2개', homeRank: 5, awayRank: 7, leader: '안양 정관장 20.6개' },
+        { label: '3점슛 성공률', home: '35.9%', away: '38.1%', homeRank: 3, awayRank: 1, leader: '부산 KCC 38.1%' }
+      ],
+      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 1/1까지 129경기 기준 (FYC)'
+    },
+    keyPlayer: {
+      home: { name: '자니 오브라이언트', sub: '고양 소노 · F', photo: avatarSvg('자니 오브라이언트', '#F28C28') },
+      away: { name: '루이스 킹', sub: '부산 KCC · F', photo: avatarSvg('루이스 킹', C_KCC) },
+      rows: [
+        { label: '팀 내 득점 1위', home: '21.2점', away: '20.6점' }
+      ],
+      note: '2026-27 KBL 정규시즌 팀 내 득점 1위 · K-lineup 2027-01-02 기준 · 개인 순위 미확인'
+    },
+    lineup: {
+      kind: 'bb',
+      src: 'K-lineup 07:55 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      home: {
+        label: '고양 소노(홈)', teamName: '고양 소노', team: 'sono',
+        starters: [
+          { pos: 'G', name: '이정현', photo: avatarSvg('이정현', '#F28C28') },
+          { pos: 'G', name: '조석호', photo: avatarSvg('조석호', '#F28C28') },
+          { pos: 'F', name: '케빈 켐바오', short: '켐바오', photo: avatarSvg('케빈 켐바오', '#F28C28') },
+          { pos: 'F', name: '정희재', photo: avatarSvg('정희재', '#F28C28') },
+          { pos: 'C', name: '자니 오브라이언트', short: '오브라이언트', photo: avatarSvg('자니 오브라이언트', '#F28C28') }
+        ]
+      },
+      away: {
+        label: '부산 KCC(원정)', teamName: '부산 KCC', team: 'kcc',
+        starters: [
+          { pos: 'G', name: '최진광', photo: avatarSvg('최진광', C_KCC) },
+          { pos: 'G', name: '허웅', photo: avatarSvg('허웅', C_KCC) },
+          { pos: 'F', name: '윤기찬', photo: avatarSvg('윤기찬', C_KCC) },
+          { pos: 'F', name: '장재석', photo: avatarSvg('장재석', C_KCC) },
+          { pos: 'C', name: '숀 롱', photo: avatarSvg('숀 롱', C_KCC) }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '고양 소노', out: ['스카티 제임스'], detail: '발 피로골절·골부종 · 12/21 검진 9주 진단 · 대체 외인 나지어 브룩스(213cm) 영입', photo: avatarSvg('스카티 제임스', '#F28C28') },
+          { team: '고양 소노', out: ['이재도'], detail: '허리 통증 재발 · 복귀 시점 경과 관찰', photo: avatarSvg('이재도', '#F28C28') },
+          { team: '고양 소노', out: ['김진유'], detail: '허리 · 당분간 안정 필요 · 12/31 경기까지 결장', photo: avatarSvg('김진유', '#F28C28') },
+          { team: '부산 KCC', out: ['허훈'], detail: '햄스트링 미세 손상 · 약 2주 결장 · 12/26 KT전·12/29 EASL 결장', photo: avatarSvg('허훈', C_KCC) }
+        ],
+        quietLine: 'K-lineup 2027-01-02 07:55 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['K-lineup 예측은 소노 승 54% · 예상 스코어 87-83. 양 팀 핵심 가드 결장 속 홈 성적(소노 7승 5패 vs KCC 원정 4승 8패)과 오브라이언트·이정현 화력을 근거로 들어요.']
+      }
+    ],
+    verdict: '고양 소노(홈) 근소 우세 — 홈 7승 5패·평균 86.2득점 공격력과 허훈 결장으로 백코트가 얇아진 KCC 원정(4승 8패) 상대로 반 걸음 앞서요. 단 이재도·김진유 결장에 따른 가드 뎁스, 켐바오 자유투·외곽 기복, KCC 루이스 킹·숀 롱 골밑이 변수.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '고양 소노 승', val: '1.29', key: 'WIN:H' },
+            { name: '부산 KCC 승', val: '2.87', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '소노 -6.5', val: '1.84', key: 'HCP:H' },
+            { name: 'KCC +6.5', val: '1.72', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 173.5',
+          cells: [
+            { name: '언더', val: '1.76', key: 'OU:U' },
+            { name: '오버', val: '1.80', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 15개사 1.33 / 3.08'
+    }
+  },
+  {
+    type: 'match',
+    id: 'kbl-20270102-kogas-kt',
+    tab: 'basketball',
+    league: 'KBL 3라운드',
+    title: '오늘 14:00 대구 한국가스공사 vs 수원 KT',
+    heroTime: '오늘 14:00',
+    lean: '가스공사 근소 우세',
+    home: {
+      name: '대구 한국가스공사',
+      emblem: badgeSvg('가스', C_KGAS),
+      rank: '3위 · 14승 10패 · 승률 .583',
+      form: ['W', 'L', 'W', 'W', 'W'],
+      formRecord: '4승 1패 · 3연승',
+      facts: [
+        ['직전 경기', '12/30 · 원정 vs 울산 현대모비스 89-81 승 (총 170점)'],
+        ['최고 활약', '미확인 (직전 경기 개인 기록 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', '최근 10경기 8승 2패 · 원정 3연승 포함 3연승 · 12/27 홈 서울 삼성 75-63 승'],
+        ['주요 선수', '이주영(8경기 평균 19.0점 3.9리바 4.2어시 · 팀 내 득점 1위) · 라건아 · 김준일 · 양우혁'],
+        ['부상·결장', '샘조세프 벨란겔 OUT(발목 · 12/25 LG전 부상, 12/30 모비스전 결장 · 복귀 예상 1/2) · 김국찬 OUT(발목) · 양재혁 Q(어깨) · 박준은 Q(기타)']
+      ]
+    },
+    away: {
+      name: '수원 KT',
+      emblem: 'emblems/res-kt.svg',
+      rank: '7위 · 12승 14패 · 승률 .462',
+      form: ['L', 'L', 'W', 'W', 'W'],
+      formRecord: '3승 2패 · 3연승',
+      facts: [
+        ['직전 경기', '12/31 · 홈 vs 고양 소노 92-90 승 (총 182점 · 이동근 종료 3.4초 전 결승 3점)'],
+        ['최고 활약', '패리스 배스 43점 13리바운드 · 이동근 14점(종료 3.4초 전 역전 결승 3점슛)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', '소노전 극적 역전승으로 3연승 · 최근 10경기 5승 5패'],
+        ['주요 선수', '패리스 배스(30.3점 · 팀 내 득점 1위) · 하윤기(12/24 부상 복귀 · 12/31 소노전 92-90 승리 기여) · 김선형 · 이동근'],
+        ['부상·결장', '한희원 OUT(감기·컨디션 · 12/24 정관장전부터 결장 · 12/31까지 공식 기록 결장)']
+      ]
+    },
+    rankLine: { home: '3위 · 14승 10패', away: '7위 · 12승 14패' },
+    statBars: [
+      { label: '시즌승률', home: '58.3%', away: '46.2%', hw: 58.3, aw: 46.2 },
+      { label: '평균득점', home: '83.8', away: '86.1', hw: 83.8, aw: 86.1 },
+      { label: '평균실점', home: '80.8', away: '85.7', hw: 80.8, aw: 85.7 }
+    ],
+    statNote: '2026-27 KBL 정규시즌 · 2027-01-02 기준 (가스공사 24경기 · KT 26경기)',
+    h2h: [
+      {
+        date: '2026.11.07', round: '26-27 2차전',
+        home: { name: '수원 KT', emblem: 'emblems/res-kt.svg', score: '92' },
+        away: { name: '대구 한국가스공사', emblem: badgeSvg('가스', C_KGAS), score: '81' },
+        sub: '홈 수원 KT 기준 · 총 173점'
+      },
+      {
+        date: '2026.10.14', round: '26-27 1차전',
+        home: { name: '대구 한국가스공사', emblem: badgeSvg('가스', C_KGAS), score: '82' },
+        away: { name: '수원 KT', emblem: 'emblems/res-kt.svg', score: '69' },
+        sub: '홈 가스공사 기준 · 총 151점'
+      },
+      {
+        date: '2026.03.20', round: '25-26 정규리그',
+        home: { name: '수원 KT', emblem: 'emblems/res-kt.svg', score: '84' },
+        away: { name: '대구 한국가스공사', emblem: badgeSvg('가스', C_KGAS), score: '82' },
+        sub: '홈 수원 KT 기준 · 총 166점'
+      }
+    ],
+    teamRanks: {
+      competition: 'KBL 2026-27 (10팀)',
+      items: [
+        { label: '리바운드', home: '34.6개', away: '37.7개', homeRank: 5, awayRank: 1, leader: '수원 KT 37.7개' },
+        { label: '어시스트', home: '20.1개', away: '16.8개', homeRank: 2, awayRank: 10, leader: '안양 정관장 20.6개' },
+        { label: '3점슛 성공률', home: '32.6%', away: '31.9%', homeRank: 7, awayRank: 8, leader: '부산 KCC 38.1%' }
+      ],
+      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 1/1까지 129경기 기준 (FYC)'
+    },
+    keyPlayer: {
+      home: { name: '이주영', sub: '한국가스공사 · G', photo: avatarSvg('이주영', C_KGAS) },
+      away: { name: '패리스 배스', sub: '수원 KT · F', photo: avatarSvg('패리스 배스', '#E4002B') },
+      rows: [
+        { label: '득점', home: '19.0점', away: '30.3점' }
+      ],
+      note: '이주영은 8경기 평균(19.0점 3.9리바 4.2어시) · 배스는 시즌 경기당 30.3점(리그 1위) · K-lineup 2027-01-02 기준'
+    },
+    lineup: {
+      kind: 'bb',
+      src: 'K-lineup 07:55 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      home: {
+        label: '대구 한국가스공사(홈)', teamName: '한국가스공사', team: 'kgas',
+        starters: [
+          { pos: 'G', name: '이주영', photo: avatarSvg('이주영', C_KGAS) },
+          { pos: 'G', name: '양우혁', photo: avatarSvg('양우혁', C_KGAS) },
+          { pos: 'F', name: '김민규', photo: avatarSvg('김민규', C_KGAS) },
+          { pos: 'F', name: '김준일', photo: avatarSvg('김준일', C_KGAS) },
+          { pos: 'C', name: '라건아', photo: avatarSvg('라건아', C_KGAS) }
+        ]
+      },
+      away: {
+        label: '수원 KT(원정)', teamName: '수원 KT', team: 'kt',
+        starters: [
+          { pos: 'G', name: '김선형', photo: avatarSvg('김선형', '#E4002B') },
+          { pos: 'F', name: '문정현', photo: avatarSvg('문정현', '#E4002B') },
+          { pos: 'F', name: '이동근', photo: avatarSvg('이동근', '#E4002B') },
+          { pos: 'F', name: '패리스 배스', short: '배스', photo: avatarSvg('패리스 배스', '#E4002B') },
+          { pos: 'C', name: '하윤기', photo: avatarSvg('하윤기', '#E4002B') }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '한국가스공사', out: ['샘조세프 벨란겔'], detail: '발목 · 12/25 LG전 부상 · 12/30 모비스전 결장 · 복귀 예상 1/2', photo: avatarSvg('샘조세프 벨란겔', C_KGAS) },
+          { team: '한국가스공사', out: ['김국찬'], detail: '발목 · 재활 필요 · 12/30까지 결장', photo: avatarSvg('김국찬', C_KGAS) },
+          { team: '한국가스공사', out: ['양재혁'], tag: 'Q', detail: '어깨 · 12/16 D리그 삼성전 부상 · 12/30까지 결장', photo: avatarSvg('양재혁', C_KGAS) },
+          { team: '한국가스공사', out: ['박준은'], tag: 'Q', detail: 'D리그 경기 중 충돌 부상 · 12/30까지 결장', photo: avatarSvg('박준은', C_KGAS) },
+          { team: '수원 KT', out: ['한희원'], detail: '감기·컨디션 · 12/24 정관장전부터 결장', photo: avatarSvg('한희원', '#E4002B') }
+        ],
+        quietLine: 'K-lineup 2027-01-02 07:55 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['K-lineup 예측은 가스공사 승 53% · 예상 스코어 82-79. 양 팀 3연승 대결에서 벨란겔 결장에도 홈 3연승·라건아/김준일 골밑과 KT 배스·하윤기 높이를 팽팽하게 봐요.']
+      }
+    ],
+    verdict: '대구 한국가스공사(홈) 근소 우세 — 홈 7승 4패·3연승, 평균 83.8득점·80.8실점과 라건아·김준일 골밑, 어시스트 2위(20.1개). 단 벨란겔 결장으로 이주영·양우혁 가드 부담, KT는 배스(30.3점) 절정의 득점력과 3연승 상승세.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '한국가스공사 승', val: '1.52', key: 'WIN:H' },
+            { name: '수원 KT 승', val: '2.15', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '가스공사 -3.5', val: '1.83', key: 'HCP:H' },
+            { name: 'KT +3.5', val: '1.73', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 170.5',
+          cells: [
+            { name: '언더', val: '1.77', key: 'OU:U' },
+            { name: '오버', val: '1.79', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 14개사 1.57 / 2.26'
+    }
+  },
+  {
+    type: 'match',
+    id: 'wkbl-20270102-samsunglife-bnk',
     tab: 'basketball',
     league: 'WKBL 4라운드',
-    title: '오늘 16:00 우리은행 vs KB스타즈',
-    heroTime: '오늘 16:00',
-    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 21-8, 14-18, 23-20, 14-14 · 총 132점) */
-    liveScore: {
-      state: 'final',
-      updatedAt: '종료',
-      home: [21, 14, 23, 14],
-      away: [8, 18, 20, 14],
-      url: 'https://search.naver.com/search.naver?query=%EC%9A%B0%EB%A6%AC%EC%9D%80%ED%96%89%20KB%EC%8A%A4%ED%83%80%EC%A6%88%20%EC%A4%91%EA%B3%84'
-    },
-    lean: 'KB 근소 우세',
+    title: '오늘 14:00 용인 삼성생명 vs 부산 BNK 썸',
+    heroTime: '오늘 14:00',
+    lean: 'BNK 근소 우세',
     home: {
-      name: '우리은행',
-      emblem: 'emblems/asan-woori-bank.png',
-      rank: '4위 · 8승 8패 · 승률 .500 · 1연승',
-      form: ['W', 'L', 'W', 'L', 'W'],
-      formRecord: '3승 2패 · 직전 1승',
+      name: '용인 삼성생명',
+      emblem: badgeSvg('생명', C_SL),
+      rank: '2위 · 9승 8패 · 승률 .529',
+      form: ['L', 'L', 'W', 'W', 'L'],
+      formRecord: '2승 3패 · 직전 1패',
       facts: [
-        ['직전 경기', '12/26 · 원정 vs 부산 BNK 80-67 승 (총 147점)'],
-        ['최고 활약', '김단비 25점 10어시스트 9리바운드 · 강이슬 12점 11리바운드 · 변하정 12점(3점 4개) · 이명관 12점 7리바운드'],
-        ['주요 지표 (직전 경기)', '야투 성공률 46.8%(29/62) · 팀 3점슛 성공률 37.9%(11/29) · 리바운드 39개 · 어시스트 26개'],
-        ['주요 장면', 'BNK전 선발 5명 전원 두 자릿수 득점 · 3점슛 11개 성공 · 5할 승률 회복 후 5일 휴식'],
-        ['주요 선수', '김단비(16.1점 9.3리바 4.4어시) · 강이슬(15.6점 5.8리바) · 카타야마 나나(10.1점 2.8어시) · 이명관'],
-        ['부상·결장', '이민지 OUT(무릎 장기) · 후지모토 마코 OUT(시즌 아웃) · 한연우 OUT(무릎)']
+        ['직전 경기', '12/28 · 원정 vs 하나은행 63-79 패 (총 142점)'],
+        ['최고 활약', '미확인 (직전 경기 개인 기록 미확보)'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', '홈 5승 3패 · 최근 10경기 4승 6패'],
+        ['주요 선수', '이해란(팀 내 득점 1위 19.65점) · 미야사카 모모나(17경기 평균 11.76점 4.9어시) · 강유림 · 최예슬'],
+        ['부상·결장', '한야은 OUT(무릎 · 12/28 하나은행전까지 결장 · 복귀 예상 올스타 브레이크 이후, 본인은 1/3 희망)']
       ]
     },
     away: {
-      name: 'KB스타즈',
-      emblem: 'emblems/cheongju-kb-stars.png',
-      rank: '1위 · 10승 7패 · 승률 .588 · 1연승',
-      form: ['L', 'W', 'W', 'L', 'W'],
-      formRecord: '3승 2패 · 직전 1승',
+      name: '부산 BNK 썸',
+      emblem: badgeSvg('BNK', C_BNK),
+      rank: '5위 · 8승 9패 · 승률 .471',
+      form: ['W', 'L', 'L', 'L', 'W'],
+      formRecord: '2승 3패 · 직전 1승',
       facts: [
-        ['직전 경기', '12/27 · 홈 vs 인천 신한은행 77-67 승 (총 144점)'],
-        ['최고 활약', '박지수 14점 14리바운드 8어시스트 6블록 · 송윤하 16점 9리바운드 · 허예은·사카이 사라·나윤정 두 자릿수'],
-        ['주요 지표 (직전 경기)', '야투 성공률 43.1%(28/65) · 팀 3점슛 성공률 32.0%(8/25) · 리바운드 37개 · 어시스트 21개'],
-        ['주요 장면', '12/26 하나은행전 54-61 패 하루 뒤 12/27 신한은행 77-67 완승 · 단독 선두 탈환 · 2개 라운드 연속 MVP 박지수'],
-        ['주요 선수', '박지수(20.4점 13.9리바 4.4어시) · 허예은(12.3점 5.3어시) · 송윤하(8.4점) · 사카이 사라(7.5점 3.8어시)'],
-        ['부상·결장', '윤예빈 OUT(재활 · 1월 복귀 목표) · 박지수 Q(어깨 통증 · 출전 불투명)']
+        ['직전 경기', '12/30 · 홈 vs 신한은행 78-57 승 (총 135점)'],
+        ['최고 활약', '안혜지 25점(3점 5개) · 김소니아 16점 15리바운드 9어시스트(복귀전) · 타니무라 리카 16점 6리바운드'],
+        ['주요 지표 (직전 경기)', '미확인 (직전 경기 팀 기록 미확보)'],
+        ['주요 장면', '김소니아·타니무라 리카 동반 복귀 후 신한은행 78-57 완파 · 3연패 탈출'],
+        ['주요 선수', '이소희(팀 내 득점 1위 15.65점) · 안혜지(17경기 평균 9.88점 6.4어시) · 김소니아 · 타니무라 리카'],
+        ['부상·결장', '알려진 부상자 없음 (개막전 이후 처음 완전체 전력 · K-lineup 07:50)']
       ]
     },
-    rankLine: { home: '4위 · 8승 8패', away: '1위 · 10승 7패' },
+    rankLine: { home: '2위 · 9승 8패', away: '5위 · 8승 9패' },
     statBars: [
-      { label: '시즌승률', home: '50.0%', away: '58.8%', hw: 50, aw: 58.8 },
-      { label: '평균득점', home: '63.9', away: '67.8', hw: 63.9, aw: 67.8 },
-      { label: '평균실점', home: '63.0', away: '66.2', hw: 63, aw: 66.2 }
+      { label: '시즌승률', home: '52.9%', away: '47.1%', hw: 52.9, aw: 47.1 },
+      { label: '평균득점', home: '67.4', away: '67.1', hw: 67.4, aw: 67.1 },
+      { label: '평균실점', home: '69.2', away: '66.5', hw: 69.2, aw: 66.5 }
     ],
-    statNote: '2026-27 WKBL 정규시즌 · 12/30 기준 (우리은행 16경기 · KB 17경기)',
+    statNote: '2026-27 WKBL 정규시즌 · 2027-01-02 기준 (삼성생명 17경기 · BNK 17경기)',
     h2h: [
       {
-        date: '2026.12.07', round: '26-27 3라운드',
-        home: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '77' },
-        away: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '62' },
-        sub: '홈 KB스타즈 기준 · 총 139점 · 박지수 22점 13리바운드'
+        date: '2026.12.14', round: '26-27 정규리그',
+        home: { name: '부산 BNK 썸', emblem: badgeSvg('BNK', C_BNK), score: '72' },
+        away: { name: '용인 삼성생명', emblem: badgeSvg('생명', C_SL), score: '61' },
+        sub: '홈 BNK 기준 · 총 133점'
       },
       {
-        date: '2026.11.25', round: '26-27 2라운드',
-        home: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '51' },
-        away: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '62' },
-        sub: '홈 우리은행 기준 · 총 113점'
+        date: '2026.11.29', round: '26-27 정규리그',
+        home: { name: '부산 BNK 썸', emblem: badgeSvg('BNK', C_BNK), score: '84' },
+        away: { name: '용인 삼성생명', emblem: badgeSvg('생명', C_SL), score: '72' },
+        sub: '홈 BNK 기준 · 총 156점'
       },
       {
-        date: '2026.11.09', round: '26-27 1라운드',
-        home: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '51' },
-        away: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '57' },
-        sub: '홈 KB스타즈 기준 · 총 108점 · 박지수 복귀 전'
+        date: '2026.11.15', round: '26-27 정규리그',
+        home: { name: '용인 삼성생명', emblem: badgeSvg('생명', C_SL), score: '69' },
+        away: { name: '부산 BNK 썸', emblem: badgeSvg('BNK', C_BNK), score: '63' },
+        sub: '홈 삼성생명 기준 · 총 132점'
       }
     ],
-    teamRanks: {
-      competition: 'WKBL 2026-27 (6팀)',
-      items: [
-        { label: '리바운드', home: '34.1개', away: '37.2개', homeRank: 4, awayRank: 1, leader: 'KB스타즈 37.2개' },
-        { label: '어시스트', home: '14.1개', away: '16.9개', homeRank: 6, awayRank: 5, leader: '신한은행 17.7개' },
-        { label: '3점슛 성공률', home: '26.7%', away: '27.9%', homeRank: 6, awayRank: 5, leader: 'BNK 썸 33.0%' }
-      ],
-      note: '2026-27 WKBL 정규시즌 팀 경기당 기록 · 12/30 기준 (StatOG)'
-    },
     keyPlayer: {
-      home: { name: '김단비', sub: '우리은행 · F', photo: 'players/kim-danbi.webp' },
-      away: { name: '박지수', sub: 'KB스타즈 · C', photo: 'players/park-jisu.webp' },
+      home: { name: '이해란', sub: '삼성생명 · F', photo: avatarSvg('이해란', C_SL) },
+      away: { name: '이소희', sub: 'BNK 썸 · G', photo: avatarSvg('이소희', C_BNK) },
       rows: [
-        { label: '득점', home: '16.1점', away: '20.4점', homeRank: 3, awayRank: 1, leader: '박지수(KB스타즈) 20.4점' },
-        { label: '리바운드', home: '9.3개', away: '13.9개', homeRank: 3, awayRank: 1, leader: '박지수(KB스타즈) 13.9개' },
-        { label: '어시스트', home: '4.4개', away: '4.4개', homeRank: 6, awayRank: 7, leader: '김지영(신한은행) 6.5개' }
+        { label: '팀 내 득점 1위', home: '19.65점', away: '15.65점' }
       ],
-      note: '2026-27 WKBL 정규시즌 경기당 기록 · 12/30 기준 (StatOG·WKBL 기록실) · 박지수 14경기 출전'
+      note: '2026-27 WKBL 정규시즌 팀 내 득점 1위 · K-lineup 2027-01-02 기준 · 개인 순위 미확인'
     },
     lineup: {
       kind: 'bb',
-      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      src: 'K-lineup 07:50 · 최근 출전 기록 기반 예상 · 공식 발표 전',
       home: {
-        label: '아산 우리은행(홈)', teamName: '우리은행', team: 'woori',
+        label: '용인 삼성생명(홈)', teamName: '삼성생명', team: 'sl',
         starters: [
-          { pos: 'PG', name: '카타야마 나나', short: '카타야마', photo: BB_PHOTOS['katayama-nana'] },
-          { pos: 'SG', name: '강이슬', photo: BB_PHOTOS['kang-iseul'] },
-          { pos: 'SF', name: '이명관', photo: BB_PHOTOS['lee-myeonggwan'] },
-          { pos: 'PF', name: '김단비', photo: 'players/kim-danbi.webp' },
-          { pos: 'C', name: '변하정', photo: BB_PHOTOS['byun-hajeong'] }
+          { pos: 'G', name: '미야사카 모모나', short: '미야사카', photo: avatarSvg('미야사카 모모나', C_SL) },
+          { pos: 'F', name: '김아름', photo: avatarSvg('김아름', C_SL) },
+          { pos: 'F', name: '강유림', photo: avatarSvg('강유림', C_SL) },
+          { pos: 'F', name: '이해란', photo: avatarSvg('이해란', C_SL) },
+          { pos: 'C', name: '최예슬', photo: avatarSvg('최예슬', C_SL) }
         ]
       },
       away: {
-        label: '청주 KB스타즈(원정)', teamName: 'KB스타즈', team: 'kb',
+        label: '부산 BNK 썸(원정)', teamName: 'BNK 썸', team: 'bnk',
         starters: [
-          { pos: 'PG', name: '허예은', photo: BB_PHOTOS['heo-yeeun'] },
-          { pos: 'SG', name: '사카이 사라', short: '사카이', photo: BB_PHOTOS['sakai-sara'] },
-          { pos: 'SF', name: '이채은', photo: BB_PHOTOS['lee-chaeeun'] },
-          { pos: 'PF', name: '양지수', photo: BB_PHOTOS['yang-jisu'] },
-          { pos: 'C', name: '박지수', photo: 'players/park-jisu.webp' }
+          { pos: 'G', name: '안혜지', photo: avatarSvg('안혜지', C_BNK) },
+          { pos: 'G', name: '이소희', photo: avatarSvg('이소희', C_BNK) },
+          { pos: 'F', name: '박혜진', photo: avatarSvg('박혜진', C_BNK) },
+          { pos: 'F', name: '최이샘', photo: avatarSvg('최이샘', C_BNK) },
+          { pos: 'C', name: '타니무라 리카', short: '타니무라', photo: avatarSvg('타니무라 리카', C_BNK) }
         ]
       },
       absences: {
         rows: [
-          { team: '우리은행', out: ['이민지'], detail: '무릎 · 전방십자인대 재활 · 장기 결장', photo: BB_PHOTOS['lee-minji'] },
-          { team: '우리은행', out: ['후지모토 마코'], detail: '무릎 연골 손상 · 시즌 아웃 (계약 종료)' },
-          { team: '우리은행', out: ['한연우'], detail: '무릎 부상(붓기) 재활 중 · 복귀 미정', photo: BB_PHOTOS['han-yeonwoo'] },
-          { team: 'KB스타즈', out: ['윤예빈'], detail: '재활 · 늦어도 1월 복귀 목표', photo: BB_PHOTOS['yoon-yebin'] },
-          { team: 'KB스타즈', out: ['박지수'], tag: 'Q', detail: '어깨 통증 · 1/1 출전 여부 상태 지켜본 뒤 결정 · 출전 불투명', photo: 'players/park-jisu.webp' }
+          { team: '삼성생명', out: ['한야은'], detail: '무릎 · 12/28 하나은행전까지 결장 · 하상윤 감독 "올스타 브레이크 이후 복귀 가능성 높다"', photo: avatarSvg('한야은', C_SL) }
         ],
-        quietLine: 'K-lineup 11:35 기준'
+        quietLine: '부산 BNK 썸 · 알려진 결장자 없음 · K-lineup 2027-01-02 07:50 기준'
       }
     },
     blocks: [
       {
         title: '팬·여론 분위기',
-        lines: ['K-lineup 예측은 박지수 출전 불투명을 반영해 우리은행 근소 우세(53% · 예상 66-63). 뉴스핌 AI프리뷰는 박지수 정상 출전을 전제로 KB 근소 우세를 봤어요. 강이슬의 친정팀(KB) 맞대결도 관전 포인트예요.']
+        lines: ['K-lineup 예측은 삼성생명 승 52% · 예상 스코어 70-67로 팽팽해요. 홈 5승 3패 삼성생명과 최근 맞대결 2연승·원정 3승 5패 BNK의 대비가 근거예요. 해외 평균 배당은 BNK 근소 우세(2.20 / 1.60).']
       }
     ],
-    verdict: '청주 KB스타즈(원정) 근소 우세 — 박지수 출전 시 골밑·리바운드 1위(37.2개)와 맞대결 2연승. 단 박지수 어깨 출전 불투명·26~27일 연전 뒤 체력 부담, 5일 휴식한 우리은행 홈(김단비·강이슬·변하정 외곽)이 터지면 충분히 뒤집을 수 있어요.',
+    verdict: 'BNK 썸(원정) 근소 우세 — 김소니아·타니무라 리카 복귀 완전체 전력과 최근 맞대결 2연승(12/14 72-61, 11/29 84-72), 평균 실점 66.5. 단 삼성생명 홈 5승 3패·한야은 결장 속 이해란(19.65점)·미야사카 외곽과 빠른 공수 전환이 변수.',
     odds: {
       rows: [
         {
           label: '승 / 패',
           cells: [
-            { name: '우리은행 승', val: '1.76', key: 'WIN:H' },
-            { name: 'KB스타즈 승', val: '1.80', key: 'WIN:A' }
+            { name: '삼성생명 승', val: '2.05', key: 'WIN:H' },
+            { name: 'BNK 썸 승', val: '1.57', key: 'WIN:A' }
           ]
         },
         {
           label: '핸디캡',
           cells: [
-            { name: '우리은행 -1.5', val: '1.91', key: 'HCP:H' },
-            { name: 'KB +1.5', val: '1.67', key: 'HCP:A' }
+            { name: '삼성생명 +2.5', val: '1.76', key: 'HCP:H' },
+            { name: 'BNK 썸 -2.5', val: '1.80', key: 'HCP:A' }
           ]
         },
         {
-          label: 'U/O 131.5',
+          label: 'U/O 136.5',
           cells: [
-            { name: '언더', val: '1.80', key: 'OU:U' },
-            { name: '오버', val: '1.76', key: 'OU:O' }
+            { name: '언더', val: '1.76', key: 'OU:U' },
+            { name: '오버', val: '1.80', key: 'OU:O' }
           ]
         }
       ],
-      note: '배당 발매 중 · 11:45 기준'
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 14개사 2.20 / 1.60'
     }
   },
   {
     type: 'match',
-    id: 'kbl-20270101-mobis-sk',
+    id: 'wkbl-20270102-shinhan-hana',
     tab: 'basketball',
-    league: 'KBL 3라운드',
-    title: '오늘 16:30 현대모비스 vs 서울 SK',
-    heroTime: '오늘 16:30',
-    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 23-19, 28-16, 26-19, 21-19 · 총 171점) */
-    liveScore: {
-      state: 'final',
-      updatedAt: '종료',
-      home: [23, 28, 26, 21],
-      away: [19, 16, 19, 19],
-      url: 'https://search.naver.com/search.naver?query=%ED%98%84%EB%8C%80%EB%AA%A8%EB%B9%84%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20SK%20%EC%A4%91%EA%B3%84'
-    },
-    lean: 'SK 근소 우세',
+    league: 'WKBL 4라운드',
+    title: '오늘 16:00 인천 신한은행 vs 부천 하나은행',
+    heroTime: '오늘 16:00',
+    lean: '신한은행 근소 우세',
     home: {
-      name: '현대모비스',
-      emblem: 'emblems/ulsan-hyundai-mobis.png',
-      rank: '10위 · 7승 19패 · 승률 .269 · 1패',
-      form: ['W', 'L', 'L', 'W', 'L'],
-      formRecord: '2승 3패 · 직전 1패',
+      name: '인천 신한은행',
+      emblem: badgeSvg('신한', C_SH),
+      rank: '4위 · 9승 9패 · 승률 .500',
+      form: ['L', 'W', 'L', 'L', 'L'],
+      formRecord: '1승 4패 · 3연패',
       facts: [
-        ['직전 경기', '12/30 · 홈 vs 대구 한국가스공사 81-89 패 (총 170점)'],
-        ['최고 활약', '다리우스 베즐리 29점 13리바운드 7어시스트(3점 4개) · 이우석 13점 6어시스트 · 이승현 10점 4리바운드'],
-        ['주요 지표 (직전 경기)', '야투 성공률 45.2%(33/73) · 팀 3점슛 성공률 32.1%(9/28) · 리바운드 30개 · 어시스트 21개'],
-        ['주요 장면', '가스공사전 베즐리 분전에도 4쿼터 외곽 난조로 패배 · 9주 만에 복귀한 게이지 프림 6점 5리바운드(야투 3/16)'],
-        ['주요 선수', '다리우스 베즐리(22.1점 10.6리바 4.9어시) · 이우석(13.2점 5.7리바) · 박무빈(8.7점 3.7어시) · 게이지 프림(복귀)'],
-        ['부상·결장', '알려진 결장 없음 (K-lineup 11:35) · 베즐리·이우석·프림 복귀 완료']
+        ['직전 경기', '12/30 · 원정 vs 부산 BNK 57-78 패 (총 135점)'],
+        ['최고 활약', '델라로사 15점 12리바운드 · 홍유순 15점 (팀 3점슛 3/21 · 리바운드 열세)'],
+        ['주요 지표 (직전 경기)', '팀 3점슛 3/21 · 자유투 6/13'],
+        ['주요 장면', '최근 3연패(삼성생명 66-70, KB 67-77, BNK 57-78) 모두 60점대 이하 득점 · 파울·외곽 부진'],
+        ['주요 선수', '델라로사(팀 내 득점 1위 14.25점) · 김지영(18경기 평균 12.06점 6.5어시) · 노구치 사쿠라(12.82점 9.0리바) · 신지현(9.94점 3.5어시)'],
+        ['부상·결장', '델라로사 Q(목 · 12/30 BNK전 도중 교체 아웃) · 가네다 마나 OUT(허리 · 올스타 브레이크 이후 복귀 전망) · 신이슬 OUT(올스타 브레이크 이후 장기 결장 예상)']
       ]
     },
     away: {
-      name: '서울 SK',
-      emblem: 'emblems/seoul-sk-knights.png',
-      rank: '4위 · 12승 11패 · 승률 .522 · 2연패',
-      form: ['L', 'W', 'W', 'L', 'L'],
-      formRecord: '2승 3패 · 2연패',
+      name: '부천 하나은행',
+      emblem: badgeSvg('하나', C_HN),
+      rank: '6위 · 7승 10패 · 승률 .412',
+      form: ['W', 'W', 'L', 'W', 'W'],
+      formRecord: '4승 1패 · 2연승',
       facts: [
-        ['직전 경기', '12/27 · 홈 vs 울산 현대모비스 79-86 패 (총 165점)'],
-        ['최고 활약', '자밀 워니 29점 11리바운드 6어시스트 · 안영준 20점 · 고찬유 14점 7리바운드 7어시스트'],
-        ['주요 지표 (직전 경기)', '야투 성공률 44.3%(31/70) · 팀 3점슛 성공률 20.0%(5/25) · 리바운드 31개 · 어시스트 18개'],
-        ['주요 장면', '12/27 현대모비스전 3점슛 25개 중 5개(20%) · 3쿼터 15-31 열세 · 힉스 결장으로 워니 40분 소화'],
-        ['주요 선수', '자밀 워니(21.6점 11.0리바 6.6어시) · 안영준(15.2점) · 김낙현(8.5점) · 고찬유 · 최부경'],
-        ['부상·결장', '아이재아 힉스 OUT(허리) · 에디 다니엘 OUT(햄스트링) · 김형빈 OUT']
+        ['직전 경기', '12/28 · 홈 vs 용인 삼성생명 79-63 승 (총 142점)'],
+        ['최고 활약', '이이지마 사키 23점(3점 4개) · 진안 22점 10리바운드 4스틸 · 정예림 12점 · 리바운드 32-23 우위'],
+        ['주요 지표 (직전 경기)', '야투 성공률 50% · 리바운드 32-23 우위'],
+        ['주요 장면', '2쿼터 24-12 압도로 전반 44-30 리드 · 최근 5경기 4승 1패(리그 최고 흐름)'],
+        ['주요 선수', '이이지마 사키(팀 내 득점 1위 15.53점) · 진안 · 정예림(12경기 평균 4.67점 3.7리바) · 박소희'],
+        ['부상·결장', '이다현 OUT(무릎 반월상연골판 수술 · 시즌 아웃) · 기즈 오카 OUT(위염·근육통 · 올스타 브레이크 이후 데뷔 예상)']
       ]
     },
-    rankLine: { home: '10위 · 7승 19패', away: '4위 · 12승 11패' },
+    rankLine: { home: '4위 · 9승 9패', away: '6위 · 7승 10패' },
     statBars: [
-      { label: '시즌승률', home: '26.9%', away: '52.2%', hw: 26.9, aw: 52.2 },
-      { label: '평균득점', home: '81.7', away: '80.4', hw: 81.7, aw: 80.4 },
-      { label: '평균실점', home: '86.5', away: '80.8', hw: 86.5, aw: 80.8 }
+      { label: '시즌승률', home: '50.0%', away: '41.2%', hw: 50, aw: 41.2 },
+      { label: '평균득점', home: '67.4', away: '66.8', hw: 67.4, aw: 66.8 },
+      { label: '평균실점', home: '66.4', away: '68.9', hw: 66.4, aw: 68.9 }
     ],
-    statNote: '2026-27 KBL 정규시즌 · 12/31 기준 (현대모비스 26경기 · SK 23경기)',
+    statNote: '2026-27 WKBL 정규시즌 · 2027-01-02 기준 (신한은행 18경기 · 하나은행 17경기)',
     h2h: [
       {
-        date: '2026.12.27', round: '26-27 2차전',
-        home: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '79' },
-        away: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '86' },
-        sub: '홈 서울 SK 기준 · 총 165점 · 베즐리 26.5m 버저비터'
+        date: '2026.12.21', round: '26-27 정규리그',
+        home: { name: '부천 하나은행', emblem: badgeSvg('하나', C_HN), score: '47' },
+        away: { name: '인천 신한은행', emblem: badgeSvg('신한', C_SH), score: '72' },
+        sub: '홈 하나은행 기준 · 총 119점'
       },
       {
-        date: '2026.11.16', round: '26-27 1차전',
-        home: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '92' },
-        away: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '76' },
-        sub: '홈 서울 SK 기준 · 총 168점'
+        date: '2026.11.23', round: '26-27 정규리그',
+        home: { name: '인천 신한은행', emblem: badgeSvg('신한', C_SH), score: '63' },
+        away: { name: '부천 하나은행', emblem: badgeSvg('하나', C_HN), score: '59' },
+        sub: '홈 신한은행 기준 · 총 122점'
       },
       {
-        date: '2026.03.28', round: '25-26 정규리그',
-        home: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '58' },
-        away: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '69' },
-        sub: '홈 현대모비스 기준 · 총 127점'
+        date: '2026.11.14', round: '26-27 정규리그',
+        home: { name: '부천 하나은행', emblem: badgeSvg('하나', C_HN), score: '73' },
+        away: { name: '인천 신한은행', emblem: badgeSvg('신한', C_SH), score: '87' },
+        sub: '홈 하나은행 기준 · 총 160점'
       }
     ],
-    teamRanks: {
-      competition: 'KBL 2026-27 (10팀)',
-      items: [
-        { label: '리바운드', home: '33.3개', away: '35.3개', homeRank: 8, awayRank: 4, leader: '수원 KT 37.7개' },
-        { label: '어시스트', home: '18.2개', away: '18.9개', homeRank: 7, awayRank: 3, leader: '안양 정관장 20.6개' },
-        { label: '3점슛 성공률', home: '35.4%', away: '27.6%', homeRank: 4, awayRank: 10, leader: '부산 KCC 38.1%' }
-      ],
-      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 12/31 기준 (FYC 기록실)'
-    },
     keyPlayer: {
-      home: { name: '다리우스 베즐리', sub: '현대모비스 · F', photo: 'players/bezley.webp' },
-      away: { name: '자밀 워니', sub: '서울 SK · C', photo: 'players/warney.webp' },
+      home: { name: '델라로사', sub: '신한은행 · C', photo: avatarSvg('델라로사', C_SH) },
+      away: { name: '이이지마 사키', sub: '하나은행 · F', photo: avatarSvg('이이지마 사키', C_HN) },
       rows: [
-        { label: '득점', home: '22.1점', away: '21.6점', homeRank: null, awayRank: 3, leader: '패리스 배스(수원 KT) 30.3점' },
-        { label: '리바운드', home: '10.6개', away: '11.0개', homeRank: null, awayRank: 4, leader: '아셈 마레이(창원 LG) 15.0개' },
-        { label: '어시스트', home: '4.9개', away: '6.6개', homeRank: null, awayRank: 3, leader: '허훈(부산 KCC) 8.0개' }
+        { label: '팀 내 득점 1위', home: '14.25점', away: '15.53점' }
       ],
-      note: '2026-27 KBL 정규시즌 경기당 기록 · 12/31 기준 · 베즐리는 17경기 출전(팀 경기 70% 미달)으로 공식 순위표 밖 → 순위 미확인(수치는 경기당 평균) · 워니는 출전 자격 기준'
+      note: '2026-27 WKBL 정규시즌 팀 내 득점 1위 · K-lineup 2027-01-02 기준 · 개인 순위 미확인'
     },
     lineup: {
       kind: 'bb',
-      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      src: 'K-lineup 07:55 · 최근 출전 기록 기반 예상 · 공식 발표 전',
       home: {
-        label: '울산 현대모비스(홈)', teamName: '현대모비스', team: 'mobis',
+        label: '인천 신한은행(홈)', teamName: '신한은행', team: 'shinhan',
         starters: [
-          { pos: 'PG', name: '박무빈', photo: BB_PHOTOS['park-mubin'] },
-          { pos: 'SG', name: '이우석', photo: BB_PHOTOS['lee-wooseok'] },
-          { pos: 'SF', name: '김승우', photo: BB_PHOTOS['kim-seungwoo'] },
-          { pos: 'PF', name: '이승현', photo: BB_PHOTOS['lee-seunghyun'] },
-          { pos: 'C', name: '다리우스 베즐리', short: '베즐리', photo: 'players/bezley.webp' }
+          { pos: 'G', name: '신지현', photo: avatarSvg('신지현', C_SH) },
+          { pos: 'G', name: '김지영', photo: avatarSvg('김지영', C_SH) },
+          { pos: 'F', name: '박진영', photo: avatarSvg('박진영', C_SH) },
+          { pos: 'F', name: '노구치 사쿠라', short: '노구치', photo: avatarSvg('노구치 사쿠라', C_SH) },
+          { pos: 'C', name: '홍유순', photo: avatarSvg('홍유순', C_SH) }
         ]
       },
       away: {
-        label: '서울 SK(원정)', teamName: '서울 SK', team: 'sk',
+        label: '부천 하나은행(원정)', teamName: '하나은행', team: 'hana',
         starters: [
-          { pos: 'PG', name: '김낙현', photo: BB_PHOTOS['kim-nakhyeon'] },
-          { pos: 'SG', name: '오재현', photo: BB_PHOTOS['oh-jaehyun'] },
-          { pos: 'SF', name: '안영준', photo: BB_PHOTOS['ahn-youngjun'] },
-          { pos: 'PF', name: '최부경', photo: BB_PHOTOS['choi-bukyung'] },
-          { pos: 'C', name: '자밀 워니', short: '워니', photo: 'players/warney.webp' }
+          { pos: 'G', name: '정예림', photo: avatarSvg('정예림', C_HN) },
+          { pos: 'G', name: '박소희', photo: avatarSvg('박소희', C_HN) },
+          { pos: 'F', name: '이이지마 사키', short: '이이지마', photo: avatarSvg('이이지마 사키', C_HN) },
+          { pos: 'F', name: '정현', photo: avatarSvg('정현', C_HN) },
+          { pos: 'C', name: '진안', photo: avatarSvg('진안', C_HN) }
         ]
       },
       absences: {
         rows: [
-          { team: '서울 SK', out: ['아이재아 힉스'], detail: '허리 통증 · 12/27 현대모비스전 결장 · K-lineup 11:40 결장 명단', photo: BB_PHOTOS['hicks'] },
-          { team: '서울 SK', out: ['에디 다니엘'], detail: '햄스트링 부상 · 복귀 시점 신중히 조율 중', photo: BB_PHOTOS['eddie-daniel'] },
-          { team: '서울 SK', out: ['김형빈'], detail: '부상 · 12/27 경기까지 결장', photo: BB_PHOTOS['kim-hyungbin'] }
+          { team: '신한은행', out: ['가네다 마나'], detail: '허리 · 결장 중 · 올스타 브레이크 이후 복귀 전망', photo: avatarSvg('가네다 마나', C_SH) },
+          { team: '신한은행', out: ['신이슬'], detail: '아킬레스 인근 다른 부위 부상 · 올스타 브레이크 이후까지 장기 결장 예상', photo: avatarSvg('신이슬', C_SH) },
+          { team: '신한은행', out: ['델라로사'], tag: 'Q', detail: '목 · 12/30 BNK전 도중 교체 아웃 · 출전 여부 경과 확인 필요', photo: avatarSvg('델라로사', C_SH) },
+          { team: '하나은행', out: ['이다현'], detail: '무릎 · 12/18 반월상연골판 수술 진단 · 시즌 아웃', photo: avatarSvg('이다현', C_HN) },
+          { team: '하나은행', out: ['기즈 오카'], detail: '위염·근육통 · 올스타 브레이크 이후 데뷔 예상', photo: avatarSvg('기즈 오카', C_HN) }
         ],
-        quietLine: '울산 현대모비스 · 알려진 결장 없음 · K-lineup 11:35 기준'
+        quietLine: 'K-lineup 2027-01-02 07:55 기준'
       }
     },
     blocks: [
       {
         title: '팬·여론 분위기',
-        lines: ['K-lineup 예측은 SK 근소 우세(54% · 예상 79-82). 뉴스핌 AI프리뷰는 프림 복귀와 직전 맞대결 외곽 화력을 들어 현대모비스 근소 우세로 봤어요. 힉스 결장 시 워니 체력 부담과 SK 원정 3승 6패가 변수예요.']
+        lines: ['K-lineup 예측은 신한은행 승 53% · 예상 스코어 68-65. 신한은행의 올 시즌 맞대결 3전 전승(평균 17점 차)과 하나은행의 최근 5경기 4승 1패 상승세가 맞붙어요. 매치필드는 하나은행 우세를 전망했어요.']
       }
     ],
-    verdict: '서울 SK(원정) 근소 우세 — 워니(21.6점 11.0리바 6.6어시)와 나흘 휴식. 단 힉스 결장으로 워니 부담이 커지고, 직전 12/27 맞대결은 현대모비스가 86-79 승리·3점슛 14개 폭발(팀 3점슛 성공률 35.4% · 4위)에 베즐리·프림 복귀로 골밑이 보강됐어요.',
+    verdict: '신한은행(홈) 근소 우세 — 올 시즌 하나은행전 3전 전승(87-73, 63-59, 72-47)과 상성 우위. 단 최근 3연패·60점대 초반 득점 침체와 델라로사 목 부상, 하나은행의 진안·이이지마 사키 상승세(최근 5경기 4승 1패)가 변수.',
     odds: {
       rows: [
         {
           label: '승 / 패',
           cells: [
-            { name: '현대모비스 승', val: '1.84', key: 'WIN:H' },
-            { name: '서울 SK 승', val: '1.72', key: 'WIN:A' }
+            { name: '신한은행 승', val: '1.47', key: 'WIN:H' },
+            { name: '하나은행 승', val: '2.26', key: 'WIN:A' }
           ]
         },
         {
           label: '핸디캡',
           cells: [
-            { name: '현대모비스 +1.5', val: '1.73', key: 'HCP:H' },
-            { name: 'SK -1.5', val: '1.83', key: 'HCP:A' }
+            { name: '신한은행 -3.5', val: '1.82', key: 'HCP:H' },
+            { name: '하나은행 +3.5', val: '1.74', key: 'HCP:A' }
           ]
         },
         {
-          label: 'U/O 165.5',
+          label: 'U/O 136.5',
           cells: [
-            { name: '언더', val: '1.81', key: 'OU:U' },
-            { name: '오버', val: '1.75', key: 'OU:O' }
+            { name: '언더', val: '1.75', key: 'OU:U' },
+            { name: '오버', val: '1.81', key: 'OU:O' }
           ]
         }
       ],
-      note: '배당 발매 중 · 11:45 기준'
+      note: '배당 발매 중 · 08:00 기준 · 해외 평균 14개사 1.56 / 2.31'
     }
   }
 ];
 
-/* 최근 결과 (1/1 배구·농구 5경기 · 12/31 배구·KBL · 12/30~31 EPL 18R) */
+/* 최근 결과 (1/2 새벽 EPL · 1/1 배구·농구 5경기 · 12/31~12/30 완료분) */
 const RESULTS = [
+  {
+    type: 'result',
+    id: 'res-20270101-lee-eve',
+    tab: 'recent',
+    sport: 'football',
+    league: 'EPL 19R',
+    when: '1/2 새벽',
+    home: { name: '리즈 유나이티드', score: '3', emblem: 'emblems/leeds-united.svg' },
+    away: { name: '에버튼', score: '1', emblem: 'emblems/everton.svg' },
+    note: '오카포 9′ · 롱스태프 24′ · 칼버트-르윈 45′ / 알카라스 80′ · 전반 3-0 · 리즈 홈 5연승·4위(승점 33) · 에버튼 8경기 연속 무승(14위)'
+  },
   {
     type: 'result',
     id: 'res-20270101-kal-sam',
@@ -5556,22 +6173,9 @@ const RESULTS = [
     home: { name: '대한항공', score: '3', emblem: 'emblems/korean-air-jumbos.svg' },
     away: { name: '삼성화재', score: '0', emblem: 'emblems/samsung-bluefangs.svg' },
     lines: [
-      '세트 25-21, 25-16, 25-23 · 총 135점',
-      '세트 합계 대한항공 75점 · 삼성화재 60점'
-    ]
-  },
-  {
-    type: 'result',
-    id: 'res-20270101-db-lg',
-    tab: 'recent',
-    sport: 'basketball',
-    league: 'KBL',
-    when: '1/1 (금)',
-    home: { name: '원주 DB', score: '93', emblem: 'emblems/wonju-db-promy.png' },
-    away: { name: '창원 LG', score: '89', emblem: 'emblems/changwon-lg-sakers.png' },
-    lines: [
-      '쿼터 12-25, 32-21, 28-16, 21-27 · 총 182점',
-      '원주 DB 93점 · 창원 LG 89점'
+      '세트 25-21, 25-16, 25-23 · 총 135점 (대한항공 75점 · 삼성화재 60점)',
+      '대한항공 — 케트진스키 18점 · 정한용 11점 · 정지석 8점 (2위 탈환 · 승점 30)',
+      '삼성화재 — 호키 18점 · 김우진 10점 · 왕빈 6점(범실 7개)'
     ]
   },
   {
@@ -5584,8 +6188,22 @@ const RESULTS = [
     home: { name: 'GS칼텍스', score: '2', emblem: 'emblems/gs-caltex-kixx.svg' },
     away: { name: 'SOOP', score: '3', emblem: 'emblems/soop-supers.svg' },
     lines: [
-      '세트 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점',
-      'GS칼텍스 105점 · SOOP 89점 — 총득점은 GS가 앞섰으나 세트 스코어 2-3'
+      '세트 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점 (GS칼텍스 105점 · SOOP 89점)',
+      'GS칼텍스 — 실바 37점 · 타나차 19점 · 최가은 12점 (승점 33 · 2위)',
+      'SOOP — 창단 첫 연승(승점 12) · 이즈쉬에 매치 포인트 블로킹 · 오드리아나 결승타'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270101-db-lg',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'KBL',
+    when: '1/1 (금)',
+    home: { name: '원주 DB', score: '93', emblem: 'emblems/wonju-db-promy.png' },
+    away: { name: '창원 LG', score: '89', emblem: 'emblems/changwon-lg-sakers.png' },
+    lines: [
+      '쿼터 12-25, 32-21, 28-16, 21-27 · 총 182점 (DB 93점 · LG 89점)'
     ]
   },
   {
@@ -5598,8 +6216,7 @@ const RESULTS = [
     home: { name: '우리은행', score: '72', emblem: 'emblems/asan-woori-bank.png' },
     away: { name: 'KB스타즈', score: '60', emblem: 'emblems/cheongju-kb-stars.png' },
     lines: [
-      '쿼터 21-8, 14-18, 23-20, 14-14 · 총 132점',
-      '우리은행 72점 · KB스타즈 60점'
+      '쿼터 21-8, 14-18, 23-20, 14-14 · 총 132점 (우리은행 72점 · KB스타즈 60점)'
     ]
   },
   {
@@ -5612,8 +6229,7 @@ const RESULTS = [
     home: { name: '현대모비스', score: '98', emblem: 'emblems/ulsan-hyundai-mobis.png' },
     away: { name: '서울 SK', score: '73', emblem: 'emblems/seoul-sk-knights.png' },
     lines: [
-      '쿼터 23-19, 28-16, 26-19, 21-19 · 총 171점',
-      '현대모비스 98점 · 서울 SK 73점'
+      '쿼터 23-19, 28-16, 26-19, 21-19 · 총 171점 (현대모비스 98점 · 서울 SK 73점)'
     ]
   },
   {
@@ -5676,7 +6292,6 @@ const RESULTS = [
       '서울 삼성 — 케렘 칸터 23점 11리바운드 · 팀 턴오버 17개 (2연패 · 16승 10패 · 2위)'
     ]
   },
-
   {
     type: 'result',
     id: 'res-20261230-ful-ars',
@@ -5753,10 +6368,14 @@ const RESULTS = [
 ];
 
 const LEAGUE_STATUS = [
-  ['라리가 · 세리에A · 리그1', '1/2(토) 재개 · 오늘 경기 없음'],
-  ['분데스리가', '겨울 휴식기 · 향후 7일 경기 없음'],
+  ['EPL 19R (오늘 밤~내일 새벽)', '21:30 브라이턴-맨유 · 00:00 아스널-입스위치 · 리버풀-코번트리 · 브렌트퍼드-팰리스 · 노팅엄-풀럼 · 선덜랜드-헐시티 · 02:30 본머스-빌라'],
+  ['라리가 18R', '22:00 라요-ATM · 00:15 레반테-발렌시아 · 02:30 레알소시에다드-오사수나 · 05:00 에스파뇰-바르셀로나'],
+  ['세리에A 17R', '20:30 칼리아리-제노아 · 23:00 피오렌티나-라치오 · 토리노-베네치아 · 02:00 AS로마-프로시노네 · 04:45 몬차-AC밀란'],
+  ['리그1 15R', '01:00 브레스트-마르세유 · 05:00 모나코-니스 · 트루아-렌 · 툴루즈-앙제 · 로리앙-오세르'],
+  ['분데스리가', '겨울 휴식기 · 오늘 경기 없음'],
   ['챔피언스리그 · 유로파리그', '휴식기 · 오늘 경기 없음']
 ];
+
 
 const ALL = MATCHES.concat(RESULTS);
 /* 공개용 PWA 전용 저장소 접두사 — 개인 미니앱 저장값과 겹치지 않도록 모든 키 앞에 붙인다 */
@@ -6914,7 +7533,7 @@ function renderResult(r) {
 function leagueStatusCard() {
   return `
     <article class="card wide" id="league-status">
-      <div class="meta-line"><span class="badge">다른 6개 대회 일정</span></div>
+      <div class="meta-line"><span class="badge">오늘 다른 경기 일정</span></div>
       <div class="league-list">
         ${LEAGUE_STATUS.map(s => `<div class="league-row"><span class="league-name">${esc(s[0])}</span><span class="league-state">${esc(s[1])}</span></div>`).join('')}
       </div>
