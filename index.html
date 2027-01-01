@@ -2808,6 +2808,13 @@
     background: var(--accent-bg);
     color: var(--accent);
   }
+  /* 알림을 직접 끈 상태 — 꺼짐이 한눈에 보이도록 차분한 회색 톤으로 표시 */
+  .push-btn.off {
+    background: var(--fill);
+    color: var(--quiet);
+    box-shadow: inset 0 0 0 1px rgba(138, 144, 153, .35);
+  }
+  .push-btn.off .glyph { opacity: .65; }
   @media (max-width: 520px) {
     header { flex-wrap: wrap; }
     .head-actions { margin-left: auto; }
@@ -5933,18 +5940,34 @@ function bindRefreshBtn() {
   });
 }
 /* ---------- OneSignal 웹 푸시 알림 버튼 ---------- */
-const oneSignalPush = { ready: false, optedIn: false, denied: false, sdk: null };
+const oneSignalPush = { ready: false, optedIn: false, denied: false, explicitOff: false, sdk: null };
+
+function isPushPermissionGranted() {
+  try {
+    const os = oneSignalPush.sdk;
+    const notif = os && os.Notifications;
+    if (notif && notif.permission === true) return true;
+    if (notif && notif.permissionNative === 'granted') return true;
+    if (typeof Notification !== 'undefined' && Notification && Notification.permission === 'granted') return true;
+  } catch (e) {}
+  return false;
+}
 
 function paintPushBtn() {
   const btn = document.getElementById('pushBtn');
   if (!btn) return;
   const on = !!oneSignalPush.optedIn;
+  const off = !on && (!!oneSignalPush.explicitOff || isPushPermissionGranted());
   const label = document.getElementById('pushLabel');
-  if (label) label.textContent = on ? '알림 켜짐' : '알림';
-  if (btn.classList && btn.classList.toggle) btn.classList.toggle('on', on);
+  if (label) label.textContent = on ? '알림 켜짐' : (off ? '알림 꺼짐' : '알림');
+  if (btn.classList && btn.classList.toggle) {
+    btn.classList.toggle('on', on);
+    btn.classList.toggle('off', off);
+  }
   if (btn.setAttribute) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? '알림 켜짐 — 경기 알림을 받는 중' : '경기 알림 받기');
+    btn.setAttribute('aria-label', on ? '알림 켜짐 — 경기 알림을 받는 중'
+      : (off ? '알림 꺼짐 — 탭하면 다시 알림을 켜요' : '경기 알림 받기'));
   }
 }
 function pushToast(msg) {
@@ -5959,6 +5982,7 @@ function syncPushStateFromSdk() {
     const sub = os.User && os.User.PushSubscription;
     const notif = os.Notifications;
     oneSignalPush.optedIn = !!(sub && sub.optedIn);
+    if (oneSignalPush.optedIn) oneSignalPush.explicitOff = false;
     const nativePerm = notif && typeof notif.permissionNative === 'string' ? notif.permissionNative : '';
     const denied = nativePerm === 'denied' || (typeof Notification !== 'undefined' && Notification.permission === 'denied');
     oneSignalPush.denied = !oneSignalPush.optedIn && denied;
@@ -5984,15 +6008,85 @@ function initOneSignalPush(OneSignal) {
 window.__updatePushBtn = paintPushBtn;
 window.__initPushState = initOneSignalPush;
 
+function pushActionFailed() {
+  pushToast('알림 상태를 바꾸지 못했어요. 잠시 후 다시 눌러 주세요.');
+}
+
+/* '알림 켜짐' → 한 번 더 누르면 알림 끄기(optOut) */
+function turnPushOff() {
+  const os = oneSignalPush.sdk;
+  const sub = os && os.User && os.User.PushSubscription;
+  if (!sub || typeof sub.optOut !== 'function') { pushActionFailed(); return; }
+  const prevOff = !!oneSignalPush.explicitOff;
+  oneSignalPush.optedIn = false;
+  oneSignalPush.explicitOff = true;
+  oneSignalPush.denied = false;
+  paintPushBtn();
+  pushToast('알림을 껐어요. 다시 누르면 켤 수 있어요.');
+  try {
+    Promise.resolve(sub.optOut()).then(function () {
+      oneSignalPush.optedIn = false;
+      oneSignalPush.explicitOff = true;
+      paintPushBtn();
+    }).catch(function () {
+      oneSignalPush.explicitOff = prevOff;
+      syncPushStateFromSdk();
+      pushActionFailed();
+    });
+  } catch (e) {
+    oneSignalPush.explicitOff = prevOff;
+    syncPushStateFromSdk();
+    pushActionFailed();
+  }
+}
+
+/* '알림 꺼짐'/'알림' → 이미 브라우저 권한이 허용돼 있으면 팝업 없이 바로 다시 켜기(optIn) */
+function turnPushOn() {
+  const os = oneSignalPush.sdk;
+  const sub = os && os.User && os.User.PushSubscription;
+  if (!sub || typeof sub.optIn !== 'function') {
+    pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+    return;
+  }
+  const prevOff = !!oneSignalPush.explicitOff;
+  oneSignalPush.optedIn = true;
+  oneSignalPush.explicitOff = false;
+  oneSignalPush.denied = false;
+  paintPushBtn();
+  pushToast('알림을 다시 켰어요!');
+  try {
+    Promise.resolve(sub.optIn()).then(function () {
+      oneSignalPush.optedIn = true;
+      oneSignalPush.explicitOff = false;
+      oneSignalPush.denied = false;
+      paintPushBtn();
+    }).catch(function () {
+      oneSignalPush.explicitOff = prevOff;
+      syncPushStateFromSdk();
+      pushActionFailed();
+    });
+  } catch (e) {
+    oneSignalPush.explicitOff = prevOff;
+    syncPushStateFromSdk();
+    pushActionFailed();
+  }
+}
+
 function requestPush() {
   try {
-    if (oneSignalPush.optedIn) { pushToast('알림이 이미 켜져 있어요.'); return; }
+    if (oneSignalPush.optedIn) { turnPushOff(); return; }
     if (oneSignalPush.denied || (typeof Notification !== 'undefined' && Notification.permission === 'denied')) {
       pushToast('브라우저에서 알림이 차단돼 있어요. 주소창 옆 사이트 설정에서 알림을 허용해 주세요.');
       return;
     }
     if (!oneSignalPush.ready) {
       pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+      return;
+    }
+    const os = oneSignalPush.sdk;
+    const sub = os && os.User && os.User.PushSubscription;
+    if (isPushPermissionGranted() && sub && typeof sub.optIn === 'function') {
+      turnPushOn();
       return;
     }
     openPushPrompt();
