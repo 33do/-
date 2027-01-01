@@ -1,7 +1,7 @@
 /* 스포츠 분석 & 예측 노트 — 기본 오프라인 캐시 서비스 워커
    정적 파일(HTML·매니페스트·아이콘·엠블럼·선수 사진)을 캐시해 두었다가 네트워크가 없어도 보여 줍니다.
    광고(AdSense) 같은 외부 도메인 요청은 가로채지 않습니다. */
-const CACHE_NAME = 'sports-note-v2';
+const CACHE_NAME = 'sports-note-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

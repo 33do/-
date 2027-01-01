@@ -15,6 +15,38 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- OneSignal Web Push (SDK v16) — 공개 App ID만 사용합니다. 서버용 API 키는 이 파일에 넣지 않습니다. -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script data-onesignal-init>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({
+        appId: "54fbcdab-9d89-4e33-bb7c-43ae4f86910d",
+        serviceWorkerPath: "-/onesignal/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/-/onesignal/" },
+        notifyButton: { enable: false },
+        promptOptions: {
+          slidedown: {
+            prompts: [{
+              type: "push",
+              "autoPrompt": false,
+              text: {
+                actionMessage: "경기 배당·라인업 변동과 적중 결과를 알림으로 받아 보실래요?",
+                acceptButton: "알림 받기",
+                cancelButton: "다음에"
+              }
+            }]
+          }
+        }
+      });
+    } catch (e) {}
+    try {
+      if (typeof window.__initPushState === "function") window.__initPushState(OneSignal);
+    } catch (e) {}
+    if (typeof window.__updatePushBtn === "function") window.__updatePushBtn();
+  });
+</script>
 <!-- Open Graph / SNS 공유 기본 메타 (배포 도메인 확정 후 og:url·og:image를 절대 주소로 바꿔 주세요) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="스포츠 분석 & 예측 노트">
@@ -2743,6 +2775,58 @@
     transform: translateX(-50%) translateY(0);
   }
 </style>
+<style>
+  /* OneSignal 웹 푸시 알림 버튼 (2번째 스타일 블록 — 기존 스타일 블록은 그대로 유지) */
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .push-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .push-btn:active { transform: scale(.97); }
+  .push-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .push-btn .glyph { width: 15px; height: 15px; }
+  .push-btn.on {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  @media (max-width: 520px) {
+    header { flex-wrap: wrap; }
+    .head-actions { margin-left: auto; }
+  }
+  @media (max-width: 359px) {
+    .head-actions { gap: 4px; }
+    .push-btn { padding: 0 9px; font-size: 12.5px; }
+    .refresh-link { padding: 0 10px; }
+  }
+  .toast.toast-wrap {
+    white-space: normal;
+    max-width: min(88vw, 340px);
+    width: max-content;
+    padding: 10px 15px;
+    border-radius: 16px;
+    line-height: 1.45;
+    text-align: center;
+  }
+</style>
 </head>
 <body>
 <!-- Inline icon symbols -->
@@ -2754,6 +2838,7 @@
     <symbol id="glyph-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
     <symbol id="glyph-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V3"/><path d="m8 7 4-4 4 4"/></symbol>
     <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="glyph-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 21a2.5 2.5 0 0 0 4 0"/></symbol>
   </defs>
 </svg>
 
@@ -2777,10 +2862,16 @@
         <p class="sub">2027.01.01 (금) · 오늘 6경기 · 최근 결과 11</p>
       </div>
     </div>
-    <button type="button" class="refresh-link" id="refreshBtn" aria-label="페이지 새로고침">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
-      새로고침
-    </button>
+    <div class="head-actions">
+      <button type="button" class="push-btn" id="pushBtn" aria-label="경기 알림 받기" aria-pressed="false">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>
+        <span id="pushLabel">알림</span>
+      </button>
+      <button type="button" class="refresh-link" id="refreshBtn" aria-label="페이지 새로고침">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        새로고침
+      </button>
+    </div>
   </header>
 
   <div class="top-picks-bar">
@@ -5711,7 +5802,96 @@ function bindRefreshBtn() {
     try { location.reload(); } catch (e) {}
   });
 }
+/* ---------- OneSignal 웹 푸시 알림 버튼 ---------- */
+const oneSignalPush = { ready: false, optedIn: false, denied: false, sdk: null };
+
+function paintPushBtn() {
+  const btn = document.getElementById('pushBtn');
+  if (!btn) return;
+  const on = !!oneSignalPush.optedIn;
+  const label = document.getElementById('pushLabel');
+  if (label) label.textContent = on ? '알림 켜짐' : '알림';
+  if (btn.classList && btn.classList.toggle) btn.classList.toggle('on', on);
+  if (btn.setAttribute) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '알림 켜짐 — 경기 알림을 받는 중' : '경기 알림 받기');
+  }
+}
+function pushToast(msg) {
+  const el = document.getElementById('toast');
+  if (el && el.classList && el.classList.add) el.classList.add('toast-wrap');
+  showToast(msg);
+}
+function syncPushStateFromSdk() {
+  try {
+    const os = oneSignalPush.sdk;
+    if (!os) return;
+    const sub = os.User && os.User.PushSubscription;
+    const notif = os.Notifications;
+    oneSignalPush.optedIn = !!(sub && sub.optedIn);
+    const nativePerm = notif && typeof notif.permissionNative === 'string' ? notif.permissionNative : '';
+    const denied = nativePerm === 'denied' || (typeof Notification !== 'undefined' && Notification.permission === 'denied');
+    oneSignalPush.denied = !oneSignalPush.optedIn && denied;
+  } catch (e) { oneSignalPush.denied = false; }
+  paintPushBtn();
+}
+function initOneSignalPush(OneSignal) {
+  try {
+    oneSignalPush.sdk = OneSignal;
+    oneSignalPush.ready = true;
+    syncPushStateFromSdk();
+    try {
+      if (OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.addEventListener) {
+        OneSignal.User.PushSubscription.addEventListener('change', function () { syncPushStateFromSdk(); });
+      }
+      if (OneSignal.Notifications && OneSignal.Notifications.addEventListener) {
+        OneSignal.Notifications.addEventListener('permissionChange', function () { syncPushStateFromSdk(); });
+        OneSignal.Notifications.addEventListener('permissionChangeAsString', function () { syncPushStateFromSdk(); });
+      }
+    } catch (e) {}
+  } catch (e) {}
+}
+window.__updatePushBtn = paintPushBtn;
+window.__initPushState = initOneSignalPush;
+
+function requestPush() {
+  try {
+    if (oneSignalPush.optedIn) { pushToast('알림이 이미 켜져 있어요.'); return; }
+    if (oneSignalPush.denied || (typeof Notification !== 'undefined' && Notification.permission === 'denied')) {
+      pushToast('브라우저에서 알림이 차단돼 있어요. 주소창 옆 사이트 설정에서 알림을 허용해 주세요.');
+      return;
+    }
+    if (!oneSignalPush.ready) {
+      pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+      return;
+    }
+    const os = oneSignalPush.sdk;
+    const nativeGranted = (typeof Notification !== 'undefined' && Notification.permission === 'granted') ||
+      !!(os && os.Notifications && os.Notifications.permission === true);
+    if (nativeGranted && os && os.User && os.User.PushSubscription && typeof os.User.PushSubscription.optIn === 'function') {
+      Promise.resolve(os.User.PushSubscription.optIn()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
+      return;
+    }
+    if (os && os.Slidedown && typeof os.Slidedown.promptPush === 'function') {
+      Promise.resolve(os.Slidedown.promptPush()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
+      return;
+    }
+    if (os && os.Notifications && typeof os.Notifications.requestPermission === 'function') {
+      Promise.resolve(os.Notifications.requestPermission()).then(function (ok) {
+        syncPushStateFromSdk();
+        if (!ok) pushToast('알림이 허용되지 않았어요. 필요할 때 다시 눌러 주세요.');
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+function bindPushBtn() {
+  const btn = document.getElementById('pushBtn');
+  if (!btn) return;
+  btn.addEventListener('click', requestPush);
+  paintPushBtn();
+}
 bindRefreshBtn();
+bindPushBtn();
 bindTopPicksBtn();
 bindFooterActions();
 render();
