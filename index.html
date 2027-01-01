@@ -5940,7 +5940,115 @@ function bindRefreshBtn() {
   });
 }
 /* ---------- OneSignal 웹 푸시 알림 버튼 ---------- */
-const oneSignalPush = { ready: false, optedIn: false, denied: false, explicitOff: false, sdk: null };
+const oneSignalPush = { ready: false, optedIn: false, denied: false, explicitOff: false, busy: false, subId: '', token: '', swCount: -1, sdk: null };
+const PUSH_CONFIRM_TIMEOUT_MS = 2500;
+const PUSH_CONFIRM_STEP_MS = 250;
+
+/* OneSignal이 실제 구독(optedIn === true + 비어 있지 않은 구독 id)을 확인했을 때만 '켜짐'으로 본다. */
+function hasRealPushSubscription(os) {
+  try {
+    const sub = os && os.User && os.User.PushSubscription;
+    if (!sub) return false;
+    if (sub.optedIn !== true) return false;
+    return typeof sub.id === 'string' && sub.id.length > 0;
+  } catch (e) { return false; }
+}
+
+function countPushServiceWorkers() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator && navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      Promise.resolve(navigator.serviceWorker.getRegistrations()).then(function (regs) {
+        oneSignalPush.swCount = (regs && typeof regs.length === 'number') ? regs.length : 0;
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+
+function setPushBusy(v) {
+  oneSignalPush.busy = !!v;
+  const btn = document.getElementById('pushBtn');
+  if (!btn || !btn.setAttribute) return;
+  try {
+    if (oneSignalPush.busy) btn.setAttribute('aria-busy', 'true');
+    else if (btn.removeAttribute) btn.removeAttribute('aria-busy');
+    else btn.setAttribute('aria-busy', 'false');
+  } catch (e) {}
+}
+
+function setPushDiag(msg) {
+  const btn = document.getElementById('pushBtn');
+  if (!btn || !btn.setAttribute) return;
+  try {
+    if (msg) btn.setAttribute('data-push-diag', msg);
+    else if (btn.removeAttribute) btn.removeAttribute('data-push-diag');
+  } catch (e) {}
+}
+
+function pushPermLabel(os) {
+  try {
+    const notif = os && os.Notifications;
+    if (notif && typeof notif.permissionNative === 'string' && notif.permissionNative) return notif.permissionNative;
+    if (notif && notif.permission === true) return 'granted';
+    if (typeof Notification !== 'undefined' && Notification && typeof Notification.permission === 'string') return Notification.permission;
+  } catch (e) {}
+  return 'unknown';
+}
+
+/* 실패 원인을 한 줄로 요약: 예) no-id (perm=granted, optedIn=true, sw=1) */
+function buildPushDiag(os, sub, reason, err) {
+  let opted = false;
+  let hasId = false;
+  try {
+    const s = sub || (os && os.User && os.User.PushSubscription);
+    opted = !!(s && s.optedIn === true);
+    hasId = !!(s && typeof s.id === 'string' && s.id.length > 0);
+  } catch (e) {}
+  const perm = pushPermLabel(os);
+  const sw = oneSignalPush.swCount >= 0 ? oneSignalPush.swCount : '?';
+  let base = reason || '';
+  if (err) {
+    let em = '';
+    try { em = (err && err.message) ? String(err.message) : String(err); } catch (e) { em = 'error'; }
+    if (em.length > 28) em = em.slice(0, 27) + '…';
+    base = 'err: ' + em;
+  } else if (!base) {
+    if (!opted) base = 'optedIn=false';
+    else if (!hasId) base = 'no-id';
+    else base = 'unconfirmed';
+  }
+  const detail = 'perm=' + perm + ', optedIn=' + opted + ', sw=' + sw;
+  let out = base + ' (' + detail + ')';
+  if (out.length > 64) out = out.slice(0, 63) + '…';
+  return out;
+}
+
+/* 구독이 실제로 확인되지 않았을 때만 '알림 켜짐' 대신 정직한 진단 안내를 띄운다. */
+function pushDiagToast(os, sub, reason, err) {
+  let short = 'unconfirmed';
+  try { short = buildPushDiag(os, sub, reason, err); } catch (e) { short = 'diag-error'; }
+  const msg = '기기 등록 실패: ' + short;
+  setPushDiag(msg);
+  pushToast(msg);
+}
+
+/* optIn 후 OneSignal의 비동기 기기 등록을 잠깐(최대 2.5초) 기다리며 sub.id를 확인한다. */
+let pushWaitSeq = 0;
+function cancelPushWait() { pushWaitSeq++; }
+function waitForRealPushSubscription(os, done) {
+  const seq = ++pushWaitSeq;
+  let waited = 0;
+  function step() {
+    if (seq !== pushWaitSeq) return;
+    syncPushStateFromSdk();
+    if (hasRealPushSubscription(os) && oneSignalPush.optedIn) { done(true); return; }
+    if (waited >= PUSH_CONFIRM_TIMEOUT_MS) { done(false); return; }
+    waited += PUSH_CONFIRM_STEP_MS;
+    try {
+      setTimeout(step, PUSH_CONFIRM_STEP_MS);
+    } catch (e) { done(!!(hasRealPushSubscription(os) && oneSignalPush.optedIn)); }
+  }
+  step();
+}
 
 function isPushPermissionGranted() {
   try {
@@ -5981,7 +6089,9 @@ function syncPushStateFromSdk() {
     if (!os) return;
     const sub = os.User && os.User.PushSubscription;
     const notif = os.Notifications;
-    oneSignalPush.optedIn = !!(sub && sub.optedIn);
+    oneSignalPush.subId = (sub && typeof sub.id === 'string') ? sub.id : '';
+    oneSignalPush.token = (sub && typeof sub.token === 'string') ? sub.token : '';
+    oneSignalPush.optedIn = !!(sub && sub.optedIn === true && oneSignalPush.subId);
     if (oneSignalPush.optedIn) oneSignalPush.explicitOff = false;
     const nativePerm = notif && typeof notif.permissionNative === 'string' ? notif.permissionNative : '';
     const denied = nativePerm === 'denied' || (typeof Notification !== 'undefined' && Notification.permission === 'denied');
@@ -5993,6 +6103,7 @@ function initOneSignalPush(OneSignal) {
   try {
     oneSignalPush.sdk = OneSignal;
     oneSignalPush.ready = true;
+    countPushServiceWorkers();
     syncPushStateFromSdk();
     try {
       if (OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.addEventListener) {
@@ -6017,6 +6128,8 @@ function turnPushOff() {
   const os = oneSignalPush.sdk;
   const sub = os && os.User && os.User.PushSubscription;
   if (!sub || typeof sub.optOut !== 'function') { pushActionFailed(); return; }
+  cancelPushWait();
+  setPushBusy(false);
   const prevOff = !!oneSignalPush.explicitOff;
   oneSignalPush.optedIn = false;
   oneSignalPush.explicitOff = true;
@@ -6048,32 +6161,41 @@ function turnPushOn() {
     pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
     return;
   }
+  if (oneSignalPush.busy) return;
   const prevOff = !!oneSignalPush.explicitOff;
-  oneSignalPush.optedIn = true;
-  oneSignalPush.explicitOff = false;
-  oneSignalPush.denied = false;
-  paintPushBtn();
-  pushToast('알림을 다시 켰어요!');
+  setPushDiag('');
+  setPushBusy(true);
+  countPushServiceWorkers();
   try {
     Promise.resolve(sub.optIn()).then(function () {
-      oneSignalPush.optedIn = true;
-      oneSignalPush.explicitOff = false;
-      oneSignalPush.denied = false;
-      paintPushBtn();
-    }).catch(function () {
+      waitForRealPushSubscription(os, function (ok) {
+        setPushBusy(false);
+        if (ok) {
+          pushToast('알림을 다시 켰어요!');
+          return;
+        }
+        /* sub.id가 없거나 optedIn이 false면 '알림 켜짐'으로 바꾸지 않고 원인을 그대로 알린다. */
+        oneSignalPush.explicitOff = prevOff;
+        syncPushStateFromSdk();
+        pushDiagToast(os, sub);
+      });
+    }).catch(function (err) {
+      setPushBusy(false);
       oneSignalPush.explicitOff = prevOff;
       syncPushStateFromSdk();
-      pushActionFailed();
+      pushDiagToast(os, sub, 'optIn-error', err);
     });
   } catch (e) {
+    setPushBusy(false);
     oneSignalPush.explicitOff = prevOff;
     syncPushStateFromSdk();
-    pushActionFailed();
+    pushDiagToast(os, sub, 'optIn-error', e);
   }
 }
 
 function requestPush() {
   try {
+    if (oneSignalPush.busy) return;
     if (oneSignalPush.optedIn) { turnPushOff(); return; }
     if (oneSignalPush.denied || (typeof Notification !== 'undefined' && Notification.permission === 'denied')) {
       pushToast('브라우저에서 알림이 차단돼 있어요. 주소창 옆 사이트 설정에서 알림을 허용해 주세요.');
@@ -6129,13 +6251,45 @@ function finishPushPermission(os, result) {
   try {
     if (!granted && typeof Notification !== 'undefined' && Notification.permission === 'granted') granted = true;
     if (!granted && os && os.Notifications && os.Notifications.permission === true) granted = true;
-    const sub = os && os.User && os.User.PushSubscription;
-    if (granted && sub && typeof sub.optIn === 'function' && !sub.optedIn) {
-      Promise.resolve(sub.optIn()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
-    }
   } catch (e) {}
   syncPushStateFromSdk();
-  if (!granted) pushToast('알림이 허용되지 않았어요. 필요할 때 다시 눌러 주세요.');
+  if (!granted) {
+    pushToast('알림이 허용되지 않았어요. 필요할 때 다시 눌러 주세요.');
+    return;
+  }
+  if (hasRealPushSubscription(os) && oneSignalPush.optedIn) {
+    pushToast('알림이 켜졌어요!');
+    return;
+  }
+  const sub = os && os.User && os.User.PushSubscription;
+  if (!sub || typeof sub.optIn !== 'function') {
+    pushDiagToast(os, sub, 'no-optIn-api');
+    return;
+  }
+  setPushDiag('');
+  setPushBusy(true);
+  countPushServiceWorkers();
+  try {
+    Promise.resolve(sub.optIn()).then(function () {
+      waitForRealPushSubscription(os, function (ok) {
+        setPushBusy(false);
+        if (ok) {
+          pushToast('알림이 켜졌어요!');
+          return;
+        }
+        syncPushStateFromSdk();
+        pushDiagToast(os, sub);
+      });
+    }).catch(function (err) {
+      setPushBusy(false);
+      syncPushStateFromSdk();
+      pushDiagToast(os, sub, 'optIn-error', err);
+    });
+  } catch (e) {
+    setPushBusy(false);
+    syncPushStateFromSdk();
+    pushDiagToast(os, sub, 'optIn-error', e);
+  }
 }
 
 /* '알림 받기' 클릭 처리 안에서 곧바로(동기적으로) 호출해 iOS Safari의 사용자 제스처 요구사항을 지킨다. */
@@ -6145,13 +6299,19 @@ function requestPushPermission() {
     if (os && os.Notifications && typeof os.Notifications.requestPermission === 'function') {
       Promise.resolve(os.Notifications.requestPermission()).then(function (ok) {
         finishPushPermission(os, ok);
-      }).catch(function () { syncPushStateFromSdk(); });
+      }).catch(function (err) {
+        syncPushStateFromSdk();
+        pushDiagToast(os, null, 'perm-request-error', err);
+      });
       return;
     }
     if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
       Promise.resolve(Notification.requestPermission()).then(function (res) {
         finishPushPermission(os, res === 'granted');
-      }).catch(function () {});
+      }).catch(function (err) {
+        syncPushStateFromSdk();
+        pushDiagToast(os, null, 'perm-request-error', err);
+      });
       return;
     }
     syncPushStateFromSdk();
