@@ -2991,6 +2991,9 @@
   .msel-card .upd-dot { top: 1px; right: 1px; }
   .top-picks-btn .upd-dot { top: -4px; right: -4px; }
   .upd-dot[hidden] { display: none; }
+  /* v13: 탭 우상단 빨간 ! 배지가 .tabs(overflow-x:auto + border-radius:999px)의 둥근 모서리 클립에 잘리지 않도록
+     탭 스트립을 클립하지 않는다. 4개 탭은 280px 이상 폭에서 줄바꿈 없이 다 들어가므로 가로 스크롤이 필요 없다. */
+  .tabs { overflow: visible; }
   .upd-banner {
     display: flex;
     align-items: center;
