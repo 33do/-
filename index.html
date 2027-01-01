@@ -2940,6 +2940,116 @@
   @media (prefers-reduced-motion: reduce) {
     .push-modal-backdrop.open, .push-modal { animation: none; }
   }
+  /* v9: 앱 안 갱신 느낌표(!) 표시 · ★ 내 픽 버튼 강조 */
+  .top-picks-btn {
+    font-size: 15.5px;
+    font-weight: 800;
+    min-height: 42px;
+    padding: 8px 16px;
+    gap: 7px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .top-picks-star { font-size: 15px; }
+  .top-picks-count {
+    min-width: 20px;
+    height: 20px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  @media (max-width: 359px) {
+    .top-picks-btn { font-size: 14.5px; padding: 8px 13px; }
+  }
+  .tab, .msel-card, .top-picks-btn { position: relative; }
+  .upd-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 1.5px solid var(--card);
+    box-sizing: border-box;
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+    pointer-events: none;
+    text-align: center;
+  }
+  .msel-card .upd-dot { top: 1px; right: 1px; }
+  .top-picks-btn .upd-dot { top: -4px; right: -4px; }
+  .upd-dot[hidden] { display: none; }
+  .upd-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 6px 8px 6px 12px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(220, 38, 38, .45);
+    background: rgba(220, 38, 38, .09);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .upd-banner[hidden] { display: none; }
+  .upd-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 1.5px solid #FFFFFF;
+    box-sizing: border-box;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .upd-banner-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .upd-banner-ok {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .upd-banner-ok:active { transform: scale(.97); }
+  .upd-banner-ok:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) {
+    .upd-banner {
+      border-color: rgba(248, 113, 113, .55);
+      background: rgba(220, 38, 38, .18);
+    }
+  }
 </style>
 </head>
 <body>
@@ -2988,8 +3098,14 @@
     </div>
   </header>
 
+  <div class="upd-banner" id="updBanner" role="status" aria-live="polite" hidden>
+    <span class="upd-pill" aria-hidden="true">!</span>
+    <span class="upd-banner-text" id="updBannerText"></span>
+    <button type="button" class="upd-banner-ok" id="updBannerOk">확인</button>
+  </div>
+
   <div class="top-picks-bar">
-    <button type="button" class="top-picks-btn" id="topPicksBtn" aria-pressed="false"><span class="top-picks-star" aria-hidden="true">★</span> 내 픽 <span class="top-picks-count" id="topPicksCount">0</span></button>
+    <button type="button" class="top-picks-btn" id="topPicksBtn" aria-pressed="false"><span class="top-picks-star" aria-hidden="true">★</span> 내 픽 <span class="top-picks-count" id="topPicksCount">0</span><span class="upd-dot" id="topPicksDot" role="img" aria-label="새 업데이트" hidden>!</span></button>
   </div>
 
   <nav class="tabs" id="tabs" aria-label="종목 선택"></nav>
@@ -4307,12 +4423,13 @@ function renderTabs() {
   const el = document.getElementById('tabs');
   el.innerHTML = defs.map(d =>
     `<button type="button" class="tab ${activeTab === d.id ? 'active' : ''}" data-tab="${d.id}">` +
-    `${d.label} <span class="tab-count">${d.count}</span></button>`
+    `${d.label} <span class="tab-count">${d.count}</span>${updTabHasNew(d.id) ? updDotHtml() : ''}</button>`
   ).join('');
   el.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab;
       ssSet('sports-tab', activeTab);
+      updMarkTabSeen(activeTab);
       if (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football') {
         const list = tabMatches(activeTab);
         if (list.length) setSelectedMatchId(activeTab, list[0].id);
@@ -4414,7 +4531,9 @@ function renderMatchStrip() {
     const on = m.id === selected;
     const time = matchClock(m);
     const label = `${time ? time + ' ' : ''}예정 ${m.home.name} 대 ${m.away.name}`;
+    const updMark = updMatchHasNew(m.id) ? updDotHtml() : '';
     return `<button type="button" class="msel-card ${on ? 'active' : ''}" aria-pressed="${on}" aria-label="${esc(label)}" data-msel="${esc(m.id)}">
+      ${updMark}
       <span class="msel-time">${esc(time ? time + ' 예정' : '예정')}</span>
       <span class="msel-row">${emblemImg('msel-emblem', m.home.emblem, '')}<span class="msel-team">${esc(m.home.name)}</span></span>
       <span class="msel-row">${emblemImg('msel-emblem', m.away.emblem, '')}<span class="msel-team">${esc(m.away.name)}</span></span>
@@ -4423,7 +4542,11 @@ function renderMatchStrip() {
   el.querySelectorAll('[data-msel]').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.msel;
-      if (id === getSelectedMatchId(activeTab)) return;
+      const cleared = updMarkMatchSeen(id);
+      if (id === getSelectedMatchId(activeTab)) {
+        if (cleared) render();
+        return;
+      }
       setSelectedMatchId(activeTab, id);
       render();
     });
@@ -5855,6 +5978,8 @@ function render() {
   renderMatchStrip();
   renderList();
   renderFooterCount();
+  updRenderBanner();
+  updPaintTopPicksDot();
 }
 
 /* ---------- 하단 버튼: 맨 위로 가기 / 내 픽으로 가기 ---------- */
@@ -5929,6 +6054,7 @@ function bindTopPicksBtn() {
   tp.addEventListener('click', () => {
     activeTab = 'picks';
     try { ssSet('sports-tab', 'picks'); } catch (e) {}
+    updMarkTabSeen('picks');
     render();
   });
 }
@@ -6354,12 +6480,320 @@ function bindPushBtn() {
   btn.addEventListener('click', requestPush);
   paintPushBtn();
 }
+/* ---------- v9: 앱 안 갱신 느낌표(!) 표시 ----------
+   OneSignal 워커가 저장한 lastUpdates(sports-note-badge > meta)와 열린 창 메시지(sports-note-push),
+   그리고 정적 갱신 훅(window.SPORTS_NOTE_UPDATE_META)을 합쳐 갱신된 탭·경기 카드·상단 배너에 `!`를 띄웁니다.
+   - 홈 화면 아이콘 배지(unread)는 앱을 열면 지워지지만, 앱 안 `!`는 해당 탭/카드를 누르거나 배너의 `확인`을 누를 때까지 남습니다.
+   - 확인한 항목은 localStorage `pub:seenUpdates`에만 저장합니다. */
+const UPD_SEEN_KEY = 'seenUpdates';
+const UPD_DB_NAME = 'sports-note-badge';
+const UPD_DB_STORE = 'meta';
+const UPD_LAST_KEY = 'lastUpdates';
+const UPD_MAX_PUSHES = 10;
+const UPD_TAB_ALIASES = {
+  vb: 'volleyball', bb: 'basketball', sc: 'football', res: 'recent',
+  volleyball: 'volleyball', basketball: 'basketball', football: 'football',
+  recent: 'recent', picks: 'picks'
+};
+const UPD_KEYWORDS = [
+  ['volleyball', /배구|GS|대한항공|삼성화재|SOOP/],
+  ['basketball', /농구|DB|LG|우리은행|KB|현대모비스|SK/],
+  ['football', /축구|EPL|리즈|에버튼/],
+  ['recent', /적중|미적중|결과|판정|특례/],
+  ['picks', /내 픽|적중|미적중|결과|판정|특례/]
+];
+const updateState = { pushes: [], seen: {}, loaded: false };
+if (!window.SPORTS_NOTE_UPDATE_META) {
+  window.SPORTS_NOTE_UPDATE_META = { version: "2027-01-01-v9", tabs: [], matchIds: [], message: "" };
+}
+
+function updDotHtml() {
+  return '<span class="upd-dot" role="img" aria-label="새 업데이트">!</span>';
+}
+function updNormTab(t) {
+  if (typeof t !== 'string') return '';
+  const k = t.trim().toLowerCase();
+  return UPD_TAB_ALIASES[k] || '';
+}
+function updTabOfMatchId(id) {
+  if (typeof id !== 'string' || !id) return '';
+  const m = ALL.find(x => x && x.id === id);
+  if (!m) return '';
+  if (m.type === 'result' || m.tab === 'recent') return 'recent';
+  if (m.tab === 'football' || m.tab === 'volleyball' || m.tab === 'basketball') return m.tab;
+  if (m.sport === 'football') return 'football';
+  if (m.sport === 'volleyball') return 'volleyball';
+  if (m.sport === 'basketball') return 'basketball';
+  return '';
+}
+function updTargets(u) {
+  const tabs = [];
+  const matchIds = [];
+  function addTab(id) { if (id && TABS.indexOf(id) >= 0 && tabs.indexOf(id) < 0) tabs.push(id); }
+  function addMatch(id) { if (typeof id === 'string' && id && matchIds.indexOf(id) < 0) matchIds.push(id); }
+  if (u && Array.isArray(u.tabs)) u.tabs.forEach(t => addTab(updNormTab(t)));
+  if (u && Array.isArray(u.matchIds)) u.matchIds.forEach(id => { addMatch(id); addTab(updTabOfMatchId(id)); });
+  if (tabs.length || matchIds.length) {
+    /* 적중 결과 관련(명시적 picks/recent 포함) 갱신은 항상 ★ 내 픽 버튼에도 배지를 단다 */
+    if (tabs.indexOf('picks') >= 0 || tabs.indexOf('recent') >= 0) addTab('picks');
+    return { tabs: tabs, matchIds: matchIds };
+  }
+  const text = String((u && u.title) || '') + ' ' + String((u && u.body) || '');
+  UPD_KEYWORDS.forEach(function (pair) { if (pair[1].test(text)) addTab(pair[0]); });
+  if (!tabs.length && !matchIds.length) addTab('picks');
+  return { tabs: tabs, matchIds: matchIds };
+}
+function updKey(u) {
+  if (u && typeof u.id === 'string' && u.id) return u.id;
+  return String((u && u.at) || 0) + '|' + String((u && u.title) || '') + '|' + String((u && u.body) || '');
+}
+function updStaticRecord() {
+  let m = null;
+  try { m = window.SPORTS_NOTE_UPDATE_META; } catch (e) { m = null; }
+  if (!m || typeof m !== 'object') return null;
+  const tabs = Array.isArray(m.tabs) ? m.tabs.filter(t => typeof t === 'string') : [];
+  const matchIds = Array.isArray(m.matchIds) ? m.matchIds.filter(t => typeof t === 'string') : [];
+  const message = typeof m.message === 'string' ? m.message.trim() : '';
+  if (!tabs.length && !matchIds.length && !message) return null;
+  return {
+    id: 'static:' + String(m.version || ''),
+    title: '',
+    body: message,
+    url: '',
+    tabs: tabs,
+    matchIds: matchIds,
+    at: 0,
+    source: 'static'
+  };
+}
+function updAll() {
+  const list = [];
+  const st = updStaticRecord();
+  if (st) list.push(st);
+  updateState.pushes.forEach(u => list.push(u));
+  return list;
+}
+function updLoadSeen() {
+  let seen = {};
+  try {
+    const raw = lsGet(UPD_SEEN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) seen = parsed;
+    }
+  } catch (e) { seen = {}; }
+  return seen;
+}
+function updSaveSeen() {
+  try {
+    if (!Object.keys(updateState.seen).length) { lsDel(UPD_SEEN_KEY); return; }
+    lsSet(UPD_SEEN_KEY, JSON.stringify(updateState.seen));
+  } catch (e) {}
+}
+function updSeenTokens(u) {
+  const tg = updTargets(u);
+  return tg.tabs.map(t => 'tab:' + t).concat(tg.matchIds.map(m => 'match:' + m));
+}
+function updIsSeenToken(u, token) {
+  const cur = updateState.seen[updKey(u)];
+  return Array.isArray(cur) && (cur.indexOf('*') >= 0 || cur.indexOf(token) >= 0);
+}
+function updMarkSeen(tokens) {
+  let changed = false;
+  updAll().forEach(u => {
+    const all = updSeenTokens(u);
+    const k = updKey(u);
+    const cur = Array.isArray(updateState.seen[k]) ? updateState.seen[k].slice() : [];
+    if (cur.indexOf('*') >= 0) return;
+    let touched = false;
+    tokens.forEach(tok => {
+      if (all.indexOf(tok) < 0) return;
+      touched = true;
+      if (cur.indexOf(tok) < 0) { cur.push(tok); changed = true; }
+    });
+    if (!touched) return;
+    if (all.every(tok => cur.indexOf(tok) >= 0)) updateState.seen[k] = ['*'];
+    else updateState.seen[k] = cur;
+  });
+  if (changed) updSaveSeen();
+  return changed;
+}
+function updMarkTabSeen(tabId) {
+  const tokens = ['tab:' + tabId];
+  /* 적중 결과는 ★ 내 픽(picks)과 최근 결과(recent)에 함께 표시되므로 한쪽을 봐도 같이 확인 처리한다 */
+  if (tabId === 'recent') tokens.push('tab:picks');
+  if (tabId === 'picks') tokens.push('tab:recent');
+  ALL.forEach(m => {
+    if (m && m.id && updTabOfMatchId(m.id) === tabId) tokens.push('match:' + m.id);
+  });
+  return updMarkSeen(tokens);
+}
+function updMarkMatchSeen(matchId) {
+  return updMarkSeen(['match:' + matchId]);
+}
+function updDismissAll() {
+  let changed = false;
+  updAll().forEach(u => {
+    const k = updKey(u);
+    const cur = updateState.seen[k];
+    if (Array.isArray(cur) && cur.indexOf('*') >= 0) return;
+    updateState.seen[k] = ['*'];
+    changed = true;
+  });
+  if (changed) updSaveSeen();
+  return changed;
+}
+function updTabHasNew(tabId) {
+  return updAll().some(u => updTargets(u).tabs.indexOf(tabId) >= 0 && !updIsSeenToken(u, 'tab:' + tabId));
+}
+function updMatchHasNew(matchId) {
+  return updAll().some(u => updTargets(u).matchIds.indexOf(matchId) >= 0 && !updIsSeenToken(u, 'match:' + matchId));
+}
+function updUnseen() {
+  return updAll().filter(u => updSeenTokens(u).some(tok => !updIsSeenToken(u, tok)));
+}
+function updBannerInfo() {
+  const unseen = updUnseen();
+  if (!unseen.length) return null;
+  let newest = null;
+  for (let i = 0; i < updateState.pushes.length; i++) {
+    if (unseen.indexOf(updateState.pushes[i]) >= 0) { newest = updateState.pushes[i]; break; }
+  }
+  if (!newest) newest = unseen[0];
+  return { title: String(newest.title || '').trim(), body: String(newest.body || '').trim(), count: unseen.length };
+}
+function updRenderBanner() {
+  const el = document.getElementById('updBanner');
+  if (!el) return;
+  const info = updBannerInfo();
+  if (!info) { el.setAttribute('hidden', ''); return; }
+  const textEl = document.getElementById('updBannerText');
+  if (textEl) {
+    const parts = [];
+    const title = info.title || (info.body ? info.body.slice(0, 70) : '새 소식이 업데이트됐어요');
+    parts.push(title);
+    if (info.title && info.body) parts.push(info.body.slice(0, 70));
+    if (info.count > 1) parts.push('외 ' + (info.count - 1) + '건');
+    textEl.textContent = parts.join(' · ');
+  }
+  el.removeAttribute('hidden');
+}
+function updPaintTopPicksDot() {
+  const dot = document.getElementById('topPicksDot');
+  if (!dot) return;
+  if (updTabHasNew('picks')) dot.removeAttribute('hidden');
+  else dot.setAttribute('hidden', '');
+}
+function updCleanPush(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {
+    title: typeof raw.title === 'string' ? raw.title.slice(0, 120) : '',
+    body: typeof raw.body === 'string' ? raw.body.slice(0, 240) : '',
+    url: typeof raw.url === 'string' ? raw.url.slice(0, 500) : '',
+    at: (typeof raw.at === 'number' && isFinite(raw.at)) ? raw.at : Date.now()
+  };
+  if (typeof raw.id === 'string' && raw.id) out.id = raw.id.slice(0, 120);
+  if (Array.isArray(raw.tabs)) out.tabs = raw.tabs.filter(t => typeof t === 'string').slice(0, 10);
+  if (Array.isArray(raw.matchIds)) out.matchIds = raw.matchIds.filter(t => typeof t === 'string').slice(0, 10);
+  return out;
+}
+function updSortCap() {
+  updateState.pushes.sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (updateState.pushes.length > UPD_MAX_PUSHES) updateState.pushes.length = UPD_MAX_PUSHES;
+}
+function updMergePushes(list) {
+  let changed = false;
+  (Array.isArray(list) ? list : []).forEach(raw => {
+    const u = updCleanPush(raw);
+    if (!u) return;
+    const k = updKey(u);
+    if (updateState.pushes.some(x => updKey(x) === k)) return;
+    updateState.pushes.push(u);
+    changed = true;
+  });
+  if (!changed) return false;
+  updSortCap();
+  return true;
+}
+function updPaintAll() {
+  updRenderBanner();
+  updPaintTopPicksDot();
+  try { renderTabs(); } catch (e) {}
+  try { renderMatchStrip(); } catch (e) {}
+}
+function updAddPush(raw) {
+  const u = updCleanPush(raw);
+  if (!u) return;
+  const k = updKey(u);
+  if (updateState.pushes.some(x => updKey(x) === k)) { updPaintAll(); return; }
+  updateState.pushes.push(u);
+  updSortCap();
+  updPaintAll();
+}
+function updReadStoredUpdates() {
+  try {
+    if (typeof indexedDB === 'undefined' || !indexedDB) return;
+    const req = indexedDB.open(UPD_DB_NAME, 1);
+    req.onupgradeneeded = function () {
+      try {
+        const db = req.result;
+        if (db && !db.objectStoreNames.contains(UPD_DB_STORE)) db.createObjectStore(UPD_DB_STORE);
+      } catch (e) {}
+    };
+    req.onsuccess = function () {
+      let db = null;
+      try {
+        db = req.result;
+        const tx = db.transaction(UPD_DB_STORE, 'readonly');
+        const getReq = tx.objectStore(UPD_DB_STORE).get(UPD_LAST_KEY);
+        getReq.onsuccess = function () {
+          try {
+            const arr = getReq.result;
+            if (Array.isArray(arr) && updMergePushes(arr)) updPaintAll();
+          } catch (e) {}
+          try { db.close(); } catch (e) {}
+        };
+        getReq.onerror = function () { try { db.close(); } catch (e) {} };
+      } catch (e) {
+        try { if (db) db.close(); } catch (e2) {}
+      }
+    };
+    req.onerror = function () {};
+    req.onblocked = function () {};
+  } catch (e) {}
+}
+function bindUpdBanner() {
+  const ok = document.getElementById('updBannerOk');
+  if (!ok) return;
+  ok.addEventListener('click', function () {
+    updDismissAll();
+    updPaintAll();
+  });
+}
+function initUpdateIndicators() {
+  updateState.seen = updLoadSeen();
+  bindUpdBanner();
+  try {
+    if (typeof navigator !== 'undefined' && navigator && navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function') {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        try {
+          const d = ev && ev.data;
+          if (d && d.type === 'sports-note-push' && d.update) updAddPush(d.update);
+        } catch (e) {}
+      });
+    }
+  } catch (e) {}
+  updReadStoredUpdates();
+  updPaintAll();
+}
+
 bindRefreshBtn();
 bindPushBtn();
 bindPushPrompt();
 bindTopPicksBtn();
 bindFooterActions();
 render();
+initUpdateIndicators();
 </script>
 <script>
 /* ---------- 홈 화면 앱 아이콘 미확인 알림 배지 정리 ----------
