@@ -2850,6 +2850,84 @@
   .legal-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   .legal-sep { color: var(--faint); }
   .legal-copy { white-space: nowrap; }
+  /* 알림 받기 전 커스텀 한국어 안내 팝업 (테마 변수로 라이트/다크 자동 대응) */
+  .push-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    background: rgba(8, 10, 16, .55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .push-modal-backdrop.open {
+    display: flex;
+    animation: push-modal-fade .16s ease-out;
+  }
+  @keyframes push-modal-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes push-modal-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .push-modal {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 22px 18px 16px;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    color: var(--text);
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .28), 0 2px 8px rgba(0, 0, 0, .12);
+    animation: push-modal-rise .2s ease-out;
+  }
+  .push-modal-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .push-modal-icon .glyph { width: 26px; height: 26px; }
+  .push-modal-msg {
+    margin: 0 0 18px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -.01em;
+    color: var(--text);
+    word-break: keep-all;
+  }
+  .push-modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .push-modal-btn {
+    flex: 1 1 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .push-modal-btn:active { transform: scale(.97); }
+  .push-modal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .push-modal-later { background: var(--fill); color: var(--quiet); }
+  .push-modal-accept { background: #1E3A8A; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .push-modal-accept { background: var(--accent); color: #101114; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .push-modal-backdrop.open, .push-modal { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -2936,6 +3014,20 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 알림 권한 요청 전 커스텀 한국어 안내 팝업 (OneSignal 기본 슬라이드다운 대신 항상 이 팝업을 먼저 표시) -->
+<div class="push-modal-backdrop" id="pushPromptModal" aria-hidden="true">
+  <div class="push-modal" role="dialog" aria-modal="true" aria-label="경기 알림 안내" aria-describedby="pushPromptMsg">
+    <div class="push-modal-icon" aria-hidden="true">
+      <svg class="glyph"><use href="#glyph-bell"></use></svg>
+    </div>
+    <p class="push-modal-msg" id="pushPromptMsg">경기 배당·라인업 변동과 적중 결과를 알림으로 받아 보실래요?</p>
+    <div class="push-modal-actions">
+      <button type="button" class="push-modal-btn push-modal-later" id="pushPromptCancel">다음에</button>
+      <button type="button" class="push-modal-btn push-modal-accept" id="pushPromptAccept">알림 받기</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* 오늘(2027-01-01) 예정 경기 — 09:10 정기 확인 + 사용자 요청(IMG_4693/4697/4698/4699) 반영 · 11:45 최신 갱신(배구 배당·라인업/결장, 농구 결장·배당, EPL 해외 배당) */
@@ -5898,25 +5990,105 @@ function requestPush() {
       pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
       return;
     }
-    const os = oneSignalPush.sdk;
-    const nativeGranted = (typeof Notification !== 'undefined' && Notification.permission === 'granted') ||
-      !!(os && os.Notifications && os.Notifications.permission === true);
-    if (nativeGranted && os && os.User && os.User.PushSubscription && typeof os.User.PushSubscription.optIn === 'function') {
-      Promise.resolve(os.User.PushSubscription.optIn()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
-      return;
-    }
-    if (os && os.Slidedown && typeof os.Slidedown.promptPush === 'function') {
-      Promise.resolve(os.Slidedown.promptPush()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
-      return;
-    }
-    if (os && os.Notifications && typeof os.Notifications.requestPermission === 'function') {
-      Promise.resolve(os.Notifications.requestPermission()).then(function (ok) {
-        syncPushStateFromSdk();
-        if (!ok) pushToast('알림이 허용되지 않았어요. 필요할 때 다시 눌러 주세요.');
-      }).catch(function () {});
-    }
+    openPushPrompt();
   } catch (e) {}
 }
+/* 커스텀 한국어 알림 안내 팝업 — OneSignal 기본 슬라이드다운은 사용하지 않는다. */
+let pushPromptReturnFocus = null;
+
+function isPushPromptOpen() {
+  const modal = document.getElementById('pushPromptModal');
+  return !!(modal && modal.classList && modal.classList.contains('open'));
+}
+
+function openPushPrompt() {
+  const modal = document.getElementById('pushPromptModal');
+  if (!modal) return;
+  try { pushPromptReturnFocus = document.activeElement || null; } catch (e) { pushPromptReturnFocus = null; }
+  if (modal.classList) modal.classList.add('open');
+  if (modal.setAttribute) modal.setAttribute('aria-hidden', 'false');
+  const accept = document.getElementById('pushPromptAccept');
+  if (accept && typeof accept.focus === 'function') {
+    try { accept.focus(); } catch (e) {}
+  }
+}
+
+function closePushPrompt() {
+  const modal = document.getElementById('pushPromptModal');
+  if (modal) {
+    if (modal.classList) modal.classList.remove('open');
+    if (modal.setAttribute) modal.setAttribute('aria-hidden', 'true');
+  }
+  try {
+    if (pushPromptReturnFocus && typeof pushPromptReturnFocus.focus === 'function') pushPromptReturnFocus.focus();
+  } catch (e) {}
+  pushPromptReturnFocus = null;
+}
+
+function finishPushPermission(os, result) {
+  let granted = result === true;
+  try {
+    if (!granted && typeof Notification !== 'undefined' && Notification.permission === 'granted') granted = true;
+    if (!granted && os && os.Notifications && os.Notifications.permission === true) granted = true;
+    const sub = os && os.User && os.User.PushSubscription;
+    if (granted && sub && typeof sub.optIn === 'function' && !sub.optedIn) {
+      Promise.resolve(sub.optIn()).then(function () { syncPushStateFromSdk(); }).catch(function () {});
+    }
+  } catch (e) {}
+  syncPushStateFromSdk();
+  if (!granted) pushToast('알림이 허용되지 않았어요. 필요할 때 다시 눌러 주세요.');
+}
+
+/* '알림 받기' 클릭 처리 안에서 곧바로(동기적으로) 호출해 iOS Safari의 사용자 제스처 요구사항을 지킨다. */
+function requestPushPermission() {
+  const os = oneSignalPush.sdk;
+  try {
+    if (os && os.Notifications && typeof os.Notifications.requestPermission === 'function') {
+      Promise.resolve(os.Notifications.requestPermission()).then(function (ok) {
+        finishPushPermission(os, ok);
+      }).catch(function () { syncPushStateFromSdk(); });
+      return;
+    }
+    if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+      Promise.resolve(Notification.requestPermission()).then(function (res) {
+        finishPushPermission(os, res === 'granted');
+      }).catch(function () {});
+      return;
+    }
+    syncPushStateFromSdk();
+    pushToast('알림 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+  } catch (e) {
+    syncPushStateFromSdk();
+  }
+}
+
+function acceptPushPrompt() {
+  closePushPrompt();
+  requestPushPermission();
+}
+
+function bindPushPrompt() {
+  const modal = document.getElementById('pushPromptModal');
+  const accept = document.getElementById('pushPromptAccept');
+  const cancel = document.getElementById('pushPromptCancel');
+  if (accept) accept.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    acceptPushPrompt();
+  });
+  if (cancel) cancel.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    closePushPrompt();
+  });
+  if (modal) modal.addEventListener('click', function (ev) {
+    if (ev && ev.target === modal) closePushPrompt();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!ev) return;
+    const key = ev.key;
+    if ((key === 'Escape' || key === 'Esc') && isPushPromptOpen()) closePushPrompt();
+  });
+}
+
 function bindPushBtn() {
   const btn = document.getElementById('pushBtn');
   if (!btn) return;
@@ -5925,6 +6097,7 @@ function bindPushBtn() {
 }
 bindRefreshBtn();
 bindPushBtn();
+bindPushPrompt();
 bindTopPicksBtn();
 bindFooterActions();
 render();
