@@ -6362,6 +6362,63 @@ bindFooterActions();
 render();
 </script>
 <script>
+/* ---------- 홈 화면 앱 아이콘 미확인 알림 배지 정리 ----------
+   앱을 열거나 화면에 다시 보이면 OneSignal 워커가 쌓아 둔 미확인 개수(sports-note-badge > meta > unread)를
+   0으로 되돌리고 앱 아이콘 배지를 지웁니다. IndexedDB·Badging API가 없는 브라우저에서도 조용히 넘어갑니다. */
+(function () {
+  var BADGE_DB_NAME = 'sports-note-badge';
+  var BADGE_STORE_NAME = 'meta';
+  var BADGE_UNREAD_KEY = 'unread';
+
+  function resetStoredUnread() {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return;
+      var req = indexedDB.open(BADGE_DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        try {
+          var db = req.result;
+          if (db && !db.objectStoreNames.contains(BADGE_STORE_NAME)) {
+            db.createObjectStore(BADGE_STORE_NAME);
+          }
+        } catch (e) {}
+      };
+      req.onsuccess = function () {
+        var db = null;
+        try {
+          db = req.result;
+          var tx = db.transaction(BADGE_STORE_NAME, 'readwrite');
+          tx.objectStore(BADGE_STORE_NAME).put(0, BADGE_UNREAD_KEY);
+          tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+          tx.onerror = function () { try { db.close(); } catch (e) {} };
+        } catch (e) {
+          try { if (db) db.close(); } catch (e2) {}
+        }
+      };
+      req.onerror = function () {};
+      req.onblocked = function () {};
+    } catch (e) {}
+  }
+
+  function clearUnreadAppBadge() {
+    try { resetStoredUnread(); } catch (e) {}
+    try {
+      if (typeof navigator !== 'undefined' && navigator && typeof navigator.clearAppBadge === 'function') {
+        var p = navigator.clearAppBadge();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  try { clearUnreadAppBadge(); } catch (e) {}
+  try { window.addEventListener('focus', clearUnreadAppBadge); } catch (e) {}
+  try {
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (document.visibilityState === 'visible') clearUnreadAppBadge();
+      } catch (e) {}
+    });
+  } catch (e) {}
+})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').catch(function () {});
