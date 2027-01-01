@@ -2851,6 +2851,11 @@
   .legal-sep { color: var(--faint); }
   .legal-copy { white-space: nowrap; }
   /* 알림 받기 전 커스텀 한국어 안내 팝업 (테마 변수로 라이트/다크 자동 대응) */
+  /* OneSignal 대시보드에 설정된 기본(영문) 슬라이드다운은 이 사이트에서 쓰지 않는다 — 커스텀 한국어 팝업만 표시 */
+  #onesignal-slidedown-container {
+    display: none !important;
+    visibility: hidden !important;
+  }
   .push-modal-backdrop {
     position: fixed;
     inset: 0;
