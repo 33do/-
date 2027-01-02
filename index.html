@@ -6354,6 +6354,38 @@
   button, a, [role="button"], input, select, label, summary,
   header, .tabs, .tab, .top-picks-btn, .chip, .msel-card, .side-fab, .side-fab button { touch-action: manipulation; }
 </style>
+
+<style>
+/* ===== v33: 제목 전체 표시 + 버튼 세로형 / 본문 압축 한줄 요약 ===== */
+header{gap:6px!important;align-items:center!important}
+.head-left.brand{gap:7px!important;flex:1 1 auto!important;min-width:0!important}
+.head-left.brand .head-pic{width:34px!important;height:34px!important}
+.head-left.brand .head-title{min-width:0}
+.head-left.brand h1{font-size:16px!important;letter-spacing:-.04em!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important}
+.head-left.brand .sub{font-size:11.5px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;margin-top:2px}
+.head-actions.head-row{gap:5px!important;flex:0 0 auto!important}
+.head-actions.head-row #refreshBtn,.head-actions.head-row #pushBtn{flex-direction:column!important;width:50px!important;min-width:50px!important;height:52px!important;min-height:52px!important;padding:5px 2px!important;gap:3px!important;border-radius:12px!important;font-size:11px!important;line-height:1.1!important}
+.head-actions.head-row #refreshBtn .glyph,.head-actions.head-row #pushBtn .glyph{width:16px!important;height:16px!important}
+.head-actions.head-row .stack-label{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+@media (max-width:380px){.head-left.brand h1{font-size:15px!important}.head-actions.head-row #refreshBtn,.head-actions.head-row #pushBtn{width:46px!important;min-width:46px!important}}
+/* 본문: 간격 좁게, 줄바꿈은 단어 단위(끊기지 않게) */
+.card{padding:12px 12px 14px!important}
+.card p,.block-line,.verdict,.fact,.lineup-line,.odds-note,.stat-note,.tf-abs-text{line-height:1.38!important;word-break:keep-all;overflow-wrap:break-word}
+.sec-title{margin:14px 0 7px!important}
+.block{margin:8px 0!important;padding:9px 11px!important}
+.block-title{margin-bottom:3px!important}
+.verdict{margin:9px 0!important;padding:9px 11px!important}
+.team-card{padding:11px 12px!important;margin:8px 0!important}
+.facts{gap:0!important}
+.fact{padding:6px 0!important}
+.lineup,.h2h-table{margin:8px 0!important}
+.team-head{margin-bottom:6px!important}
+.odds-title{scroll-margin-top:8px}
+.section-label{margin:9px 0 5px!important}
+.odds-row{gap:6px!important}
+.odd-btn,.odd-cell{padding:8px 4px!important}
+.memo{margin-top:9px!important}
+</style>
 </head>
 <body>
 <!-- Inline icon symbols -->
@@ -11196,7 +11228,7 @@ function favMatches() {
 }
 /* v27.1: ★ 즐겨찾기 탭도 종목 탭과 같은 경기 선택 스트립을 쓴다 — 시간순 정렬 */
 function favTabMatches() {
-  return favMatches().slice().sort((a, b) => homeMatchSortKey(a) - homeMatchSortKey(b));
+  return sortLiveFirst(favMatches());
 }
 function stripMatches(tab) {
   if (tab === 'favorites') return favTabMatches();
@@ -11939,8 +11971,14 @@ function matchInTab(m, tab) {
 function isStripTab(tab) {
   return tab === 'volleyball' || tab === 'basketball' || tab === 'nba' || tab === 'football' || tab === 'kfootball' || tab === 'mlb' || tab === 'kbo' || tab === 'favorites';
 }
+function matchPhaseRank(m) {
+  try { const ph = homePhaseOf(m); return ph === 'live' ? 0 : (ph === 'done' ? 2 : 1); } catch (e) { return 1; }
+}
+function sortLiveFirst(list) {
+  return list.slice().sort((a, b) => (matchPhaseRank(a) - matchPhaseRank(b)) || (homeMatchSortKey(a) - homeMatchSortKey(b)));
+}
 function tabMatches(tab) {
-  return MATCHES.filter(m => matchInTab(m, tab));
+  return sortLiveFirst(MATCHES.filter(m => matchInTab(m, tab)));
 }
 
 function selKey(tab) { return 'sports-sel-' + tab; }
@@ -12108,7 +12146,7 @@ function renderMatchStrip() {
 }
 
 function visibleItems() {
-  if (activeTab === 'picks') return pickScopeMatches().filter(m => hasPick(m.id) || getStar(m.id));
+  if (activeTab === 'picks') return sortLiveFirst(pickScopeMatches().filter(m => hasPick(m.id) || getStar(m.id)));
   if (activeTab === 'favorites') {
     const list = favTabMatches();
     const id = getSelectedMatchId('favorites');
@@ -14634,7 +14672,7 @@ function homeFilteredMatches() {
   return MATCHES.filter(m => homeFilter === 'all' || matchInTab(m, homeFilter));
 }
 function renderHomeList(el) {
-  const all = homeFilteredMatches().slice().sort((a, b) => homeMatchSortKey(a) - homeMatchSortKey(b));
+  const all = sortLiveFirst(homeFilteredMatches());
   if (!all.length) {
     /* v27.14: NBA 홈 필터 — 현재 NBA 경기 0건이면 깔끔한 빈 상태 안내 / v27.15: 국내축구(K리그) 동일 / v27.17: MLB·국내야구 동일 */
     const hem = SPORT_EMPTY_STATES[homeFilter];
@@ -14653,7 +14691,7 @@ function renderHomeList(el) {
     if (!sections[b.id]) sections[b.id] = { id: b.id, label: b.label, title: b.title, range: b.range, order: b.order, items: [] };
     sections[b.id].items.push(m);
   });
-  const secList = Object.keys(sections).map(k => sections[k]).sort((a, b) => a.order - b.order);
+  const secList = Object.keys(sections).map(k => sections[k]).sort((a, b) => ((a.items.some(m => matchPhaseRank(m) === 0) ? 0 : 1) - (b.items.some(m => matchPhaseRank(m) === 0) ? 0 : 1)) || (a.order - b.order));
   let html = '';
   secList.forEach(sec => {
     const collapsed = homeSecIsCollapsed(sec.id);
@@ -14972,7 +15010,19 @@ function fabGoTicket() {
     showToast('이 화면에는 배당 선택이 없어요');
     return;
   }
-  try { if (anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  /* v33: 배당 블록이 아니라 '당신의 선택은?' 제목부터 보이게 */
+  let target = anchor;
+  try {
+    const card = anchor.closest ? anchor.closest('article.card') : null;
+    const title = card ? card.querySelector('.odds-title') : null;
+    if (title) target = title;
+  } catch (e) {}
+  try {
+    const y = target.getBoundingClientRect().top + (window.scrollY || 0) - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  } catch (e) {
+    try { if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {}
+  }
 }
 
 /* ---------- v27.12: 우측 4버튼 파란불 통일 — 마지막으로 누른 버튼 1개만 활성 ---------- */
