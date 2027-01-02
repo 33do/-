@@ -6386,6 +6386,12 @@ header{gap:6px!important;align-items:center!important}
 .odd-btn,.odd-cell{padding:8px 4px!important}
 .memo{margin-top:9px!important}
 </style>
+<style>
+/* v34: 알림·새로고침 순서 교체·오른쪽 밀착 / 경기중 배지 오른쪽 이동 */
+.head-actions.head-row{margin-right:-7px!important;transform:translateX(3px)}
+.msel-head .msel-time-state{margin-left:24px!important;position:relative;z-index:2}
+.msel-card{padding-top:7px!important}
+</style>
 </head>
 <body>
 <!-- Inline icon symbols -->
@@ -6416,13 +6422,13 @@ header{gap:6px!important;align-items:center!important}
       </div>
     </button>
     <div class="head-actions head-row" role="group" aria-label="빠른 도구">
-      <button type="button" class="refresh-link stack-btn" id="refreshBtn" aria-label="페이지 새로고침">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
-        <span class="stack-label">새로고침</span>
-      </button>
       <button type="button" class="push-btn stack-btn" id="pushBtn" aria-label="경기 알림 받기" aria-pressed="false">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>
         <span class="stack-label" id="pushLabel">알림</span>
+      </button>
+      <button type="button" class="refresh-link stack-btn" id="refreshBtn" aria-label="페이지 새로고침">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        <span class="stack-label">새로고침</span>
       </button>
     </div>
   </header>
