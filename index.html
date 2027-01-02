@@ -5762,6 +5762,14 @@ const MATCHES = [
     league: 'V-리그 남자 3R',
     title: '오늘 14:00 한국전력 vs KB손해보험',
     heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-02 종료 (한국전력 3-1 KB손해보험 · 25-23, 23-25, 25-22, 25-17 · 총 185점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [25, 23, 25, 25],
+      away: [23, 25, 22, 17],
+      url: 'https://search.naver.com/search.naver?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EB%A0%A5%20KB%EC%86%90%ED%95%B4%EB%B3%B4%ED%97%98%20%EC%A4%91%EA%B3%84'
+    },
     lean: '한국전력 우세',
     home: {
       name: '한국전력',
@@ -6851,6 +6859,14 @@ const MATCHES = [
     league: 'KBL 3라운드',
     title: '오늘 14:00 고양 소노 vs 부산 KCC',
     heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-02 종료 (고양 소노 95-75 부산 KCC · 19-17, 23-21, 28-20, 25-17 · 총 170점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [19, 23, 28, 25],
+      away: [17, 21, 20, 17],
+      url: 'https://search.naver.com/search.naver?query=%EA%B3%A0%EC%96%91%20%EC%86%8C%EB%85%B8%20%EB%B6%80%EC%82%B0%20KCC%20%EC%A4%91%EA%B3%84'
+    },
     lean: '소노 근소 우세',
     home: {
       name: '고양 소노',
@@ -7190,6 +7206,14 @@ const MATCHES = [
     league: 'WKBL 4라운드',
     title: '오늘 14:00 용인 삼성생명 vs 부산 BNK 썸',
     heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-02 종료 (용인 삼성생명 70-60 부산 BNK 썸 · 21-22, 18-16, 11-13, 20-9 · 총 130점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [21, 18, 11, 20],
+      away: [22, 16, 13, 9],
+      url: 'https://search.naver.com/search.naver?query=%EC%9A%A9%EC%9D%B8%20%EC%82%BC%EC%84%B1%EC%83%9D%EB%AA%85%20%EB%B6%80%EC%82%B0%20BNK%20%EC%A4%91%EA%B3%84'
+    },
     lean: 'BNK 근소 우세',
     home: {
       name: '용인 삼성생명',
@@ -7505,6 +7529,46 @@ const MATCHES = [
 
 /* 최근 결과 (1/2 새벽 EPL · 1/1 배구·농구 5경기 · 12/31~12/30 완료분) */
 const RESULTS = [
+  {
+    type: 'result',
+    id: 'res-20270102-kepco-kb',
+    tab: 'recent',
+    sport: 'volleyball',
+    league: 'V-리그 남자',
+    when: '1/2 (토)',
+    home: { name: '한국전력', score: '3', emblem: EMBLEM_DATA.kepco },
+    away: { name: 'KB손해보험', score: '1', emblem: EMBLEM_DATA.kb },
+    lines: [
+      '세트 25-23, 23-25, 25-22, 25-17 · 총 185점 (한국전력 98점 · KB손해보험 87점)',
+      '한국전력 — 쇼 23점 · 방강호 19점 · 진지위 12점(블로킹 5)'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270102-sono-kcc',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'KBL',
+    when: '1/2 (토)',
+    home: { name: '고양 소노', score: '95', emblem: EMBLEM_DATA.sono },
+    away: { name: '부산 KCC', score: '75', emblem: EMBLEM_DATA.kcc },
+    lines: [
+      '쿼터 19-17, 23-21, 28-20, 25-17 · 총 170점 (고양 소노 95점 · 부산 KCC 75점)'
+    ]
+  },
+  {
+    type: 'result',
+    id: 'res-20270102-samsunglife-bnk',
+    tab: 'recent',
+    sport: 'basketball',
+    league: 'WKBL',
+    when: '1/2 (토)',
+    home: { name: '용인 삼성생명', score: '70', emblem: EMBLEM_DATA.samsunglife },
+    away: { name: '부산 BNK 썸', score: '60', emblem: EMBLEM_DATA.bnk },
+    lines: [
+      '쿼터 21-22, 18-16, 11-13, 20-9 · 총 130점 (용인 삼성생명 70점 · 부산 BNK 썸 60점)'
+    ]
+  },
   {
     type: 'result',
     id: 'res-20270101-lee-eve',
