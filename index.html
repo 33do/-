@@ -616,7 +616,7 @@
     min-width: 0;
     max-width: 100%;
   }
-  .msel-name-wrap .fav-stamp { top: -7px; right: 0; font-size: 8px; }
+  .msel-emblem-wrap .fav-stamp { top: -6px; right: -9px; font-size: 8px; }
   .msel-team-score {
     flex: 0 0 auto;
     margin-left: 1px; /* 팀 줄 gap 4px + 1px = 팀명 바로 오른쪽 5px */
@@ -904,7 +904,7 @@
   }
   /* v27.17: 전광판 팀명 래퍼 + 우세 도장 (전광판은 항상 짙은 네이비 → 밝은 잉크) */
   .hero-name-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
-  .match-hero .fav-stamp { top: -7px; right: 0; border-color: rgba(252, 165, 165, .85); background: rgba(248, 113, 113, .18); color: #FEE2E2; }
+  .match-hero .fav-stamp { top: -6px; right: -10px; border-color: rgba(252, 165, 165, .85); background: rgba(248, 113, 113, .18); color: #FEE2E2; }
   .match-hero .fav-stamp.is-close { border-color: rgba(252, 211, 77, .85); background: rgba(251, 191, 36, .18); color: #FDE68A; }
   .hero-period {
     color: #FFFFFF;
@@ -5934,11 +5934,12 @@
   .home-row.is-ended .home-team-name, .home-row.is-ended .home-row-clock { color: #64748B; }
   /* v27.17: 우세 도장 — 홈 행 · 스트립 카드 · 전광판 팀명 오른쪽 위 모서리에 살짝 기울여 찍은 작은 스탬프
      (절대 위치 → 가로 폭 영향 0, 점수·별표와 겹침 0) */
+  .emblem-wrap { position: relative; display: inline-flex; flex: 0 0 auto; line-height: 0; }
   .fav-stamp {
     position: absolute;
-    top: -8px;
-    right: 1px;
-    transform: rotate(-10deg);
+    top: -6px;
+    right: -9px;
+    transform: rotate(-8deg);
     transform-origin: center;
     padding: 0 3px;
     border: 1px solid rgba(220, 38, 38, .72);
@@ -6281,7 +6282,7 @@
     text-align: left;
     cursor: pointer;
     min-width: 0;
-    flex: 1 1 100%;
+    flex: 1 1 auto;
   }
   .head-left.brand:active { opacity: .78; }
   .head-left.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
@@ -6293,34 +6294,34 @@
     font-variant-numeric: tabular-nums;
   }
   header {
-    flex-wrap: wrap;
-    align-items: stretch;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 8px;
     margin-bottom: 8px;
   }
   .head-actions.head-row {
-    flex: 1 1 100%;
+    flex: 0 0 auto;
     flex-direction: row;
-    align-items: stretch;
-    justify-content: stretch;
-    gap: 8px;
-    width: 100%;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: auto;
     margin: 0;
     margin-top: 0;
   }
   .head-actions.head-row .stack-btn,
   .head-actions.head-row #refreshBtn,
   .head-actions.head-row #pushBtn {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     width: auto;
     min-width: 0;
-    min-height: 42px;
+    min-height: 34px;
     margin: 0;
-    padding: 0 14px;
-    gap: 7px;
-    border-radius: 12px;
+    padding: 0 10px;
+    gap: 5px;
+    border-radius: 10px;
     border: 1px solid rgba(15, 23, 42, .10);
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.2;
@@ -6332,7 +6333,9 @@
     overflow: hidden;
   }
   .head-actions.head-row #refreshBtn .glyph,
-  .head-actions.head-row #pushBtn .glyph { width: 16px; height: 16px; flex: 0 0 auto; }
+  .head-actions.head-row #pushBtn .glyph { width: 14px; height: 14px; flex: 0 0 auto; }
+  .head-left.brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 520px) { .head-left.brand h1 { font-size: 17px; } .head-actions.head-row #refreshBtn, .head-actions.head-row #pushBtn { padding: 0 8px; font-size: 12px; } }
   .head-actions.head-row .stack-label { overflow: hidden; text-overflow: ellipsis; }
   .head-actions.head-row #pushBtn.off { background: var(--fill); color: var(--quiet); }
   @media (prefers-color-scheme: dark) {
@@ -6828,7 +6831,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
+      note: '2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
     },
     link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
   },
@@ -7005,7 +7008,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
+      note: '2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
     }
   },
   {
@@ -7175,7 +7178,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
+      note: '2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
     }
   },
   {
@@ -7339,7 +7342,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
+      note: '2회차 발매 중 · 13:40 기준 · 정배당·정역배·코리아픽 교차 확인'
     }
   },
   {
@@ -7504,7 +7507,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 15:40 기준 · oddsdiff·oddsbunch·totokiwi 교차 확인'
+      note: '2회차 발매 중 · 15:40 기준 · oddsdiff·oddsbunch·totokiwi 교차 확인'
     },
     link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
   },
@@ -7666,7 +7669,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
+      note: '2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
     }
   },
   {
@@ -7826,7 +7829,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 마감 · 22:00 마감 배당 · 정배당·픽마스터·정역배 교차 확인'
+      note: '2회차 발매 마감 · 22:00 마감 배당 · 정배당·픽마스터·정역배 교차 확인'
     }
   },
   {
@@ -7978,7 +7981,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
+      note: '2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
     }
   },
   {
@@ -8147,7 +8150,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 22:00 기준 · 정배당·픽마스터·정역배 교차 확인'
+      note: '2회차 발매 중 · 22:00 기준 · 정배당·픽마스터·정역배 교차 확인'
     }
   },
   {
@@ -8450,7 +8453,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
+      note: '2회차 발매 중 · 10:50 기준 · 정배당·정역배 교차 확인'
     }
   },
   {
@@ -8653,7 +8656,7 @@ let MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 2회차 발매 중 · 22:00 기준 · 정배당·픽마스터·정역배 교차 확인'
+      note: '2회차 발매 중 · 22:00 기준 · 정배당·픽마스터·정역배 교차 확인'
     }
   },
   {
@@ -9393,12 +9396,12 @@ let RESULTS = [
   }
 ];
 
-/* ================= 프로토 승부식 회차 & 같은 회차 아카이브 ================= */
-/* 현재 회차 — 프로토 승부식 2027년 2회차 (발매 1/1 08:00 ~ 1/3 23:00 마감 · 대상 1/1~1/4).
+/* ================= 회차 & 같은 회차 아카이브 ================= */
+/* 현재 회차 — 2027년 2회차 (발매 1/1 08:00 ~ 1/3 23:00 마감 · 대상 1/1~1/4).
    회차가 바뀌면 이 PROTO_ROUND.key만 새 회차 값으로 바꾼다 — 내 픽은 회차가 바뀔 때만 정리된다. */
 let PROTO_ROUND = {
   key: '2027-02',
-  label: '승부식 2회차',
+  label: '2회차',
   year: 2027,
   round: 2,
   start: '2027-01-01',
@@ -9578,7 +9581,7 @@ let ARCHIVE_MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 발매 중 · 11:45 기준'
+      note: '발매 중 · 11:45 기준'
     }
   },
   {
@@ -9744,7 +9747,7 @@ let ARCHIVE_MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 발매 중 · 11:45 기준'
+      note: '발매 중 · 11:45 기준'
     },
     link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
   },
@@ -9903,7 +9906,7 @@ let ARCHIVE_MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 발매 중 · 11:45 기준'
+      note: '발매 중 · 11:45 기준'
     }
   },
   {
@@ -10063,7 +10066,7 @@ let ARCHIVE_MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 발매 중 · 11:45 기준'
+      note: '발매 중 · 11:45 기준'
     }
   },
   {
@@ -10221,7 +10224,7 @@ let ARCHIVE_MATCHES = [
           ]
         }
       ],
-      note: '프로토 승부식 발매 중 · 11:45 기준'
+      note: '발매 중 · 11:45 기준'
     }
   }
 ];
@@ -12086,8 +12089,8 @@ function renderMatchStrip() {
     return `<button type="button" class="msel-card ${on ? 'active' : ''}" aria-pressed="${on}" aria-label="${esc(label)}" data-msel="${esc(m.id)}">
       ${updMatchHasNew(m.id) ? updDotHtml() : ''}
       ${head}
-      <span class="msel-row">${emblemImg('msel-emblem', m.home.emblem, '')}<span class="msel-name-wrap"><span class="msel-team">${esc(m.home.name)}</span>${stamp('home')}</span>${scoreSpan('home')}</span>
-      <span class="msel-row">${emblemImg('msel-emblem', m.away.emblem, '')}<span class="msel-name-wrap"><span class="msel-team">${esc(m.away.name)}</span>${stamp('away')}</span>${scoreSpan('away')}</span>
+      <span class="msel-row"><span class="emblem-wrap msel-emblem-wrap">${emblemImg('msel-emblem', m.home.emblem, '')}${stamp('home')}</span><span class="msel-name-wrap"><span class="msel-team">${esc(m.home.name)}</span></span>${scoreSpan('home')}</span>
+      <span class="msel-row"><span class="emblem-wrap msel-emblem-wrap">${emblemImg('msel-emblem', m.away.emblem, '')}${stamp('away')}</span><span class="msel-name-wrap"><span class="msel-team">${esc(m.away.name)}</span></span>${scoreSpan('away')}</span>
     </button>`;
   }).join('');
   el.querySelectorAll('[data-msel]').forEach(btn => {
@@ -12512,7 +12515,9 @@ function renderHero(m) {
   const sport = liveSportOf(m);
   /* v27.17: 우세 도장 — 상단 '브라이턴 우세' 칩 대신 전광판 팀명 오른쪽 위에 통일 표시 (우세=레드 · 근소 우세=앰버) */
   const fst = favoredStampOf(m);
-  const heroName = (side, name) => `<span class="hero-name-wrap"><span class="hero-name">${esc(name)}</span>${(fst && fst.side === side) ? `<span class="fav-stamp hero-fav${fst.kind === 'close' ? ' is-close' : ''}" data-fav="${side}" data-fav-kind="${fst.kind}" aria-hidden="true">${esc(fst.label)}</span>` : ''}</span>`;
+  const heroName = (side, name) => `<span class="hero-name-wrap"><span class="hero-name">${esc(name)}</span></span>`;
+  const heroStamp = (side) => (fst && fst.side === side) ? `<span class="fav-stamp hero-fav${fst.kind === 'close' ? ' is-close' : ''}" data-fav="${side}" data-fav-kind="${fst.kind}" aria-hidden="true">${esc(fst.label)}</span>` : '';
+  const heroEmblem = (side, team) => `<span class="emblem-wrap hero-emblem-wrap">${emblemImg('hero-emblem', team.emblem, team.name + ' 엠블럼')}${heroStamp(side)}</span>`;
   const homeTeam = (cls) => `
       <div class="hero-team is-h">
         ${cls}
@@ -12533,13 +12538,13 @@ function renderHero(m) {
     return `
     <div class="match-hero" data-hero-phase="pre">
       <div class="hero-top">
-      ${homeTeam(emblemImg('hero-emblem', m.home.emblem, m.home.name + ' 엠블럼'))}
+      ${homeTeam(heroEmblem('home', m.home))}
       <div class="hero-mid">
         ${leagueBadgeHtml(m, 'hero-league')}
         <span class="hero-time"><span>${esc(m.heroTime || '')}</span>${m.heroTimeSub ? `<span class="hero-time-sub">${esc(m.heroTimeSub)}</span>` : ''}</span>
         <span class="hero-status">${esc(heroStatusLabel(m))}</span>
       </div>
-      ${awayTeam(emblemImg('hero-emblem', m.away.emblem, m.away.name + ' 엠블럼'))}
+      ${awayTeam(heroEmblem('away', m.away))}
       </div>
     </div>`;
   }
@@ -12550,12 +12555,12 @@ function renderHero(m) {
   return `
     <div class="match-hero" data-hero-phase="${info.key}">
       <div class="hero-top">
-      ${homeTeam(`<span class="hero-emb-score">${emblemImg('hero-emblem', m.home.emblem, m.home.name + ' 엠블럼')}${bigHtml('home', big ? big.home : '')}</span>`)}
+      ${homeTeam(`<span class="hero-emb-score">${heroEmblem('home', m.home)}${bigHtml('home', big ? big.home : '')}</span>`)}
       <div class="hero-mid">
         ${leagueBadgeHtml(m, 'hero-league')}
         <span class="hero-status-row" data-hero-state="${info.key}">${matchStatePillHtml(info.key, 'is-lg hero-state')}${per}</span>
       </div>
-      ${awayTeam(`<span class="hero-emb-score">${bigHtml('away', big ? big.away : '')}${emblemImg('hero-emblem', m.away.emblem, m.away.name + ' 엠블럼')}</span>`)}
+      ${awayTeam(`<span class="hero-emb-score">${bigHtml('away', big ? big.away : '')}${heroEmblem('away', m.away)}</span>`)}
       </div>${detail ? ' ' + detail : ''}
     </div>`;
 }
@@ -13125,7 +13130,7 @@ function renderOdds(m, picked) {
     body = odds.rows.map(r => {
       const noTxt = r.no ? ('0000' + r.no).slice(-4) : '';
       return `
-      <div class="section-label">${noTxt ? `<span class="odd-no" aria-label="프로토 경기번호 ${esc(noTxt)}">${esc(noTxt)}</span>` : ''}<span>${esc(r.label)}</span></div>
+      <div class="section-label">${noTxt ? `<span class="odd-no" aria-label="경기번호 ${esc(noTxt)}">${esc(noTxt)}</span>` : ''}<span>${esc(r.label)}</span></div>
       <div class="odds-row" data-odds-row="${esc(r.label)}">
         ${r.cells.map(c => {
           if (!c.key) {
@@ -14617,9 +14622,9 @@ function homeRowHtml(m) {
   return `<div class="home-row${ended ? ' is-ended' : ''}" role="button" tabindex="0" data-home-match="${esc(m.id)}" aria-label="${esc(aria)}">
       <span class="home-row-time">${leagueBadgeHtml(m)}<span class="home-row-clock">${esc(time || '--:--')}</span><span class="home-row-state is-${st.key}">${esc(st.label)}</span></span>
       <span class="home-row-teams">
-        <span class="home-team home">${emblemImg('home-emblem', m.home.emblem, '')}<span class="home-team-name-wrap"><span class="home-team-name">${esc(m.home.name)}</span>${stampHtml('home')}</span></span>
+        <span class="home-team home"><span class="emblem-wrap home-emblem-wrap">${emblemImg('home-emblem', m.home.emblem, '')}${stampHtml('home')}</span><span class="home-team-name-wrap"><span class="home-team-name">${esc(m.home.name)}</span></span></span>
         ${mid}
-        <span class="home-team away">${emblemImg('home-emblem', m.away.emblem, '')}<span class="home-team-name-wrap"><span class="home-team-name">${esc(m.away.name)}</span>${stampHtml('away')}</span></span>
+        <span class="home-team away"><span class="emblem-wrap home-emblem-wrap">${emblemImg('home-emblem', m.away.emblem, '')}${stampHtml('away')}</span><span class="home-team-name-wrap"><span class="home-team-name">${esc(m.away.name)}</span></span></span>
       </span>
       <button type="button" class="home-fav-btn${starred ? ' is-starred' : ''}" data-home-fav="${esc(m.id)}" aria-label="${starred ? '즐겨찾기 해제' : '즐겨찾기 추가'}" aria-pressed="${starred ? 'true' : 'false'}"><svg class="home-fav-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.9l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.5l-5.72 3.01 1.09-6.37L2.74 9.63l6.4-.93z"/></svg><span class="home-fav-spark" aria-hidden="true"></span></button>
       <span class="home-row-go" aria-hidden="true">›</span>
