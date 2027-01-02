@@ -741,7 +741,7 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    padding: 2px 2px 0;
+    padding: 13px 2px 0; /* 배지 위 '● 최근' 라벨 자리 */
     min-width: 0;
   }
   .form-col {
@@ -797,20 +797,33 @@
   .fb.w { --fb-border: var(--fb-win-border); --fb-text: var(--fb-win-text); }
   .fb.l { --fb-border: var(--fb-loss-border); --fb-text: var(--fb-loss-text); }
   .fb.d { --fb-border: var(--fb-draw-border); --fb-text: var(--fb-draw-text); }
-  .fb.recent::after {
-    content: "";
+  /* 가장 최근 경기 배지 위 초소형 '● 최근' 라벨 — 홈은 오른쪽 끝·원정은 왼쪽 끝으로 거울 대칭 유지 */
+  .fb.recent .fb-recent-tag {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 8px;
-    height: 8px;
+    top: -13px;
+    right: -2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--dot);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .fb-row.away .fb.recent .fb-recent-tag {
+    right: auto;
+    left: -2px;
+  }
+  .fb-recent-dot {
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--dot);
-    box-shadow: 0 0 0 2px var(--card);
-  }
-  .fb-row.away .fb.recent::after {
-    right: auto;
-    left: -4px;
+    box-shadow: 0 0 0 1.5px var(--card);
+    flex: 0 0 auto;
   }
   .form-legend {
     display: flex;
@@ -4257,6 +4270,7 @@
     font-size: 8.5px;
     background: var(--ls-total-bg);
     color: var(--ls-total-ink);
+    white-space: nowrap;
   }
   .ls-total.is-leader { background: var(--ls-leader-bg); color: var(--ls-leader-ink); }
   .ls-hcell {
@@ -4278,7 +4292,11 @@
   }
   .ls-div { background: var(--ls-line); }
   .ls-grand {
-    flex: 0 0 22px;
+    /* 3자리 총점(182·132 등)이 잘리지 않도록 내용 폭에 맞춰 늘어나게 하고 최소 폭을 확보한다.
+       (WebKit의 fit-content 계산에서도 min-width가 반영돼야 상자 밖으로 밀리지 않는다) */
+    flex: 0 0 auto;
+    min-width: 26px;
+    padding: 0 2px;
     flex-direction: column;
     background: var(--ls-grand-bg);
     color: var(--ls-grand-ink);
@@ -4292,6 +4310,7 @@
     color: var(--ls-grand-head-ink);
     font-size: 7px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .ls-grand-body {
     flex: 1 1 auto;
@@ -4306,6 +4325,7 @@
     letter-spacing: -0.01em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .ls-fb-bar {
     flex: 1 1 auto;
@@ -4409,7 +4429,7 @@
       <img class="head-pic head-app-icon" src="icons/icon-192.png" alt="" width="192" height="192" aria-hidden="true" decoding="async">
       <div>
         <h1>스포츠 분석 & 예측 노트</h1>
-        <p class="sub">2027.01.01 (금) · 오늘 6경기 · 최근 결과 16</p>
+        <p class="sub">2027.01.02 (토) · <span id="roundLabel">승부식 2회차</span> · 오늘 11경기 · 최근 결과 17</p>
       </div>
     </div>
     <div class="head-actions">
@@ -6366,6 +6386,849 @@ const RESULTS = [
   }
 ];
 
+/* ================= 프로토 승부식 회차 & 같은 회차 아카이브 ================= */
+/* 현재 회차 — 프로토 승부식 2027년 2회차 (발매 1/1 08:00 ~ 1/3 23:00 마감 · 대상 1/1~1/4).
+   회차가 바뀌면 이 PROTO_ROUND.key만 새 회차 값으로 바꾼다 — 내 픽은 회차가 바뀔 때만 정리된다. */
+const PROTO_ROUND = {
+  key: '2027-02',
+  label: '승부식 2회차',
+  year: 2027,
+  round: 2,
+  start: '2027-01-01',
+  end: '2027-01-04',
+  saleEnd: '2027-01-03 23:00'
+};
+
+/* 같은 회차의 이전 날짜 경기(2027-01-01 금요일 5경기) 아카이브.
+   매일 08:00 갱신으로 MATCHES에서 빠져도 같은 회차인 동안 내 픽의 경기 정보·배당·적중 결과를 그대로 복원한다. */
+const ARCHIVE_MATCHES = [
+  {
+    type: 'match',
+    id: 'vb-20270101-kal-sam',
+    tab: 'volleyball',
+    league: 'V-리그 남자 3R',
+    title: '오늘 14:00 대한항공 vs 삼성화재',
+    heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 25-21, 25-16, 25-23 · 총 135점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [25, 25, 25],
+      away: [21, 16, 23],
+      url: 'https://search.naver.com/search.naver?query=%EB%8C%80%ED%95%9C%ED%95%AD%EA%B3%B5%20%EC%82%BC%EC%84%B1%ED%99%94%EC%9E%AC%20%EC%A4%91%EA%B3%84'
+    },
+    lean: '대한항공 근소 우세',
+    home: {
+      name: '대한항공',
+      emblem: 'emblems/korean-air-jumbos.svg',
+      rank: '3위 · 27점 · 9승 6패 · 세트 32/25',
+      form: ['W', 'W', 'W', 'W', 'L'],
+      formRecord: '4승 1패 · 직전 5연승 마감',
+      facts: [
+        ['직전 경기', '12/29 · 원정 vs KB손해보험 1-3 패 (23-25, 25-22, 20-25, 23-25 · 총 188점)'],
+        ['최고 활약', '정지석 19점(공격 64.29%) · 이상욱 디그 13개(수비 27회 72.22%) · 김민재 블로킹 3개'],
+        ['주요 지표 (직전 경기)', '공격 성공률 48.36% · 리시브 효율 36.47% · 블로킹 10개 · 서브 3개'],
+        ['주요 장면', '리시브는 앞섰으나 1·3·4세트 2~3점 차 승부처에서 범실 차(상대 19 vs 자체 25)로 5연승 마감'],
+        ['주요 선수', '정지석 · 케트진스키(직전 16점 · 2R 삼성전 30점 · 서브 5) · 정한용(15점) · 김민재'],
+        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준) · 김규민 최근 1경기 결장(12/29 · 공식 출전 기록)']
+      ]
+    },
+    away: {
+      name: '삼성화재',
+      emblem: 'emblems/samsung-bluefangs.svg',
+      rank: '4위 · 26점 · 9승 6패 · 세트 33/26',
+      form: ['W', 'L', 'W', 'L', 'W'],
+      formRecord: '3승 2패 · 직전 1승',
+      facts: [
+        ['직전 경기', '12/27 · 홈 vs 우리카드 3-1 승 (26-28, 25-19, 25-16, 25-23 · 총 187점)'],
+        ['최고 활약 (MVP)', '호키 33점(56.86% · 평점 8.4) · 김준우 블로킹 7개(11점) · 김우진 19점'],
+        ['주요 지표 (직전 경기)', '공격 성공률 57.66% · 리시브 효율 36.36% · 블로킹 13개 · 서브 4개'],
+        ['주요 장면', '1세트 듀스 패배 후 2세트 이호건 세터 투입 반전, 4세트 23-23에서 김우진·김준우 연속 득점'],
+        ['주요 선수', '호키(왕빈 결장 · 공격 부담 가중) · 김우진 · 김준우 · 유광우'],
+        ['부상·결장', '왕빈 OUT (결장 · K-lineup 11:30 기준 · 다음 경기 복귀 예정)']
+      ]
+    },
+    rankLine: { home: '3위 · 9승 6패', away: '4위 · 9승 6패' },
+    statBars: [
+      { label: '시즌승률', home: '60%', away: '60%', hw: 60, aw: 60 },
+      { label: '공격성공률', home: '52.3%', away: '53.2%', hw: 87.2, aw: 88.7 }
+    ],
+    statNote: '대한항공·삼성화재 시즌 수치는 제공 화면 기준',
+    h2h: [
+      {
+        date: '2026.12.17', round: '26-27 2라운드',
+        home: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '1' },
+        away: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '3' },
+        sub: '홈 삼성화재 기준 · 15-25, 25-16, 19-25, 23-25 · 총 173점'
+      },
+      {
+        date: '2026.11.14', round: '26-27 1라운드',
+        home: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '1' },
+        away: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '3' },
+        sub: '홈 대한항공 기준 · 28-30, 25-20, 17-25, 16-25 · 총 186점'
+      },
+      {
+        date: '2026.02.27', round: '25-26 6라운드',
+        home: { name: '삼성화재', emblem: 'emblems/samsung-bluefangs.svg', score: '0' },
+        away: { name: '대한항공', emblem: 'emblems/korean-air-jumbos.svg', score: '3' },
+        sub: '홈 삼성화재 기준 · 20-25, 18-25, 16-25 · 총 129점'
+      }
+    ],
+    matchupStats: {
+      label: '상대전적 성공률',
+      home: [{ name: '리시브', val: 17.8 }, { name: '공격', val: 54.3 }],
+      away: [{ name: '공격', val: 55.2 }, { name: '리시브', val: 26.8 }],
+      note: '26-27 맞대결 2경기(12/17 · 11/14) · 제공 화면 기준'
+    },
+    teamRanks: {
+      competition: 'V-리그 남자부 2026-27',
+      items: [
+        { label: '블로킹', home: '2.33개', away: '2.39개', homeRank: 5, awayRank: 4, leader: 'OK저축은행 2.69개' },
+        { label: '디그', home: '16.23개', away: '15.59개', homeRank: 1, awayRank: 4, leader: '대한항공 16.23개' },
+        { label: '리시브 효율', home: '26.52%', away: '27.96%', homeRank: 4, awayRank: 2, leader: '현대캐피탈 28.77%' }
+      ],
+      note: '네이버 스포츠 기록실 2026-27 · 세트당 블로킹·디그 · 12/31 조회 기준'
+    },
+    keyPlayer: {
+      home: { name: '케트진스키', sub: '대한항공 · OP', photo: 'players/ketrzynski.webp' },
+      away: { name: '호키', sub: '삼성화재 · OP', photo: 'players/hoki.webp' },
+      rows: [
+        { label: '득점', home: '284점', away: '404점', homeRank: 6, awayRank: 1, leader: '호키(삼성화재) 404점' },
+        { label: '공격 성공률', home: '52.52%', away: '52.77%', homeRank: 7, awayRank: 6, leader: '장추안(현대캐피탈) 56.47%' },
+        { label: '오픈공격 성공률', home: '34.39%', away: '38.42%', homeRank: 9, awayRank: 7, leader: '아히(KB손해보험) 47.01%' }
+      ],
+      note: '네이버 스포츠 기록실 2026-27 정규시즌(12/31 조회) · 순위는 선수 기록 산출 기준 충족 선수 대상'
+    },
+    notice: { tag: '결장', text: '삼성화재 왕빈 OUT · K-lineup 11:30 기준 (다음 경기 복귀 예정)' },
+    lineup: {
+      kind: 'vb',
+      src: 'K-lineup 11:30 · Scorebase 추정 · 공식 발표 전',
+      home: {
+        label: '대한항공(홈)', teamName: '대한항공', team: 'kal',
+        text: 'OP 케트진스키 · OH 정한용 · OH 정지석(또는 김선호) · MB 김민재 · MB 최준혁(또는 조재영) · S 한선수 · L 이상욱',
+        back: [
+          { pos: 'S', name: '한선수', photo: 'players/han-seonsu.webp' },
+          { pos: 'OP', name: '케트진스키', photo: 'players/ketrzynski.webp' },
+          { pos: 'OH', name: '정한용', photo: 'players/jeong-hanyong.webp' }
+        ],
+        front: [
+          { pos: 'MB', name: '김민재', photo: 'players/kim-minjae.webp' },
+          { pos: 'MB', name: '최준혁', photo: 'players/choi-junhyeok.webp', alt: { name: '조재영', photo: 'players/jo-jaeyeong.webp' } },
+          { pos: 'OH', name: '정지석', photo: 'players/jeong-jiseok.webp' }
+        ],
+        libero: { name: '이상욱', photo: 'players/lee-sangwook.webp' }
+      },
+      away: {
+        label: '삼성화재(원정)', teamName: '삼성화재', team: 'sam',
+        text: 'OP 호키 · OH 이우진 · OH 송명근 · MB 김준우 · MB 박찬웅 · S 유광우 · L 강승일',
+        front: [
+          { pos: 'MB', name: '김준우', photo: 'players/kim-junwoo.webp' },
+          { pos: 'MB', name: '박찬웅', photo: 'players/park-chanwoong.webp' },
+          { pos: 'OH', name: '송명근', photo: 'players/song-myeonggeun.webp' }
+        ],
+        back: [
+          { pos: 'S', name: '유광우', photo: 'players/yoo-gwangwoo.webp' },
+          { pos: 'OP', name: '호키', photo: 'players/hoki.webp' },
+          { pos: 'OH', name: '이우진', photo: 'players/lee-woojin.webp' }
+        ],
+        libero: { name: '강승일', photo: 'players/kang-seungil.webp' }
+      },
+      absences: {
+        rows: [
+          { team: '삼성화재', out: ['왕빈'], detail: '핵심 OH · 득점 5위 297점 · 학위수여식 결장 · 다음 경기 복귀 예정', photo: 'players/wang-bin.webp' }
+        ],
+        quietLine: '대한항공 · 알려진 결장 없음'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['X·공개 반응 제한적. 프리뷰 매체들은 연말 순위 경쟁 속 대한항공 홈 근소 우세로 봐요.']
+      }
+    ],
+    verdict: '대한항공(홈) 근소 우세 — 승점 1점 차 상위권 대결. 대한항공의 범실 억제·케트진스키 서브 vs 삼성화재 호키 화력·김준우 중앙 높이. 단 삼성화재는 왕빈 결장으로 호키 공격 부담이 커졌어요.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '대한항공 승', val: '1.45', key: 'WIN:H' },
+            { name: '삼성화재 승', val: '2.30', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '대한항공 -1.5', val: '1.96', key: 'HCP:H' },
+            { name: '삼성화재 +1.5', val: '1.63', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 183.5',
+          cells: [
+            { name: '언더', val: '1.83', key: 'OU:U' },
+            { name: '오버', val: '1.73', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 11:45 기준'
+    }
+  },
+  {
+    type: 'match',
+    id: 'vb-20270101-gs-soop',
+    tab: 'volleyball',
+    league: 'V-리그 여자 3R',
+    title: '오늘 16:00 GS칼텍스 vs SOOP',
+    heroTime: '오늘 16:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 19-25, 25-12, 23-25, 25-12, 13-15 · 총 194점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [19, 25, 23, 25, 13],
+      away: [25, 12, 25, 12, 15],
+      url: 'https://search.naver.com/search.naver?query=GS%EC%B9%BC%ED%85%8D%EC%8A%A4%20SOOP%20%EC%A4%91%EA%B3%84'
+    },
+    lean: 'GS칼텍스 우세',
+    home: {
+      name: 'GS칼텍스',
+      emblem: 'emblems/gs-caltex-kixx.svg',
+      rank: '2위 · 32점 · 11승 4패 · 세트 35/17',
+      form: ['L', 'W', 'L', 'W', 'W'],
+      formRecord: '3승 2패 · 2연승',
+      facts: [
+        ['직전 경기', '12/29 · 홈 vs 흥국생명 3-0 승 (25-17, 25-22, 25-21 · 총 135점)'],
+        ['최고 활약', '실바 23점(52.63%) · 권민지 13점(61.11% · 평점 8.3) · 타나차 13점(45.83%) · 팡팡 한수진'],
+        ['주요 지표 (직전 경기)', '공격 성공률 51.65% · 리시브 효율 18.52% · 블로킹 8개 · 서브 3개 · 범실 16개 · 디그 47개'],
+        ['주요 장면', '3세트 14-12에서 권민지 서브 타임 등 8연속 득점으로 1시간 22분 셧아웃'],
+        ['주요 선수', '실바(시즌 339점) · 타나차 · 권민지 · 김지원'],
+        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
+      ]
+    },
+    away: {
+      name: 'SOOP',
+      emblem: 'emblems/soop-supers.svg',
+      rank: '7위 · 10점 · 3승 12패 · 세트 19/39',
+      form: ['L', 'L', 'L', 'L', 'W'],
+      formRecord: '1승 4패 · 4연패 탈출',
+      facts: [
+        ['직전 경기', '12/27 · 홈 vs 현대건설 3-2 승 (22-25, 18-25, 25-22, 25-21, 15-12 · 총 210점)'],
+        ['최고 활약', '오드리아나 21점(5세트 6득점) · 고예림 18점(매치포인트) · 박은서 14점'],
+        ['주요 지표 (직전 경기)', '공격 성공률 40.34% · 리시브 효율 34.74% · 블로킹 7개 · 서브 7개'],
+        ['주요 장면', '1·2세트 패배 뒤 세터 박수빈 재투입으로 리버스 스윕 대역전승'],
+        ['주요 선수', '오드리아나 · 이즈쉬에(시즌 194점) · 고예림 · 박은서 · 박수빈'],
+        ['부상·결장', '부상자 0명 (K-lineup 11:30 기준)']
+      ]
+    },
+    rankLine: { home: '2위 · 11승 4패', away: '7위 · 3승 12패' },
+    statBars: [
+      { label: '시즌승률', home: '73.3%', away: '20.0%', hw: 73.3, aw: 20 },
+      { label: '공격성공률', home: '42.3%', away: '35.1%', hw: 70.5, aw: 58.5 }
+    ],
+    statNote: '2026-27 정규시즌 누적 (KOVO 공식 팀 기록 기준)',
+    h2h: [
+      {
+        date: '2026.12.17', round: '26-27 2라운드',
+        home: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
+        away: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
+        sub: '홈 SOOP 기준 · 21-25, 16-25, 17-25 · 총 129점'
+      },
+      {
+        date: '2026.11.14', round: '26-27 1라운드',
+        home: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
+        away: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
+        sub: '홈 GS칼텍스 기준 · 26-24, 25-18, 25-17 · 총 135점'
+      },
+      {
+        date: '2026.03.11', round: '25-26 6라운드',
+        home: { name: 'SOOP', emblem: 'emblems/soop-supers.svg', score: '0' },
+        away: { name: 'GS칼텍스', emblem: 'emblems/gs-caltex-kixx.svg', score: '3' },
+        sub: '홈 SOOP(당시 페퍼저축은행) 기준 · 17-25, 17-25, 23-25 · 총 132점'
+      }
+    ],
+    matchupStats: {
+      label: '상대전적 성공률',
+      home: [{ name: '리시브', val: 19.2 }, { name: '공격', val: 46.5 }],
+      away: [{ name: '공격', val: 32.0 }, { name: '리시브', val: 22.2 }],
+      note: '26-27 맞대결 2경기(12/17 · 11/14) KOVO 기록지 합산'
+    },
+    teamRanks: {
+      competition: 'V-리그 여자부 2026-27',
+      items: [
+        { label: '블로킹', home: '2.71개', away: '2.05개', homeRank: 1, awayRank: 4, leader: 'GS칼텍스 2.71개' },
+        { label: '디그', home: '23.52개', away: '26.76개', homeRank: 7, awayRank: 3, leader: 'IBK기업은행 30.02개' },
+        { label: '리시브 효율', home: '24.76%', away: '25.88%', homeRank: 6, awayRank: 5, leader: '한국도로공사 31.56%' }
+      ],
+      note: '네이버 스포츠 기록실 2026-27 · 세트당 블로킹·디그 · 12/31 조회 기준'
+    },
+    keyPlayer: {
+      home: { name: '실바', sub: 'GS칼텍스 · OP', photo: 'players/silva.webp' },
+      away: { name: '이즈쉬에', sub: 'SOOP · MB', photo: 'players/xue.webp' },
+      rows: [
+        { label: '득점', home: '339점', away: '194점', homeRank: 2, awayRank: 10, leader: '모마(한국도로공사) 384점' },
+        { label: '공격 성공률', home: '46.18%', away: '52.40%', homeRank: 1, awayRank: null, leader: '실바(GS칼텍스) 46.18%' },
+        { label: '오픈공격 성공률', home: '44.13%', away: '51.16%', homeRank: 2, awayRank: null, leader: '모마(한국도로공사) 46.12%' }
+      ],
+      note: '네이버 스포츠 기록실 2026-27 정규시즌(12/31 조회) · 이즈쉬에 공격·오픈공격 성공률은 기록실 순위표 미등재로 순위 미확인(수치는 선수 기록 기준)'
+    },
+    lineup: {
+      kind: 'vb',
+      src: 'K-lineup 11:30 · 공식 발표 전',
+      home: {
+        label: 'GS칼텍스(홈)', teamName: 'GS칼텍스', team: 'gs',
+        text: 'OP 실바 · OH 타나차 · OH 권민지 · MB 최가은 · MB 오세연 · S 김지원 · L 한수진',
+        back: [
+          { pos: 'S', name: '김지원', photo: 'players/kim-jiwon.webp' },
+          { pos: 'OP', name: '실바', photo: 'players/silva.webp' },
+          { pos: 'OH', name: '권민지', photo: 'players/kwon-minji.webp' }
+        ],
+        front: [
+          { pos: 'MB', name: '최가은', photo: 'players/choi-gaeun.webp' },
+          { pos: 'MB', name: '오세연', photo: 'players/oh-seyeon.webp' },
+          { pos: 'OH', name: '타나차', photo: 'players/thanacha.webp' }
+        ],
+        libero: { name: '한수진', photo: 'players/han-sujin.webp' }
+      },
+      away: {
+        label: 'SOOP(원정)', teamName: 'SOOP', team: 'soop',
+        text: 'OP 오드리아나 · OH 고예림 · OH 박은서 · MB 하혜진 · MB 이즈쉬에 · S 박수빈 · L 한다혜',
+        front: [
+          { pos: 'MB', name: '하혜진', photo: 'players/ha-hyejin.webp' },
+          { pos: 'MB', name: '이즈쉬에', photo: 'players/xue.webp' },
+          { pos: 'OH', name: '고예림', photo: 'players/ko-yerim.webp' }
+        ],
+        back: [
+          { pos: 'S', name: '박수빈', photo: 'players/park-subin.webp' },
+          { pos: 'OP', name: '오드리아나', photo: 'players/audriana.webp' },
+          { pos: 'OH', name: '박은서', photo: 'players/park-eunseo.webp' }
+        ],
+        libero: { name: '한다혜', photo: 'players/han-dahye.webp' }
+      },
+      absences: { quietLine: '양 팀 알려진 결장자 없음' }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['X·공개 반응 제한적. 프리뷰 매체들은 GS칼텍스 3-0 또는 3-1 승리(72~85%)를 예상해요.']
+      }
+    ],
+    verdict: 'GS칼텍스(홈) 우세 — 2연속 셧아웃 화력과 압도적 상성. 단 SOOP의 4일 휴식(GS 2일)·리버스 스윕 기세와 오드리아나 정상 가동이 세트 수 변수',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: 'GS칼텍스 승', val: '1.13', key: 'WIN:H' },
+            { name: 'SOOP 승', val: '4.19', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: 'GS칼텍스 -2.5', val: '2.33', key: 'HCP:H' },
+            { name: 'SOOP +2.5', val: '1.44', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 174.5',
+          cells: [
+            { name: '언더', val: '1.78', key: 'OU:U' },
+            { name: '오버', val: '1.78', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 11:45 기준'
+    },
+    link: { label: 'V-리그 하이라이트', url: 'https://kovo.co.kr/media/videos?page=0&tag=%ED%95%98%EC%9D%B4%EB%9D%BC%EC%9D%B4%ED%8A%B8' }
+  },
+  {
+    type: 'match',
+    id: 'kbl-20270101-db-lg',
+    tab: 'basketball',
+    league: 'KBL 3라운드',
+    title: '오늘 14:00 원주 DB vs 창원 LG',
+    heroTime: '오늘 14:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 12-25, 32-21, 28-16, 21-27 · 총 182점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [12, 32, 28, 21],
+      away: [25, 21, 16, 27],
+      url: 'https://search.naver.com/search.naver?query=%EC%9B%90%EC%A3%BC%20DB%20%EC%B0%BD%EC%9B%90%20LG%20%EC%A4%91%EA%B3%84'
+    },
+    lean: '창원 LG 근소 우세',
+    home: {
+      name: '원주 DB',
+      emblem: 'emblems/wonju-db-promy.png',
+      rank: '8위 · 11승 14패 · 승률 .440 · 4연패',
+      form: ['W', 'L', 'L', 'L', 'L'],
+      formRecord: '1승 4패 · 4연패',
+      facts: [
+        ['직전 경기', '12/28 · 홈 vs 수원 KT 75-104 패 (17-35, 15-34, 23-17, 20-18 · 총 179점)'],
+        ['최고 활약', '이선 알바노 24점 5리바운드 5어시스트 · 레이션 해먼즈 19점 6리바운드 · 헨리 엘런슨 17점 12리바운드'],
+        ['주요 지표 (직전 경기)', '야투 성공률 39.4%(28/71) · 팀 3점슛 성공률 23.3%(7/30) · 리바운드 35개 · 어시스트 16개'],
+        ['주요 장면', 'KT전 전반에만 69점 허용(50-19까지 벌어짐) · 4연패 기간 평균 78.3득점 91.5실점, 수비 조직력 회복이 과제'],
+        ['주요 선수', '이선 알바노(18.6점 6.8어시) · 헨리 엘런슨(23.9점 9.5리바) · 레이션 해먼즈(19.1점 8.7리바) · 강상재(복귀)'],
+        ['부상·결장', '이채형 OUT (발·발등 인대 · 러닝 훈련 시작, 복귀 조만간 · K-lineup 11:35)']
+      ]
+    },
+    away: {
+      name: '창원 LG',
+      emblem: 'emblems/changwon-lg-sakers.png',
+      rank: '5위 · 13승 13패 · 승률 .500 · 3연패',
+      form: ['W', 'W', 'L', 'L', 'L'],
+      formRecord: '2승 3패 · 3연패',
+      facts: [
+        ['직전 경기', '12/29 · 원정 vs 안양 정관장 74-76 패 (총 150점)'],
+        ['최고 활약', '아셈 마레이 18점 15리바운드(복귀전) · 최형찬 15점 · 양준석 10점 7어시스트 6리바운드'],
+        ['주요 지표 (직전 경기)', '야투 성공률 41.4%(24/58) · 팀 3점슛 성공률 35.3%(12/34) · 리바운드 36개 · 어시스트 11개'],
+        ['주요 장면', '정관장전 마레이 고글 복귀에도 턴오버 17개 · 종료 직전 변준형 3점·토마스 풋백에 역전패 · 3연패 기간 평균 70.7득점'],
+        ['주요 선수', '아셈 마레이(16.9점 15.0리바 · 리바운드 1위) · 양홍석 12.4점 · 유기상 12.1점 · 칼 타마요 · 양준석'],
+        ['부상·결장', '윤원상 OUT (사타구니 · 복귀 예상 일주일) · 홍상민 Q (종아리 · 출전 불투명)']
+      ]
+    },
+    rankLine: { home: '8위 · 11승 14패', away: '5위 · 13승 13패' },
+    statBars: [
+      { label: '시즌승률', home: '44.0%', away: '50.0%', hw: 44, aw: 50 },
+      { label: '평균득점', home: '85.0', away: '84.3', hw: 85, aw: 84.3 },
+      { label: '평균실점', home: '86.5', away: '83.5', hw: 86.5, aw: 83.5 }
+    ],
+    statNote: '2026-27 KBL 정규시즌 · 12/31 기준 (DB 25경기 · LG 26경기)',
+    h2h: [
+      {
+        date: '2026.11.01', round: '26-27 2차전',
+        home: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '98' },
+        away: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '104' },
+        sub: '홈 창원 LG 기준 · 총 202점'
+      },
+      {
+        date: '2026.10.08', round: '26-27 1차전',
+        home: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '92' },
+        away: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '96' },
+        sub: '홈 원주 DB 기준 · 총 188점'
+      },
+      {
+        date: '2026.03.15', round: '25-26 정규리그',
+        home: { name: '원주 DB', emblem: 'emblems/wonju-db-promy.png', score: '69' },
+        away: { name: '창원 LG', emblem: 'emblems/changwon-lg-sakers.png', score: '77' },
+        sub: '홈 원주 DB 기준 · 총 146점'
+      }
+    ],
+    teamRanks: {
+      competition: 'KBL 2026-27 (10팀)',
+      items: [
+        { label: '리바운드', home: '35.3개', away: '34.5개', homeRank: 3, awayRank: 6, leader: '수원 KT 37.7개' },
+        { label: '어시스트', home: '17.1개', away: '18.2개', homeRank: 9, awayRank: 7, leader: '안양 정관장 20.6개' },
+        { label: '3점슛 성공률', home: '31.3%', away: '37.2%', homeRank: 9, awayRank: 2, leader: '부산 KCC 38.1%' }
+      ],
+      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 12/31 기준 (FYC 기록실)'
+    },
+    keyPlayer: {
+      home: { name: '이선 알바노', sub: '원주 DB · PG', photo: 'players/albano.webp' },
+      away: { name: '아셈 마레이', sub: '창원 LG · C', photo: 'players/marey.webp' },
+      rows: [
+        { label: '득점', home: '18.6점', away: '16.9점', homeRank: 10, awayRank: 12, leader: '패리스 배스(수원 KT) 30.3점' },
+        { label: '리바운드', home: '4.2개', away: '15.0개', homeRank: 22, awayRank: 1, leader: '아셈 마레이(창원 LG) 15.0개' },
+        { label: '어시스트', home: '6.8개', away: '5.8개', homeRank: 2, awayRank: 4, leader: '허훈(부산 KCC) 8.0개' }
+      ],
+      note: '2026-27 KBL 정규시즌 경기당 기록 · 12/31 기준 · 팀 경기 70% 이상 출전 선수 순위'
+    },
+    lineup: {
+      kind: 'bb',
+      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      home: {
+        label: '원주 DB(홈)', teamName: '원주 DB', team: 'db',
+        starters: [
+          { pos: 'PG', name: '이선 알바노', short: '알바노', photo: 'players/albano.webp' },
+          { pos: 'SG', name: '이유진', photo: BB_PHOTOS['lee-yujin'] },
+          { pos: 'SF', name: '정효근', photo: BB_PHOTOS['jeong-hyogeun'] },
+          { pos: 'PF', name: '강상재', photo: BB_PHOTOS['kang-sangjae'] },
+          { pos: 'C', name: '헨리 엘런슨', short: '엘런슨', photo: BB_PHOTOS['ellenson'] }
+        ]
+      },
+      away: {
+        label: '창원 LG(원정)', teamName: '창원 LG', team: 'lg',
+        starters: [
+          { pos: 'PG', name: '양준석', photo: BB_PHOTOS['yang-junseok'] },
+          { pos: 'SG', name: '유기상', photo: BB_PHOTOS['yoo-gisang'] },
+          { pos: 'SF', name: '정인덕', photo: BB_PHOTOS['jeong-indeok'] },
+          { pos: 'PF', name: '칼 타마요', short: '타마요', photo: BB_PHOTOS['tamayo'] },
+          { pos: 'C', name: '아셈 마레이', short: '마레이', photo: 'players/marey.webp' }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '원주 DB', out: ['이채형'], detail: '발·발등 인대 부상 · 러닝 훈련 시작 · 복귀 조만간', photo: BB_PHOTOS['lee-chaehyung'] },
+          { team: '창원 LG', out: ['윤원상'], detail: '사타구니 부상 · 사이드 스텝 불가 · 복귀 예상 일주일', photo: BB_PHOTOS['yoon-wonsang'] },
+          { team: '창원 LG', out: ['홍상민'], tag: 'Q', detail: '종아리 · 발목 인대 파열 후 통증 심화 · 출전 불투명', photo: BB_PHOTOS['hong-sangmin'] }
+        ],
+        quietLine: 'K-lineup 11:35 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['K-lineup 예측은 LG 근소 우세(53% · 예상 81-85). 뉴스핌 AI프리뷰도 마레이 복귀 효과를 들어 LG 우세로 봤어요. DB 4연패·LG 3연패 속 4쿼터 집중력이 승부처로 꼽혀요.']
+      }
+    ],
+    verdict: '창원 LG(원정) 근소 우세 — 마레이 복귀(18점 15리바)로 골밑·리바운드 우위, 3점슛 성공률 2위(37.2%). 단 LG는 3연패 기간 평균 70.7득점·턴오버 17개로 공격 침체, DB는 홈에서 알바노·엘런슨·해먼즈 쌍포가 터지고 실책을 줄이면 4연패 탈출 가능. 올 시즌 두 맞대결 모두 총점 188~202점 다득점 접전.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '원주 DB 승', val: '1.98', key: 'WIN:H' },
+            { name: '창원 LG 승', val: '1.62', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: 'DB +2.5', val: '1.74', key: 'HCP:H' },
+            { name: 'LG -2.5', val: '1.82', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 164.5',
+          cells: [
+            { name: '언더', val: '1.81', key: 'OU:U' },
+            { name: '오버', val: '1.75', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 11:45 기준'
+    }
+  },
+  {
+    type: 'match',
+    id: 'wkbl-20270101-woori-kb',
+    tab: 'basketball',
+    league: 'WKBL 4라운드',
+    title: '오늘 16:00 우리은행 vs KB스타즈',
+    heroTime: '오늘 16:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 21-8, 14-18, 23-20, 14-14 · 총 132점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [21, 14, 23, 14],
+      away: [8, 18, 20, 14],
+      url: 'https://search.naver.com/search.naver?query=%EC%9A%B0%EB%A6%AC%EC%9D%80%ED%96%89%20KB%EC%8A%A4%ED%83%80%EC%A6%88%20%EC%A4%91%EA%B3%84'
+    },
+    lean: 'KB 근소 우세',
+    home: {
+      name: '우리은행',
+      emblem: 'emblems/asan-woori-bank.png',
+      rank: '4위 · 8승 8패 · 승률 .500 · 1연승',
+      form: ['W', 'L', 'W', 'L', 'W'],
+      formRecord: '3승 2패 · 직전 1승',
+      facts: [
+        ['직전 경기', '12/26 · 원정 vs 부산 BNK 80-67 승 (총 147점)'],
+        ['최고 활약', '김단비 25점 10어시스트 9리바운드 · 강이슬 12점 11리바운드 · 변하정 12점(3점 4개) · 이명관 12점 7리바운드'],
+        ['주요 지표 (직전 경기)', '야투 성공률 46.8%(29/62) · 팀 3점슛 성공률 37.9%(11/29) · 리바운드 39개 · 어시스트 26개'],
+        ['주요 장면', 'BNK전 선발 5명 전원 두 자릿수 득점 · 3점슛 11개 성공 · 5할 승률 회복 후 5일 휴식'],
+        ['주요 선수', '김단비(16.1점 9.3리바 4.4어시) · 강이슬(15.6점 5.8리바) · 카타야마 나나(10.1점 2.8어시) · 이명관'],
+        ['부상·결장', '이민지 OUT(무릎 장기) · 후지모토 마코 OUT(시즌 아웃) · 한연우 OUT(무릎)']
+      ]
+    },
+    away: {
+      name: 'KB스타즈',
+      emblem: 'emblems/cheongju-kb-stars.png',
+      rank: '1위 · 10승 7패 · 승률 .588 · 1연승',
+      form: ['L', 'W', 'W', 'L', 'W'],
+      formRecord: '3승 2패 · 직전 1승',
+      facts: [
+        ['직전 경기', '12/27 · 홈 vs 인천 신한은행 77-67 승 (총 144점)'],
+        ['최고 활약', '박지수 14점 14리바운드 8어시스트 6블록 · 송윤하 16점 9리바운드 · 허예은·사카이 사라·나윤정 두 자릿수'],
+        ['주요 지표 (직전 경기)', '야투 성공률 43.1%(28/65) · 팀 3점슛 성공률 32.0%(8/25) · 리바운드 37개 · 어시스트 21개'],
+        ['주요 장면', '12/26 하나은행전 54-61 패 하루 뒤 12/27 신한은행 77-67 완승 · 단독 선두 탈환 · 2개 라운드 연속 MVP 박지수'],
+        ['주요 선수', '박지수(20.4점 13.9리바 4.4어시) · 허예은(12.3점 5.3어시) · 송윤하(8.4점) · 사카이 사라(7.5점 3.8어시)'],
+        ['부상·결장', '윤예빈 OUT(재활 · 1월 복귀 목표) · 박지수 Q(어깨 통증 · 출전 불투명)']
+      ]
+    },
+    rankLine: { home: '4위 · 8승 8패', away: '1위 · 10승 7패' },
+    statBars: [
+      { label: '시즌승률', home: '50.0%', away: '58.8%', hw: 50, aw: 58.8 },
+      { label: '평균득점', home: '63.9', away: '67.8', hw: 63.9, aw: 67.8 },
+      { label: '평균실점', home: '63.0', away: '66.2', hw: 63, aw: 66.2 }
+    ],
+    statNote: '2026-27 WKBL 정규시즌 · 12/30 기준 (우리은행 16경기 · KB 17경기)',
+    h2h: [
+      {
+        date: '2026.12.07', round: '26-27 3라운드',
+        home: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '77' },
+        away: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '62' },
+        sub: '홈 KB스타즈 기준 · 총 139점 · 박지수 22점 13리바운드'
+      },
+      {
+        date: '2026.11.25', round: '26-27 2라운드',
+        home: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '51' },
+        away: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '62' },
+        sub: '홈 우리은행 기준 · 총 113점'
+      },
+      {
+        date: '2026.11.09', round: '26-27 1라운드',
+        home: { name: 'KB스타즈', emblem: 'emblems/cheongju-kb-stars.png', score: '51' },
+        away: { name: '우리은행', emblem: 'emblems/asan-woori-bank.png', score: '57' },
+        sub: '홈 KB스타즈 기준 · 총 108점 · 박지수 복귀 전'
+      }
+    ],
+    teamRanks: {
+      competition: 'WKBL 2026-27 (6팀)',
+      items: [
+        { label: '리바운드', home: '34.1개', away: '37.2개', homeRank: 4, awayRank: 1, leader: 'KB스타즈 37.2개' },
+        { label: '어시스트', home: '14.1개', away: '16.9개', homeRank: 6, awayRank: 5, leader: '신한은행 17.7개' },
+        { label: '3점슛 성공률', home: '26.7%', away: '27.9%', homeRank: 6, awayRank: 5, leader: 'BNK 썸 33.0%' }
+      ],
+      note: '2026-27 WKBL 정규시즌 팀 경기당 기록 · 12/30 기준 (StatOG)'
+    },
+    keyPlayer: {
+      home: { name: '김단비', sub: '우리은행 · F', photo: 'players/kim-danbi.webp' },
+      away: { name: '박지수', sub: 'KB스타즈 · C', photo: 'players/park-jisu.webp' },
+      rows: [
+        { label: '득점', home: '16.1점', away: '20.4점', homeRank: 3, awayRank: 1, leader: '박지수(KB스타즈) 20.4점' },
+        { label: '리바운드', home: '9.3개', away: '13.9개', homeRank: 3, awayRank: 1, leader: '박지수(KB스타즈) 13.9개' },
+        { label: '어시스트', home: '4.4개', away: '4.4개', homeRank: 6, awayRank: 7, leader: '김지영(신한은행) 6.5개' }
+      ],
+      note: '2026-27 WKBL 정규시즌 경기당 기록 · 12/30 기준 (StatOG·WKBL 기록실) · 박지수 14경기 출전'
+    },
+    lineup: {
+      kind: 'bb',
+      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      home: {
+        label: '아산 우리은행(홈)', teamName: '우리은행', team: 'woori',
+        starters: [
+          { pos: 'PG', name: '카타야마 나나', short: '카타야마', photo: BB_PHOTOS['katayama-nana'] },
+          { pos: 'SG', name: '강이슬', photo: BB_PHOTOS['kang-iseul'] },
+          { pos: 'SF', name: '이명관', photo: BB_PHOTOS['lee-myeonggwan'] },
+          { pos: 'PF', name: '김단비', photo: 'players/kim-danbi.webp' },
+          { pos: 'C', name: '변하정', photo: BB_PHOTOS['byun-hajeong'] }
+        ]
+      },
+      away: {
+        label: '청주 KB스타즈(원정)', teamName: 'KB스타즈', team: 'kb',
+        starters: [
+          { pos: 'PG', name: '허예은', photo: BB_PHOTOS['heo-yeeun'] },
+          { pos: 'SG', name: '사카이 사라', short: '사카이', photo: BB_PHOTOS['sakai-sara'] },
+          { pos: 'SF', name: '이채은', photo: BB_PHOTOS['lee-chaeeun'] },
+          { pos: 'PF', name: '양지수', photo: BB_PHOTOS['yang-jisu'] },
+          { pos: 'C', name: '박지수', photo: 'players/park-jisu.webp' }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '우리은행', out: ['이민지'], detail: '무릎 · 전방십자인대 재활 · 장기 결장', photo: BB_PHOTOS['lee-minji'] },
+          { team: '우리은행', out: ['후지모토 마코'], detail: '무릎 연골 손상 · 시즌 아웃 (계약 종료)' },
+          { team: '우리은행', out: ['한연우'], detail: '무릎 부상(붓기) 재활 중 · 복귀 미정', photo: BB_PHOTOS['han-yeonwoo'] },
+          { team: 'KB스타즈', out: ['윤예빈'], detail: '재활 · 늦어도 1월 복귀 목표', photo: BB_PHOTOS['yoon-yebin'] },
+          { team: 'KB스타즈', out: ['박지수'], tag: 'Q', detail: '어깨 통증 · 1/1 출전 여부 상태 지켜본 뒤 결정 · 출전 불투명', photo: 'players/park-jisu.webp' }
+        ],
+        quietLine: 'K-lineup 11:35 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['K-lineup 예측은 박지수 출전 불투명을 반영해 우리은행 근소 우세(53% · 예상 66-63). 뉴스핌 AI프리뷰는 박지수 정상 출전을 전제로 KB 근소 우세를 봤어요. 강이슬의 친정팀(KB) 맞대결도 관전 포인트예요.']
+      }
+    ],
+    verdict: '청주 KB스타즈(원정) 근소 우세 — 박지수 출전 시 골밑·리바운드 1위(37.2개)와 맞대결 2연승. 단 박지수 어깨 출전 불투명·26~27일 연전 뒤 체력 부담, 5일 휴식한 우리은행 홈(김단비·강이슬·변하정 외곽)이 터지면 충분히 뒤집을 수 있어요.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '우리은행 승', val: '1.76', key: 'WIN:H' },
+            { name: 'KB스타즈 승', val: '1.80', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '우리은행 -1.5', val: '1.91', key: 'HCP:H' },
+            { name: 'KB +1.5', val: '1.67', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 131.5',
+          cells: [
+            { name: '언더', val: '1.80', key: 'OU:U' },
+            { name: '오버', val: '1.76', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 11:45 기준'
+    }
+  },
+  {
+    type: 'match',
+    id: 'kbl-20270101-mobis-sk',
+    tab: 'basketball',
+    league: 'KBL 3라운드',
+    title: '오늘 16:30 현대모비스 vs 서울 SK',
+    heroTime: '오늘 16:30',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-01 종료 (네이버 스포츠 스코어보드로 검증: 23-19, 28-16, 26-19, 21-19 · 총 171점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [23, 28, 26, 21],
+      away: [19, 16, 19, 19],
+      url: 'https://search.naver.com/search.naver?query=%ED%98%84%EB%8C%80%EB%AA%A8%EB%B9%84%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20SK%20%EC%A4%91%EA%B3%84'
+    },
+    lean: 'SK 근소 우세',
+    home: {
+      name: '현대모비스',
+      emblem: 'emblems/ulsan-hyundai-mobis.png',
+      rank: '10위 · 7승 19패 · 승률 .269 · 1패',
+      form: ['W', 'L', 'L', 'W', 'L'],
+      formRecord: '2승 3패 · 직전 1패',
+      facts: [
+        ['직전 경기', '12/30 · 홈 vs 대구 한국가스공사 81-89 패 (총 170점)'],
+        ['최고 활약', '다리우스 베즐리 29점 13리바운드 7어시스트(3점 4개) · 이우석 13점 6어시스트 · 이승현 10점 4리바운드'],
+        ['주요 지표 (직전 경기)', '야투 성공률 45.2%(33/73) · 팀 3점슛 성공률 32.1%(9/28) · 리바운드 30개 · 어시스트 21개'],
+        ['주요 장면', '가스공사전 베즐리 분전에도 4쿼터 외곽 난조로 패배 · 9주 만에 복귀한 게이지 프림 6점 5리바운드(야투 3/16)'],
+        ['주요 선수', '다리우스 베즐리(22.1점 10.6리바 4.9어시) · 이우석(13.2점 5.7리바) · 박무빈(8.7점 3.7어시) · 게이지 프림(복귀)'],
+        ['부상·결장', '알려진 결장 없음 (K-lineup 11:35) · 베즐리·이우석·프림 복귀 완료']
+      ]
+    },
+    away: {
+      name: '서울 SK',
+      emblem: 'emblems/seoul-sk-knights.png',
+      rank: '4위 · 12승 11패 · 승률 .522 · 2연패',
+      form: ['L', 'W', 'W', 'L', 'L'],
+      formRecord: '2승 3패 · 2연패',
+      facts: [
+        ['직전 경기', '12/27 · 홈 vs 울산 현대모비스 79-86 패 (총 165점)'],
+        ['최고 활약', '자밀 워니 29점 11리바운드 6어시스트 · 안영준 20점 · 고찬유 14점 7리바운드 7어시스트'],
+        ['주요 지표 (직전 경기)', '야투 성공률 44.3%(31/70) · 팀 3점슛 성공률 20.0%(5/25) · 리바운드 31개 · 어시스트 18개'],
+        ['주요 장면', '12/27 현대모비스전 3점슛 25개 중 5개(20%) · 3쿼터 15-31 열세 · 힉스 결장으로 워니 40분 소화'],
+        ['주요 선수', '자밀 워니(21.6점 11.0리바 6.6어시) · 안영준(15.2점) · 김낙현(8.5점) · 고찬유 · 최부경'],
+        ['부상·결장', '아이재아 힉스 OUT(허리) · 에디 다니엘 OUT(햄스트링) · 김형빈 OUT']
+      ]
+    },
+    rankLine: { home: '10위 · 7승 19패', away: '4위 · 12승 11패' },
+    statBars: [
+      { label: '시즌승률', home: '26.9%', away: '52.2%', hw: 26.9, aw: 52.2 },
+      { label: '평균득점', home: '81.7', away: '80.4', hw: 81.7, aw: 80.4 },
+      { label: '평균실점', home: '86.5', away: '80.8', hw: 86.5, aw: 80.8 }
+    ],
+    statNote: '2026-27 KBL 정규시즌 · 12/31 기준 (현대모비스 26경기 · SK 23경기)',
+    h2h: [
+      {
+        date: '2026.12.27', round: '26-27 2차전',
+        home: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '79' },
+        away: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '86' },
+        sub: '홈 서울 SK 기준 · 총 165점 · 베즐리 26.5m 버저비터'
+      },
+      {
+        date: '2026.11.16', round: '26-27 1차전',
+        home: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '92' },
+        away: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '76' },
+        sub: '홈 서울 SK 기준 · 총 168점'
+      },
+      {
+        date: '2026.03.28', round: '25-26 정규리그',
+        home: { name: '현대모비스', emblem: 'emblems/ulsan-hyundai-mobis.png', score: '58' },
+        away: { name: '서울 SK', emblem: 'emblems/seoul-sk-knights.png', score: '69' },
+        sub: '홈 현대모비스 기준 · 총 127점'
+      }
+    ],
+    teamRanks: {
+      competition: 'KBL 2026-27 (10팀)',
+      items: [
+        { label: '리바운드', home: '33.3개', away: '35.3개', homeRank: 8, awayRank: 4, leader: '수원 KT 37.7개' },
+        { label: '어시스트', home: '18.2개', away: '18.9개', homeRank: 7, awayRank: 3, leader: '안양 정관장 20.6개' },
+        { label: '3점슛 성공률', home: '35.4%', away: '27.6%', homeRank: 4, awayRank: 10, leader: '부산 KCC 38.1%' }
+      ],
+      note: '2026-27 KBL 정규시즌 팀 경기당 기록 · 12/31 기준 (FYC 기록실)'
+    },
+    keyPlayer: {
+      home: { name: '다리우스 베즐리', sub: '현대모비스 · F', photo: 'players/bezley.webp' },
+      away: { name: '자밀 워니', sub: '서울 SK · C', photo: 'players/warney.webp' },
+      rows: [
+        { label: '득점', home: '22.1점', away: '21.6점', homeRank: null, awayRank: 3, leader: '패리스 배스(수원 KT) 30.3점' },
+        { label: '리바운드', home: '10.6개', away: '11.0개', homeRank: null, awayRank: 4, leader: '아셈 마레이(창원 LG) 15.0개' },
+        { label: '어시스트', home: '4.9개', away: '6.6개', homeRank: null, awayRank: 3, leader: '허훈(부산 KCC) 8.0개' }
+      ],
+      note: '2026-27 KBL 정규시즌 경기당 기록 · 12/31 기준 · 베즐리는 17경기 출전(팀 경기 70% 미달)으로 공식 순위표 밖 → 순위 미확인(수치는 경기당 평균) · 워니는 출전 자격 기준'
+    },
+    lineup: {
+      kind: 'bb',
+      src: 'K-lineup 11:35 · 최근 출전 기록 기반 예상 · 공식 발표 전',
+      home: {
+        label: '울산 현대모비스(홈)', teamName: '현대모비스', team: 'mobis',
+        starters: [
+          { pos: 'PG', name: '박무빈', photo: BB_PHOTOS['park-mubin'] },
+          { pos: 'SG', name: '이우석', photo: BB_PHOTOS['lee-wooseok'] },
+          { pos: 'SF', name: '김승우', photo: BB_PHOTOS['kim-seungwoo'] },
+          { pos: 'PF', name: '이승현', photo: BB_PHOTOS['lee-seunghyun'] },
+          { pos: 'C', name: '다리우스 베즐리', short: '베즐리', photo: 'players/bezley.webp' }
+        ]
+      },
+      away: {
+        label: '서울 SK(원정)', teamName: '서울 SK', team: 'sk',
+        starters: [
+          { pos: 'PG', name: '김낙현', photo: BB_PHOTOS['kim-nakhyeon'] },
+          { pos: 'SG', name: '오재현', photo: BB_PHOTOS['oh-jaehyun'] },
+          { pos: 'SF', name: '안영준', photo: BB_PHOTOS['ahn-youngjun'] },
+          { pos: 'PF', name: '최부경', photo: BB_PHOTOS['choi-bukyung'] },
+          { pos: 'C', name: '자밀 워니', short: '워니', photo: 'players/warney.webp' }
+        ]
+      },
+      absences: {
+        rows: [
+          { team: '서울 SK', out: ['아이재아 힉스'], detail: '허리 통증 · 12/27 현대모비스전 결장 · K-lineup 11:40 결장 명단', photo: BB_PHOTOS['hicks'] },
+          { team: '서울 SK', out: ['에디 다니엘'], detail: '햄스트링 부상 · 복귀 시점 신중히 조율 중', photo: BB_PHOTOS['eddie-daniel'] },
+          { team: '서울 SK', out: ['김형빈'], detail: '부상 · 12/27 경기까지 결장', photo: BB_PHOTOS['kim-hyungbin'] }
+        ],
+        quietLine: '울산 현대모비스 · 알려진 결장 없음 · K-lineup 11:35 기준'
+      }
+    },
+    blocks: [
+      {
+        title: '팬·여론 분위기',
+        lines: ['K-lineup 예측은 SK 근소 우세(54% · 예상 79-82). 뉴스핌 AI프리뷰는 프림 복귀와 직전 맞대결 외곽 화력을 들어 현대모비스 근소 우세로 봤어요. 힉스 결장 시 워니 체력 부담과 SK 원정 3승 6패가 변수예요.']
+      }
+    ],
+    verdict: '서울 SK(원정) 근소 우세 — 워니(21.6점 11.0리바 6.6어시)와 나흘 휴식. 단 힉스 결장으로 워니 부담이 커지고, 직전 12/27 맞대결은 현대모비스가 86-79 승리·3점슛 14개 폭발(팀 3점슛 성공률 35.4% · 4위)에 베즐리·프림 복귀로 골밑이 보강됐어요.',
+    odds: {
+      rows: [
+        {
+          label: '승 / 패',
+          cells: [
+            { name: '현대모비스 승', val: '1.84', key: 'WIN:H' },
+            { name: '서울 SK 승', val: '1.72', key: 'WIN:A' }
+          ]
+        },
+        {
+          label: '핸디캡',
+          cells: [
+            { name: '현대모비스 +1.5', val: '1.73', key: 'HCP:H' },
+            { name: 'SK -1.5', val: '1.83', key: 'HCP:A' }
+          ]
+        },
+        {
+          label: 'U/O 165.5',
+          cells: [
+            { name: '언더', val: '1.81', key: 'OU:U' },
+            { name: '오버', val: '1.75', key: 'OU:O' }
+          ]
+        }
+      ],
+      note: '배당 발매 중 · 11:45 기준'
+    }
+  }
+];
+ARCHIVE_MATCHES.forEach(m => {
+  m.archived = true;
+  m.round = PROTO_ROUND.key;
+  const h = String(m.id || '').match(/-(\d{4})(\d{2})(\d{2})-/);
+  const dt = h ? (Number(h[2]) + '/' + Number(h[3])) : '';
+  if (dt) {
+    if (m.title && m.title.indexOf('오늘 ') === 0) m.title = dt + ' ' + m.title.slice(3);
+    if (m.heroTime && m.heroTime.indexOf('오늘 ') === 0) m.heroTime = dt + ' ' + m.heroTime.slice(3);
+  }
+});
+
 const LEAGUE_STATUS = [
   ['EPL 19R (오늘 밤~내일 새벽)', '21:30 브라이턴-맨유 · 00:00 아스널-입스위치 · 리버풀-코번트리 · 브렌트퍼드-팰리스 · 노팅엄-풀럼 · 선덜랜드-헐시티 · 02:30 본머스-빌라'],
   ['라리가 18R', '22:00 라요-ATM · 00:15 레반테-발렌시아 · 02:30 레알소시에다드-오사수나 · 05:00 에스파뇰-바르셀로나'],
@@ -6394,6 +7257,78 @@ function lsDel(k) { try { localStorage.removeItem(LS_PREFIX + k); } catch (e) {}
 function ssGet(k) { try { return sessionStorage.getItem(LS_PREFIX + k); } catch (e) { return null; } }
 function ssSet(k, v) { try { sessionStorage.setItem(LS_PREFIX + k, v); } catch (e) {} }
 
+/* ================= 회차 기준 내 픽 유지 규칙 (모든 키는 pub: 접두사 네임스페이스 유지) ================= */
+const ROUND_STATE_KEY = 'bet:round'; /* 실제 저장 키: pub:bet:round */
+const PICK_META_PREFIX = 'pickMeta:';
+/* 회차가 바뀔 때만 비우는 키 — 같은 회차에서 날짜만 바뀔 때는 절대 비우지 않는다 */
+const ROUND_SCOPED_PREFIXES = ['pick:', 'pickMeta:', 'bet:group:', 'bet:status:', 'bet:checked:', 'bet:result:', 'star:', 'note:'];
+const ROUND_SCOPED_KEYS = ['bet:groupOrder'];
+
+function currentRoundKey() { return PROTO_ROUND.key; }
+function currentRoundLabel() { return PROTO_ROUND.label; }
+
+function isRoundScopedKey(k) {
+  const lk = String(k || '');
+  if (ROUND_SCOPED_KEYS.indexOf(lk) >= 0) return true;
+  for (let j = 0; j < ROUND_SCOPED_PREFIXES.length; j++) {
+    if (lk.indexOf(ROUND_SCOPED_PREFIXES[j]) === 0) return true;
+  }
+  return false;
+}
+
+/* 공개용은 모든 저장 키가 pub: 접두사를 쓰므로 내 접두사가 붙은 키만 골라 논리 키로 돌려준다 */
+function roundScopedLogicalKeys() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const phys = localStorage.key(i);
+      if (!phys || phys.indexOf(LS_PREFIX) !== 0) continue;
+      const lk = phys.slice(LS_PREFIX.length);
+      if (isRoundScopedKey(lk)) out.push(lk);
+    }
+  } catch (e) {}
+  return out;
+}
+
+function clearRoundScopedStorage() {
+  roundScopedLogicalKeys().forEach(k => lsDel(k));
+}
+
+/* 키 안의 경기 날짜 ID(vb-20270101-...)가 현재 회차 시작일보다 이전인지 — 첫 실행 마이그레이션용 */
+function roundStartStamp() {
+  const d = String(PROTO_ROUND.start || '').replace(/[^0-9]/g, '');
+  return d.length === 8 ? d : '';
+}
+function isKeyFromEarlierRound(k) {
+  const start = roundStartStamp();
+  if (!start) return false;
+  const m = String(k || '').match(/(\d{8})/);
+  if (!m) return false;
+  return m[1] < start;
+}
+function purgeEarlierRoundKeys() {
+  roundScopedLogicalKeys().filter(isKeyFromEarlierRound).forEach(k => lsDel(k));
+}
+
+/* 앱 시작 시 1회 — 저장된 회차(pub:bet:round)와 현재 PROTO_ROUND가 다를 때만 내 픽 관련 키를 정리한다.
+   같으면(날짜만 바뀐 경우 포함) 아무것도 비우지 않는다. 최근 결과 탭(HTML)은 회차와 무관하게 유지. */
+function syncRoundState() {
+  const saved = lsGet(ROUND_STATE_KEY);
+  const cur = currentRoundKey();
+  if (saved === cur) return false;
+  if (saved === null || saved === '') {
+    /* 첫 실행(회차 기록 이전): 회차만 기록하고, 이전 회차 날짜의 잔여 키만 정리 */
+    lsSet(ROUND_STATE_KEY, cur);
+    purgeEarlierRoundKeys();
+    return false;
+  }
+  /* 회차 변경: 내 픽 관련 키만 깔끔하게 비우고 새 회차로 갱신 (금액은 유지) */
+  clearRoundScopedStorage();
+  lsSet(ROUND_STATE_KEY, cur);
+  return true;
+}
+const roundChangedAtBoot = syncRoundState();
+
 function getPick(id) { return lsGet('pick:' + id); }
 function parsePickList(raw) {
   if (raw === null || raw === undefined) return [];
@@ -6418,6 +7353,8 @@ function savePicks(matchId, arr) {
   const clean = [];
   (arr || []).forEach(v => { if (typeof v === 'string' && v && clean.indexOf(v) < 0) clean.push(v); });
   if (!clean.length) { lsDel('pick:' + matchId); return clean; }
+  const pm = findPickMatch(matchId);
+  if (pm) savePickMeta(pm);
   if (clean.length === 1) lsSet('pick:' + matchId, clean[0]);
   else lsSet('pick:' + matchId, JSON.stringify(clean));
   return clean;
@@ -6444,6 +7381,122 @@ function togglePick(matchId, choiceKey) {
 }
 function getStar(id) { return lsGet('star:' + id) === '1'; }
 function getNote(id) { return lsGet('note:' + id) || ''; }
+
+/* ---------- 픽 스냅샷 pickMeta:<matchId> — 회차 안에서 원본 경기 데이터가 빠져도 복원 ---------- */
+function pickMetaKey(id) { return PICK_META_PREFIX + id; }
+
+function buildPickMeta(m) {
+  if (!m || m.type !== 'match' || !m.id) return null;
+  const rows = (m.odds && Array.isArray(m.odds.rows)) ? m.odds.rows : [];
+  return {
+    id: m.id,
+    type: 'match',
+    tab: m.tab || '',
+    league: m.league || '',
+    title: m.title || '',
+    heroTime: m.heroTime || '',
+    round: currentRoundKey(),
+    savedAt: Date.now(),
+    home: { name: (m.home && m.home.name) || '', emblem: (m.home && m.home.emblem) || '' },
+    away: { name: (m.away && m.away.name) || '', emblem: (m.away && m.away.emblem) || '' },
+    odds: {
+      rows: rows.map(r => ({
+        label: r.label || '',
+        cells: (r.cells || []).map(c => ({ name: c.name || '', val: c.val == null ? '' : String(c.val), key: c.key || '' }))
+      })),
+      note: (m.odds && m.odds.note) || ''
+    }
+  };
+}
+
+function savePickMeta(m) {
+  const meta = buildPickMeta(m);
+  if (!meta) return;
+  lsSet(pickMetaKey(meta.id), JSON.stringify(meta));
+}
+
+function readPickMeta(id) {
+  if (!id) return null;
+  const raw = lsGet(pickMetaKey(id));
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || !o.id) return null;
+    return o;
+  } catch (e) { return null; }
+}
+
+function pickMetaToMatch(meta) {
+  if (!meta || !meta.id) return null;
+  return {
+    type: 'match',
+    id: meta.id,
+    tab: meta.tab || '',
+    league: meta.league || '',
+    title: meta.title || (((meta.home && meta.home.name) || '') + ' vs ' + ((meta.away && meta.away.name) || '')),
+    heroTime: meta.heroTime || '',
+    round: meta.round || '',
+    archived: true,
+    fromPickMeta: true,
+    home: { name: (meta.home && meta.home.name) || '', emblem: (meta.home && meta.home.emblem) || '' },
+    away: { name: (meta.away && meta.away.name) || '', emblem: (meta.away && meta.away.emblem) || '' },
+    odds: { rows: (meta.odds && meta.odds.rows) || [], note: (meta.odds && meta.odds.note) || '' }
+  };
+}
+
+/* 픽 대상 경기 조회 — 현재 MATCHES → 같은 회차 ARCHIVE_MATCHES → pickMeta 스냅샷 순 */
+function findPickMatch(id) {
+  if (!id) return null;
+  for (let i = 0; i < MATCHES.length; i++) if (MATCHES[i].id === id) return MATCHES[i];
+  for (let i = 0; i < ARCHIVE_MATCHES.length; i++) if (ARCHIVE_MATCHES[i].id === id) return ARCHIVE_MATCHES[i];
+  const meta = readPickMeta(id);
+  if (meta && meta.round === currentRoundKey()) return pickMetaToMatch(meta);
+  return null;
+}
+
+/* 내 픽·관심·조합에 남아 있는 경기 ID (현재 경기 + 아카이브 + 스냅샷) */
+function pickScopedMatchIds() {
+  const ids = [];
+  const add = id => { if (id && ids.indexOf(id) < 0) ids.push(id); };
+  /* 키는 pub: 접두사가 붙어 있으므로 접두사를 떼고 검사한다 */
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const phys = localStorage.key(i) || '';
+      if (phys.indexOf(LS_PREFIX) !== 0) continue;
+      const k = phys.slice(LS_PREFIX.length);
+      if (k.indexOf('pick:') === 0) { if (lsGet(k)) add(k.slice(5)); }
+      else if (k.indexOf('star:') === 0) { if (lsGet(k) === '1') add(k.slice(5)); }
+    }
+  } catch (e) {}
+  readGroupOrder().forEach(gid => {
+    const g = readGroup(gid);
+    if (g && Array.isArray(g.items)) g.items.forEach(it => { if (it && it.matchId) add(it.matchId); });
+  });
+  return ids;
+}
+
+/* 내 픽 탭이 그리는 경기 목록 — 오늘 경기(MATCHES) + 같은 회차의 이전 날짜 경기(아카이브·스냅샷) */
+function pickScopeMatches() {
+  const out = MATCHES.slice();
+  const have = {};
+  MATCHES.forEach(m => { have[m.id] = true; });
+  pickScopedMatchIds().forEach(id => {
+    if (have[id]) return;
+    have[id] = true;
+    const m = findPickMatch(id);
+    if (m && m.type === 'match') out.push(m);
+  });
+  return out;
+}
+
+/* 기존 픽(1/1 포함)에 아직 스냅샷이 없으면 한 번 채워 둔다 (회차가 같을 때만) */
+function ensurePickMetas() {
+  pickScopedMatchIds().forEach(id => {
+    if (readPickMeta(id)) return;
+    const m = findPickMatch(id);
+    if (m && m.type === 'match') savePickMeta(m);
+  });
+}
 
 let toastTimer;
 function showToast(msg) {
@@ -6516,7 +7569,7 @@ function toggleCopyBox(id) {
 
 function myPickCount() {
   let n = 0;
-  ALL.forEach(m => {
+  pickScopeMatches().forEach(m => {
     const picks = getPicks(m.id);
     if (picks.length) n += picks.length;
     else if (getStar(m.id)) n += 1;
@@ -6532,6 +7585,8 @@ function starButton(m) {
 }
 
 function renderTabs() {
+  const rl = document.getElementById('roundLabel');
+  if (rl) rl.textContent = currentRoundLabel();
   const defs = [
     { id: 'football', label: '해외축구', count: MATCHES.filter(m => m.tab === 'football').length },
     { id: 'volleyball', label: '배구', count: MATCHES.filter(m => m.tab === 'volleyball').length },
@@ -6627,6 +7682,14 @@ function matchClock(m) {
   return hit ? hit[1] : '';
 }
 
+/* 같은 회차 아카이브(이전 날짜) 경기의 날짜 표기 — 경기 ID의 YYYYMMDD에서 M/D로 */
+function matchDateLabel(m) {
+  if (!m || !m.archived) return '';
+  const hit = String(m.id || '').match(/-(\d{4})(\d{2})(\d{2})-/);
+  if (!hit) return '';
+  return String(Number(hit[2])) + '/' + String(Number(hit[3]));
+}
+
 function renderMatchStrip() {
   const el = document.getElementById('match-strip');
   if (activeTab !== 'volleyball' && activeTab !== 'basketball' && activeTab !== 'football') {
@@ -6672,7 +7735,7 @@ function renderMatchStrip() {
 }
 
 function visibleItems() {
-  if (activeTab === 'picks') return ALL.filter(m => hasPick(m.id) || getStar(m.id));
+  if (activeTab === 'picks') return pickScopeMatches().filter(m => hasPick(m.id) || getStar(m.id));
   if (activeTab === 'recent') {
     return RESULTS.filter(r => activeFilter === 'all' || r.sport === activeFilter);
   }
@@ -6793,7 +7856,7 @@ function renderCompactComboScore(m) {
     const hs = lsSum(home), as = lsSum(away), grand = hs + as;
     const leadH = hs > as, leadA = as > hs;
     if (sport === 'vb') {
-      const cols = `12px repeat(${n}, 16px) 22px`;
+      const cols = `12px repeat(${n}, 16px) 24px`;
       let head = '<span class="ls-hcell" aria-hidden="true"></span>';
       for (let i = 0; i < n; i++) head += `<span class="ls-hcell" aria-hidden="true">${i + 1}</span>`;
       head += '<span class="ls-hcell" aria-hidden="true">합계</span>';
@@ -6884,7 +7947,7 @@ function formRow(team, side) {
   const badges = list.map((r, i) => {
     const recent = i === recentIdx;
     const g = formGlyph(r);
-    return `<span class="fb ${formClass(r)}${recent ? ' recent' : ''}" title="${g}${recent ? ' · 가장 최근 경기' : ''}" aria-label="${g}${recent ? ' (가장 최근)' : ''}">${g}</span>`;
+    return `<span class="fb ${formClass(r)}${recent ? ' recent' : ''}" title="${g}${recent ? ' · 가장 최근 경기' : ''}" aria-label="${g}${recent ? ' (가장 최근)' : ''}">${g}${recent ? '<span class="fb-recent-tag" aria-hidden="true"><i class="fb-recent-dot"></i>최근</span>' : ''}</span>`;
   }).join('');
   const aria = seq.map(formGlyph).join(' ');
   return `<div class="fb-row ${side}" role="img" aria-label="${esc(team.name)} 최근 5경기(오래된 순): ${aria}">${badges}</div>`;
@@ -6902,8 +7965,7 @@ function renderFormCompare(m) {
         ${formRow(m.away, 'away')}
         <span class="form-col-label">원정 최근 5경기</span>
       </div>
-    </section>
-    <div class="form-legend"><span class="legend-dot" aria-hidden="true"></span> 최근 경기</div>`;
+    </section>`;
 }
 
 function renderStatBars(m) {
@@ -7672,7 +8734,7 @@ function setBetAmount(n) {
 
 function slipPickEntries() {
   const out = [];
-  ALL.forEach(m => {
+  pickScopeMatches().forEach(m => {
     if (m.type !== 'match') return;
     getPicks(m.id).forEach(pv => {
       const e = resolvePickEntry(m, pv);
@@ -7778,8 +8840,8 @@ function getGroupsWithEntries() {
     const entries = [];
     items.forEach(it => {
       if (!it || !it.matchId || !it.choice) return;
-      const m = ALL.find(x => x.id === it.matchId && x.type === 'match');
-      if (!m) return;
+      const m = findPickMatch(it.matchId);
+      if (!m || m.type !== 'match') return;
       const picks = getPicks(m.id);
       /* 기록 완료 조합은 내 픽에서 픽이 빠져도 조합 항목을 그대로 유지한다 */
       if (picks.indexOf(it.choice) < 0 && !doneGroup) return;
@@ -7883,11 +8945,12 @@ function slipHeroHtml(m) {
     </div>`;
   }
   const time = matchClock(m);
+  const archDate = matchDateLabel(m);
   return `<div class="slip-bar">
     <span class="slip-bar-side">${emblemImg('slip-emblem', m.home.emblem, '')}<span class="slip-team">${esc(m.home.name)}</span></span>
     <span class="slip-vs">vs</span>
     <span class="slip-bar-side"><span class="slip-team">${esc(m.away.name)}</span>${emblemImg('slip-emblem', m.away.emblem, '')}</span>
-    ${time ? `<span class="slip-time">${esc(time)}</span>` : ''}
+    ${time ? `<span class="slip-time">${esc((archDate ? archDate + ' ' : '') + time)}</span>` : ''}
   </div>`;
 }
 
@@ -7981,7 +9044,11 @@ function updateCalcDom() {
 
 function goToItemFromSlip(id) {
   const item = ALL.find(x => x.id === id);
-  if (!item) return;
+  if (!item) {
+    const arch = findPickMatch(id);
+    if (arch && arch.archived) showToast('이전 날짜 경기예요 · 같은 회차라 내 픽에 보관 중이에요');
+    return;
+  }
   if (item.type === 'result') {
     activeTab = 'recent';
     activeFilter = FILTERS.includes(item.sport) ? item.sport : 'all';
@@ -8059,6 +9126,7 @@ function confirmGroupFix() {
       odds: e.odds
     }))
   };
+  checked.forEach(e => { const gm = findPickMatch(e.matchId); if (gm) savePickMeta(gm); });
   lsSet(groupStorageKey(id), JSON.stringify(group));
   const order = readGroupOrder();
   order.push(id);
@@ -8407,16 +9475,18 @@ function renderPicksList(el, items) {
     if (e.odds !== null && isBetChecked(e.key)) lastCheckedKey = e.key;
   });
   let html = '';
-  groups.forEach(x => { html += renderGroupCard(x); });
+  /* ① 작성 중인 새 픽·금액 입력칸(미확정 슬립)을 맨 위에, 확정 조합은 최신순(마지막에 고정한 조합 → 처음 조합)으로.
+     저장은 bet:groupOrder 그대로 두고 표시만 역순으로 그려 기존 조합 번호·데이터와 100% 호환한다. */
   pool.forEach(x => {
     const e = resolvePickEntry(x.match, x.choice);
     html += renderSlipCard(x.match, x.choice);
     if (lastCheckedKey && e.key === lastCheckedKey) html += renderBetCalc();
   });
-  others.forEach(x => { html += renderSlipCard(x.match, null); });
+  groups.slice().reverse().forEach(x => { html += renderGroupCard(x); });
   if (groups.length) {
     html += renderGrandTotal(groups);
   }
+  others.forEach(x => { html += renderSlipCard(x.match, null); });
   el.innerHTML = html;
   bindSlipEvents(el);
 }
@@ -8455,7 +9525,12 @@ function bindListEvents(el) {
     btn.addEventListener('click', () => {
       const id = btn.dataset.star;
       if (getStar(id)) { lsDel('star:' + id); showToast('관심 경기를 해제했어요'); }
-      else { lsSet('star:' + id, '1'); showToast('내 픽에 담았어요'); }
+      else {
+        lsSet('star:' + id, '1');
+        const sm = findPickMatch(id);
+        if (sm) savePickMeta(sm);
+        showToast('내 픽에 담았어요');
+      }
       render();
     });
   });
@@ -9515,7 +10590,11 @@ bindInAppGuide();
 initInAppBrowser();
 bindTopPicksBtn();
 bindFooterActions();
+ensurePickMetas();
 render();
+if (roundChangedAtBoot) {
+  setTimeout(() => { try { showToast('새 회차(' + currentRoundLabel() + ')가 열려 지난 회차 내 픽을 정리했어요'); } catch (e) {} }, 300);
+}
 initUpdateIndicators();
 </script>
 <script>
