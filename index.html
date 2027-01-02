@@ -301,32 +301,49 @@
   }
   .refresh-link:active { transform: scale(.97); }
 
-  /* 내 픽 단독 버튼 (탭 바 바로 위) */
+  /* v27.15: 상단 바 — 왼쪽 [🏠] [★ 즐겨찾기 N] · 오른쪽 [★ 내 픽 N] 한 줄 (탭 바 바로 위) */
   .top-picks-bar {
     display: flex;
-    justify-content: flex-end;
-    margin: 0 0 8px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 0 0 5px;
     min-width: 0;
   }
   .top-picks-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
+    min-width: 0;
     min-height: 36px;
-    padding: 6px 14px;
+    padding: 6px 12px;
     border: 1.5px solid var(--key);
     border-radius: 999px;
     background: var(--card);
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     letter-spacing: -0.01em;
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
     transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  /* v27.15: 🏠 홈(원형 44×36) · ★ 즐겨찾기(왼쪽 묶음) · ★ 내 픽(오른쪽 끝, margin-left auto) */
+  .top-picks-btn.top-home-btn { flex: 0 0 auto; width: 44px; padding: 0; font-size: 15px; line-height: 1; }
+  .top-picks-btn.top-fav-btn { flex: 0 0 auto; }
+  .top-picks-btn.top-my-picks-btn { flex: 0 0 auto; margin-left: auto; min-width: 132px; padding: 6px 16px; }
+  /* 보이는 높이는 36px 알약 그대로, 손가락 탭 영역만 44px 로 넓힘 (레이아웃 영향 0) */
+  .top-picks-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
   }
   .top-picks-btn:active { transform: scale(.97); }
   .top-picks-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -356,43 +373,46 @@
     color: var(--key);
   }
 
-  /* Tabs (내 픽은 위 단독 버튼으로 분리, 4개 탭만)
+  /* Tabs — v27.15: 메인 탭 바 한 줄 6개(해외축구 · 국내축구 · NBA · 국내농구 · 배구 · 최근 결과)
+     🏠 · ★ 즐겨찾기 는 위 .top-picks-bar 로 이동.
+     390px에서 가로 스크롤 없이 6개 알약이 전부 들어오도록 컴팩트(폰트 11px · 좌우 패딩 4px · gap 3px · flex 배분).
      v27.10: 큰 회색 캡슐 제거 → 탭마다 개별 알약(칩) 버튼.
      비활성: 라이트 흰 배경 + #CBD5E1 테두리 + #1E293B / 다크 rgba(255,255,255,.07) + rgba(255,255,255,.16) + #E2E8F0
      활성: 라이트 #111214 + 흰 글씨 / 다크 #F4F5F7 + #111214 */
   .tabs {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
     margin-bottom: 5px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    /* 오른쪽 끝을 우측 28px 원형 바(뷰포트 오른쪽 33px)보다 4px 왼쪽(16px wrap 여백 + 21px margin = 37px)에서 멈춰
+       어떤 알약도 바 아래로 겹치지 않는다(겹침 0px). 6개가 한 줄에 다 들어와 가로 스크롤 없음 */
+    margin-right: 21px;
+    overflow: hidden;
     min-width: 0;
   }
-  .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
     min-width: 0;
     min-height: 44px;
-    padding: 0 9px;
+    padding: 0 4px;
     border: 1px solid #CBD5E1;
     border-radius: 999px;
     background: #FFFFFF;
     color: #1E293B;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     transition: transform 120ms ease-out, background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
     -webkit-tap-highlight-color: transparent;
   }
@@ -403,7 +423,7 @@
     color: #FFFFFF;
   }
   .tab-count {
-    font-size: 11.5px;
+    font-size: 9.5px;
     opacity: .78;
     font-weight: 500;
   }
@@ -411,9 +431,11 @@
     .tab { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); color: #E2E8F0; }
     .tab.active { background: #F4F5F7; border-color: #F4F5F7; color: #111214; }
   }
-  @media (max-width: 359px) {
-    .tab { padding: 0 4px; gap: 3px; font-size: 12.5px; }
-    .tab-count { font-size: 11px; }
+  /* 390px 미만(375 등)에서도 6개가 한 줄에 다 보이게 더 컴팩트 */
+  @media (max-width: 380px) {
+    .tabs { gap: 2px; }
+    .tab { padding: 0 3px; gap: 1px; font-size: 10px; letter-spacing: -0.045em; }
+    .tab-count { font-size: 9px; }
   }
 
   /* Filter chips */
@@ -3432,29 +3454,7 @@
   @media (prefers-reduced-motion: reduce) {
     .push-modal-backdrop.open, .push-modal { animation: none; }
   }
-  /* v9: 앱 안 갱신 느낌표(!) 표시 · ★ 내 픽 버튼 강조 */
-  .top-picks-btn {
-    font-size: 15.5px;
-    font-weight: 800;
-    min-height: 32px;
-    padding: 4px 14px;
-    gap: 6px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    max-width: 100%;
-  }
-  .top-picks-bar { margin-bottom: 6px; }
-  .top-picks-star { font-size: 15px; }
-  .top-picks-count {
-    min-width: 20px;
-    height: 20px;
-    font-size: 12px;
-    font-weight: 800;
-  }
-  @media (max-width: 359px) {
-    .top-picks-btn { font-size: 14.5px; padding: 4px 12px; }
-  }
+  /* v9: 앱 안 갱신 느낌표(!) 표시 — ★ 내 픽 버튼 크기·모양은 v27.15 기본(.top-picks-bar 3버튼 한 줄)을 따른다 */
   .tab, .msel-card, .top-picks-btn { position: relative; }
   .upd-dot {
     position: absolute;
@@ -3486,6 +3486,9 @@
   /* v13: 탭 우상단 빨간 ! 배지가 .tabs(overflow-x:auto + border-radius:999px)의 둥근 모서리 클립에 잘리지 않도록
      탭 스트립을 클립하지 않는다. 4개 탭은 280px 이상 폭에서 줄바꿈 없이 다 들어가므로 가로 스크롤이 필요 없다. */
   .tabs { overflow: visible; }
+  /* v29: 공개용 갱신 배지(!)가 알약 오른쪽으로 3px 튀어나오므로 그만큼 오른쪽 여유를 둬
+     6개 탭이 390px 한 줄에서 가로 넘침 0px(스크롤 0)로 들어온다 */
+  .tabs { padding-right: 3px; }
   .upd-banner {
     display: flex;
     align-items: center;
@@ -4202,22 +4205,7 @@
     height: 44px;
     transform: translateY(-50%);
   }
-  .top-picks-bar { margin: 0 0 5px; }
-  .top-picks-btn {
-    min-width: 152px;
-    min-height: 36px;
-    padding: 6px 20px;
-  }
-  /* 보이는 높이는 36px 알약 그대로, 손가락 탭 영역만 44px 로 넓힘 (레이아웃 영향 0) */
-  .top-picks-btn::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 44px;
-    transform: translateY(-50%);
-  }
+  /* v27.15: 상단 3버튼 바(.top-picks-bar) 크기·탭 영역은 기본 규칙을 그대로 쓴다 (390px 한 줄 · 겹침 0px) */
   .tabs { margin-bottom: 5px; }
   .filters { margin-bottom: 6px; }
   .filters[hidden] { display: none; }
@@ -4949,13 +4937,7 @@
   }
 
   /* ===== v21: 상단 탭 — ★ 즐겨찾기 맨 앞 + 5개 탭 390px 맞춤 ===== */
-  .tab.tab-fav { font-weight: 700; }
-  /* v24: ★ 즐겨찾기 활성 탭도 다른 탭과 같은 검정 통일 (앰버 제거) — v27.10: 톤·테두리는 .tab / .tab.active 규칙을 그대로 따른다 */
-  @media (max-width: 430px) {
-    .tabs { gap: 4px; padding: 0; }
-    .tab { padding: 0 6px; gap: 2px; font-size: 11.8px; }
-    .tab-count { font-size: 10.5px; }
-  }
+  /* v27.15: ★ 즐겨찾기 · 🏠 는 .top-picks-bar 의 .top-picks-btn 으로 이동 — .tab.tab-fav / .tab.tab-home 규칙 및 430px 탭 축소 규칙 제거(기본 .tabs/.tab 이 6개 한 줄 기준) */
 
   /* ===== v21: 헤더 아래 이번 주 손익 미니 바 ===== */
   .pnl-bar {
@@ -5443,20 +5425,11 @@
   .head-left.brand:active { transform: scale(.985); }
   .head-left.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  /* 상단 탭 맨 앞: 🏠 홈 (아이콘만 — 390px에서 6개 탭이 한 줄에) */
-  /* v24: 🏠 홈 버튼 터치 영역 확대 (40×40 이상 · flex-shrink 0) */
-  /* v27.10: 🏠 홈도 다른 알약과 같은 높이(44)의 원형 아이콘 알약 — 같은 톤·테두리 규칙(.tab / .tab.active) 공유 */
-  .tab.tab-home { flex: 0 0 auto; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 3px; font-size: 16px; line-height: 1; justify-content: center; }
-  @media (max-width: 430px) {
-    .tabs { gap: 4px; padding: 0; }
-    .tab { padding: 0 5px; gap: 2px; font-size: 11.3px; letter-spacing: -0.035em; }
-    .tab-count { font-size: 10px; }
-    .tab.tab-home { flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 3px; font-size: 15px; }
-  }
+  /* 상단 탭 맨 앞 🏠 홈 · ★ 즐겨찾기 — v27.15에서 .top-picks-bar(.top-picks-btn)로 이동 */
 
-  /* 홈: 상단 얇은 종목 퀵 필터 칩 1줄 */
-  .filters.home-filters { gap: 6px; margin-bottom: 2px; }
-  .filters.home-filters .chip { min-height: 30px; padding: 0 10px; font-size: 12px; font-weight: 700; }
+  /* 홈: 상단 얇은 종목 퀵 필터 칩 1줄 (v27.15: 전체 | 해외축구 | 국내축구 | NBA | 국내농구 | 배구 — 한 줄에 안 들어가면 자연스럽게 wrap) */
+  .filters.home-filters { gap: 5px; margin-bottom: 2px; flex-wrap: wrap; overflow-x: visible; }
+  .filters.home-filters .chip { min-height: 30px; padding: 0 9px; font-size: 11.5px; font-weight: 700; }
   /* v27.7: 홈 종목 필터 활성 칩도 다른 탭·칩과 동일하게 var(--text)/var(--on-key) — 라이트 #111214/흰색 · 다크 #F4F5F7/#111214 */
   .filters.home-filters .chip.active { background: var(--text); color: var(--on-key); }
 
@@ -5853,7 +5826,7 @@
   }
 </style>
 <style>
-  /* ===== v25 공개용 헤더: 왼쪽 아이콘·제목·짧은 1줄 부제 + 오른쪽 3단 세로 정렬(새로고침 → 알림 → 내 픽) ===== */
+  /* ===== v25 공개용 헤더: 왼쪽 아이콘·제목·짧은 1줄 부제 + 오른쪽 2단 세로 정렬(새로고침 → 알림) — v29: ★ 내 픽은 상단 .top-picks-bar 로 이동 ===== */
   .head-left.brand {
     -webkit-appearance: none;
     appearance: none;
@@ -5965,9 +5938,7 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>
         <span class="stack-label" id="pushLabel">알림</span>
       </button>
-      <button type="button" class="top-picks-btn stack-btn" id="topPicksBtn" aria-pressed="false"><span class="top-picks-star" aria-hidden="true">★</span> <span class="stack-label">내 픽</span> <span class="top-picks-count" id="topPicksCount">0</span><span class="upd-dot" id="topPicksDot" role="img" aria-label="새 업데이트" hidden>!</span></button>
     </div>
-  </header>
   </header>
 
   <div class="upd-banner" id="updBanner" role="status" aria-live="polite" hidden>
@@ -5981,6 +5952,11 @@
     <span class="pnl-bar-cta">📊 나의 손익</span>
   </button>
 
+  <div class="top-picks-bar">
+    <button type="button" class="top-picks-btn top-home-btn active" id="topHomeBtn" aria-label="홈" title="홈" aria-pressed="true">🏠</button>
+    <button type="button" class="top-picks-btn top-fav-btn" id="topFavBtn" aria-pressed="false"><span class="top-picks-star" aria-hidden="true">★</span> 즐겨찾기 <span class="top-picks-count" id="topFavCount">0</span></button>
+    <button type="button" class="top-picks-btn top-my-picks-btn" id="topPicksBtn" aria-pressed="false"><span class="top-picks-star" aria-hidden="true">★</span> 내 픽 <span class="top-picks-count" id="topPicksCount">0</span><span class="upd-dot" id="topPicksDot" role="img" aria-label="새 업데이트" hidden>!</span></button>
+  </div>
   <nav class="tabs" id="tabs" aria-label="종목 선택"></nav>
   <div class="filters" id="filters" hidden></div>
   <div class="match-strip" id="match-strip" role="group" aria-label="경기 선택" hidden></div>
@@ -9227,15 +9203,22 @@ function refreshFromDataJson(manual) {
    - 매칭 안 되는 경기·파싱 실패는 조용히 무시(기존 data.json 값 유지). 국내 배구·농구는 건드리지 않는다. */
 const LIVE_SCORES_URL = 'https://sports-scores.l990young7.workers.dev/scores.json';
 const LIVE_SCORES_POLL_MS = 60 * 1000;
-const LIVE_LEAGUE_BY_PREFIX = { epl: 'epl', laliga: 'laliga', seriea: 'seriea', ligue1: 'ligue1', bundesliga: 'bundesliga', ucl: 'ucl', uel: 'uel' };
+const LIVE_LEAGUE_BY_PREFIX = { epl: 'epl', laliga: 'laliga', seriea: 'seriea', ligue1: 'ligue1', bundesliga: 'bundesliga', ucl: 'ucl', uel: 'uel', uecl: 'uecl', facup: 'facup', carabao: 'carabao', copadelrey: 'copadelrey', eredivisie: 'eredivisie', mls: 'mls', nba: 'nba' };
 const LIVE_LEAGUE_BY_TEXT = [
   ['EPL', 'epl'], ['프리미어', 'epl'],
   ['라리가', 'laliga'],
   ['세리에', 'seriea'],
   ['리그1', 'ligue1'], ['리그 1', 'ligue1'],
   ['분데스', 'bundesliga'],
-  ['챔피언스', 'ucl'], ['UCL', 'ucl'],
-  ['유로파', 'uel'], ['UEL', 'uel']
+  ['챔피언스리그', 'ucl'], ['챔피언스', 'ucl'], ['UCL', 'ucl'],
+  ['유로파리그', 'uel'], ['유로파', 'uel'], ['UEL', 'uel'],
+  ['컨퍼런스리그', 'uecl'], ['컨퍼런스', 'uecl'], ['UECL', 'uecl'],
+  ['FA컵', 'facup'], ['FA 컵', 'facup'], ['FA Cup', 'facup'],
+  ['카라바오컵', 'carabao'], ['카라바오', 'carabao'], ['EFL컵', 'carabao'], ['리그컵', 'carabao'],
+  ['코파델레이', 'copadelrey'], ['코파 델 레이', 'copadelrey'], ['코파', 'copadelrey'],
+  ['에레디비시', 'eredivisie'], ['에레디비', 'eredivisie'],
+  ['MLS', 'mls'], ['메이저리그사커', 'mls'],
+  ['NBA', 'nba']
 ];
 /* 한국어 팀 이름 → ESPN 영문 이름 조각(소문자 부분일치)
    — scripts/update_scores.py의 TEAM_ALIASES 와 ESPN shortDisplayName(Man Utd·Spurs·C Palace·Nottm Forest 등)을 함께 담는다. */
@@ -9364,7 +9347,27 @@ const LIVE_TEAM_ALIASES = {
   "하이덴하임": ["heidenheim"],
   "장크트 파울리": ["st. pauli", "st pauli"],
   "르망": ["le mans"],
-  "레알 베티스": ["real betis"]
+  "레알 베티스": ["real betis"],
+  "애틀랜타 호크스": ["hawks"], "보스턴 셀틱스": ["celtics"], "브루클린 네츠": ["nets"],
+  "샬럿 호네츠": ["hornets"], "시카고 불스": ["bulls"], "클리블랜드 캐벌리어스": ["cavaliers"],
+  "댈러스 매버릭스": ["mavericks"], "덴버 너기츠": ["nuggets"], "디트로이트 피스톤스": ["pistons"],
+  "골든스테이트 워리어스": ["warriors"], "휴스턴 로키츠": ["rockets"], "인디애나 페이서스": ["pacers"],
+  "LA 클리퍼스": ["clippers"], "로스앤젤레스 클리퍼스": ["clippers"], "LA 레이커스": ["lakers"],
+  "로스앤젤레스 레이커스": ["lakers"], "멤피스 그리즐리스": ["grizzlies"], "마이애미 히트": ["heat"],
+  "밀워키 벅스": ["bucks"], "미네소타 팀버울브스": ["timberwolves"], "뉴올리언스 펠리컨스": ["pelicans"],
+  "뉴욕 닉스": ["knicks"], "오클라호마시티 썬더": ["thunder"], "오클라호마 썬더": ["thunder"],
+  "올랜도 매직": ["magic"], "필라델피아 세븐티식서스": ["76ers"], "피닉스 선즈": ["suns"],
+  "포틀랜드 트레일블레이저스": ["trail blazers"], "포틀랜드 트레일 블레이저스": ["trail blazers"],
+  "새크라멘토 킹스": ["kings"], "샌안토니오 스퍼스": ["spurs"], "토론토 랩터스": ["raptors"],
+  "유타 재즈": ["jazz"], "워싱턴 위저즈": ["wizards"],
+  "호크스": ["hawks"], "셀틱스": ["celtics"], "네츠": ["nets"], "호네츠": ["hornets"],
+  "불스": ["bulls"], "캐벌리어스": ["cavaliers"], "매버릭스": ["mavericks"], "너기츠": ["nuggets"],
+  "피스톤스": ["pistons"], "워리어스": ["warriors"], "로키츠": ["rockets"], "페이서스": ["pacers"],
+  "클리퍼스": ["clippers"], "레이커스": ["lakers"], "그리즐리스": ["grizzlies"], "히트": ["heat"],
+  "벅스": ["bucks"], "팀버울브스": ["timberwolves"], "펠리컨스": ["pelicans"], "닉스": ["knicks"],
+  "썬더": ["thunder"], "매직": ["magic"], "세븐티식서스": ["76ers"], "식서스": ["76ers"],
+  "선즈": ["suns"], "트레일블레이저스": ["trail blazers"], "킹스": ["kings"], "스퍼스": ["spurs"],
+  "랩터스": ["raptors"], "재즈": ["jazz"], "위저즈": ["wizards"]
 };
 
 var lastLiveScoresPayload = null; /* 마지막 scores.json 응답 — data.json 새로고침 뒤에도 다시 덮어쓰려고 보관 */
@@ -9420,13 +9423,15 @@ function findLiveScoreEvent(m, events) {
   if (!lg) return null;
   var st = matchKstStartMs(m);
   if (!st) return null;
+  /* v29: NBA는 팁오프가 조금 밀려도 잡히도록 ±90분, 축구는 기존 ±45분 */
+  var tol = (m.tab === 'nba' || lg === 'nba') ? 90 * 60 * 1000 : 45 * 60 * 1000;
   var near = [];
   for (var i = 0; i < events.length; i++) {
     var ev = events[i];
     if (!ev || ev.league !== lg) continue;
     var t = liveEventKickoffMs(ev);
     if (!t) continue;
-    if (Math.abs(t - st) <= 45 * 60 * 1000) near.push(ev);
+    if (Math.abs(t - st) <= tol) near.push(ev);
   }
   if (!near.length) return null;
   var homeName = (m.home && m.home.name) || '';
@@ -9435,13 +9440,29 @@ function findLiveScoreEvent(m, events) {
     var cand = near[j];
     if (liveTeamMatches(homeName, cand.home && cand.home.name) && liveTeamMatches(awayName, cand.away && cand.away.name)) return cand;
   }
-  if (near.length === 1) return near[0];
+  /* v29: NBA는 팀 이름(별칭)이 맞는 경기만 — 단일 후보 폴백으로 다른 경기에 잘못 붙지 않게 한다 */
+  if (near.length === 1 && (!m || m.tab !== 'nba')) return near[0];
   return null;
 }
 
 function livePeriodTextOf(ev) {
   var d = String((ev && ev.detail) || '').trim().toLowerCase();
   var clock = String((ev && ev.clock) || '').replace(/'/g, '′').trim();
+  /* v29: NBA — ESPN '8:24 - 3rd' 같은 detail 에서 쿼터를 뽑아 '3Q 8:24' 로 표기 */
+  if (ev && (ev.league === 'nba' || ev.sport === 'basketball')) {
+    var ck = clock.replace(/^0(\.0+)?$/, '');
+    var q = '';
+    if (d.indexOf('ot') >= 0 || d.indexOf('overtime') >= 0) q = '연장';
+    else if (d.indexOf('half') >= 0 || d === 'ht') q = '하프타임';
+    else {
+      var mq = d.match(/(?:^|[^a-z])(1st|2nd|3rd|4th|q1|q2|q3|q4)(?:[^a-z]|$)/);
+      if (mq) q = ({ '1st': '1Q', '2nd': '2Q', '3rd': '3Q', '4th': '4Q', 'q1': '1Q', 'q2': '2Q', 'q3': '3Q', 'q4': '4Q' })[mq[1]];
+    }
+    if (q && ck) return q + ' ' + ck;
+    if (q) return q;
+    if (ck) return ck;
+    return String((ev && ev.detail) || '').trim() || '진행 중';
+  }
   if (d === 'ht' || d === 'halftime' || d === 'half') return '하프타임';
   if (d.indexOf('pen') === 0) return '승부차기';
   if (d.indexOf('aet') >= 0 || d.indexOf('et') === 0) return ('연장 ' + clock).trim();
@@ -9469,7 +9490,8 @@ function liveScoreFromEvent(ev, updHhmm) {
     else if (ev.away && ev.away.winner) winner = 'away';
     else if (hs > as) winner = 'home';
     else if (as > hs) winner = 'away';
-    return { state: 'final', status: 'final', homeScore: hs, awayScore: as, clock: clock, detail: detail || 'FT', period: 'FT', updatedAt: '종료', winner: winner };
+    var isBb = (ev.league === 'nba');
+    return { state: 'final', status: 'final', homeScore: hs, awayScore: as, clock: clock, detail: detail || (isBb ? 'Final' : 'FT'), period: isBb ? '종료' : 'FT', updatedAt: '종료', winner: winner };
   }
   /* state === 'pre' — 아직 경기 전(예정) */
   return { state: 'pre', status: 'pre', homeScore: hs === null ? 0 : hs, awayScore: as === null ? 0 : as, clock: clock || "0'", detail: detail || 'Scheduled', period: '', updatedAt: updHhmm || '', winner: null };
@@ -9509,7 +9531,11 @@ function mergeLiveScoresIntoMatches(payload) {
   var changed = 0;
   for (var i = 0; i < list.length; i++) {
     var m = list[i];
-    if (!m || m.tab !== 'football') continue; /* 국내 배구·농구는 건드리지 않는다 */
+    /* v29: 해외축구(football) + NBA(nba)만 — 국내 배구·국내농구·국내축구(K리그)는 건드리지 않는다 */
+    if (!m || (m.tab !== 'football' && m.tab !== 'nba')) continue;
+    /* NBA 탭에는 NBA 이벤트만 붙는다(축구 리그 이벤트 혼입 방지) */
+    if (m.tab === 'nba' && liveLeagueOfMatch(m) !== 'nba') continue;
+    if (m.tab === 'football' && liveLeagueOfMatch(m) === 'nba') continue;
     var ev = findLiveScoreEvent(m, events);
     if (!ev) continue; /* 매칭 실패 → 기존 data.json 값 유지 */
     var next = liveScoreFromEvent(ev, updHhmm);
@@ -9567,9 +9593,9 @@ function fetchLiveScores(opts) {
     .then(function (result) { liveScoresBusy = false; return result; });
 }
 
-/* 1분 자동 폴링 대상 — 해외축구 중 '경기전(pre)' 또는 '진행중(live)' 경기가 있을 때만 */
+/* 1분 자동 폴링 대상 — 해외축구·NBA 중 '경기전(pre)' 또는 '진행중(live)' 경기가 있을 때만 */
 function footballAwaitingLive(m) {
-  if (!m || m.tab !== 'football') return false;
+  if (!m || (m.tab !== 'football' && m.tab !== 'nba')) return false;
   var ls = (m.liveScore && typeof m.liveScore === 'object') ? m.liveScore : null;
   if (ls) {
     if (ls.state === 'live' || ls.state === 'pre') return true;
@@ -9645,8 +9671,8 @@ const LEAGUE_STATUS = [
 let ALL = MATCHES.concat(RESULTS);
 /* 공개용 PWA 전용 저장소 접두사 — 개인 미니앱 저장값과 겹치지 않도록 모든 키 앞에 붙인다 */
 const LS_PREFIX = 'pub:';
-const TABS = ['home', 'picks', 'favorites', 'football', 'volleyball', 'basketball', 'recent'];
-const FILTERS = ['all', 'volleyball', 'basketball', 'football'];
+const TABS = ['home', 'picks', 'favorites', 'football', 'kfootball', 'nba', 'basketball', 'volleyball', 'results']; /* v27.15: 국내축구(kfootball) 탭 신설 · 최근 결과 탭 id results */
+const FILTERS = ['all', 'volleyball', 'basketball', 'nba', 'football'];
 
 /* v27.7: 첫 화면 원칙 — 껐다 켜면(새 로드) 무조건 🏠 홈·전체로 시작. 실행 중에만 메모리 변수로 이어본다. */
 let activeTab = 'home';
@@ -10054,6 +10080,10 @@ function ledgerDateParts(ms) {
 }
 function ledgerSportOfTab(tab) {
   if (tab === 'football' || tab === 'volleyball' || tab === 'basketball') return tab;
+  /* v27.14: NBA 픽 결과는 같은 농구 종목(🏀 농구)으로 집계 — 종목별 적중률 행 구성(3개)과 기존 숫자는 그대로 유지 */
+  if (tab === 'nba') return 'basketball';
+  /* v27.15: 국내축구(K리그) 픽 결과는 축구 종목(football) 행으로 집계 — 기존 3행·수치 그대로 */
+  if (tab === 'kfootball') return 'football';
   return '';
 }
 /* 이번 주 시작(월요일 00:00 KST)의 타임스탬프 */
@@ -10570,32 +10600,30 @@ function updateHeaderSub() {
 
 function renderTabs() {
   updateHeaderSub();
+  const rl = document.getElementById('roundLabel');
+  if (rl) rl.textContent = currentRoundLabel();
+  /* v27.15: 메인 탭 바 = 한 줄 6개 — 해외축구 | 국내축구 | NBA | 국내농구 | 배구 | 최근 결과 (🏠 · ★ 즐겨찾기는 상단 .top-picks-bar 로 이동) */
   const defs = [
-    { id: 'home', label: '🏠', cls: 'tab-home', aria: '홈', count: null },
-    { id: 'favorites', label: '★ 즐겨찾기', count: favMatches().length, cls: 'tab-fav' },
-    { id: 'football', label: '해외축구', count: MATCHES.filter(m => m.tab === 'football').length },
-    { id: 'volleyball', label: '배구', count: MATCHES.filter(m => m.tab === 'volleyball').length },
-    { id: 'basketball', label: '농구', count: MATCHES.filter(m => m.tab === 'basketball').length },
-    { id: 'recent', label: '최근 결과', count: RESULTS.length }
+    { id: 'football', label: '해외축구', count: MATCHES.filter(m => matchInTab(m, 'football')).length },
+    { id: 'kfootball', label: '국내축구', count: MATCHES.filter(m => matchInTab(m, 'kfootball')).length }, /* v27.15: 국내축구(K리그) 신설 */
+    { id: 'nba', label: 'NBA', count: MATCHES.filter(m => matchInTab(m, 'nba')).length },
+    { id: 'basketball', label: '국내농구', count: MATCHES.filter(m => matchInTab(m, 'basketball')).length },
+    { id: 'volleyball', label: '배구', count: MATCHES.filter(m => matchInTab(m, 'volleyball')).length },
+    { id: 'results', label: '최근 결과', count: RESULTS.length }
   ];
   const el = document.getElementById('tabs');
   el.innerHTML = defs.map(d =>
-    `<button type="button" class="tab ${d.cls ? d.cls + ' ' : ''}${activeTab === d.id ? 'active' : ''}" data-tab="${d.id}"${d.aria ? ` aria-label="${d.aria}" title="${d.aria}"` : ''}>` +
+    `<button type="button" class="tab ${activeTab === d.id ? 'active' : ''}" data-tab="${d.id}">` +
     `${d.label}${d.count === null ? '' : ` <span class="tab-count">${d.count}</span>`}${updTabHasNew(d.id) ? updDotHtml() : ''}</button>`
   ).join('');
   el.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      /* v24: 🏠 홈 탭은 어느 탭에서 눌러도 goHome()으로 즉시 홈 복귀 */
-      if (btn.dataset.tab === 'home') { goHome(); return; }
       activeTab = btn.dataset.tab;
       ssSet('sports-tab', activeTab);
       updMarkTabSeen(activeTab);
-      if (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites') {
+      if (isStripTab(activeTab)) {
         const list = stripMatches(activeTab);
         if (list.length) setSelectedMatchId(activeTab, list[0].id);
-        render();
-        scrollBoardTopInstant();
-      } else if (activeTab === 'home') {
         render();
         scrollBoardTopInstant();
       } else {
@@ -10603,11 +10631,21 @@ function renderTabs() {
       }
     });
   });
-  const activeBtn = el.querySelector('.tab.active');
-  if (activeBtn && activeBtn.scrollIntoView) {
-    try { activeBtn.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  /* 상단 바 상태 갱신 — 🏠(홈) · ★ 즐겨찾기 · ★ 내 픽(단독 버튼) */
+  const th = document.getElementById('topHomeBtn');
+  if (th) {
+    const onHome = activeTab === 'home';
+    if (th.classList && th.classList.toggle) th.classList.toggle('active', onHome);
+    if (th.setAttribute) th.setAttribute('aria-pressed', onHome ? 'true' : 'false');
   }
-  /* 내 픽 단독 버튼 (#topPicksBtn) 상태·숫자 배지 갱신 */
+  const tf = document.getElementById('topFavBtn');
+  if (tf) {
+    const onFav = activeTab === 'favorites';
+    if (tf.classList && tf.classList.toggle) tf.classList.toggle('active', onFav);
+    if (tf.setAttribute) tf.setAttribute('aria-pressed', onFav ? 'true' : 'false');
+  }
+  const tfc = document.getElementById('topFavCount');
+  if (tfc) tfc.textContent = String(favMatches().length);
   const isPicks = activeTab === 'picks';
   const tp = document.getElementById('topPicksBtn');
   if (tp) {
@@ -10624,10 +10662,13 @@ function renderFilters() {
     el.hidden = false;
     el.setAttribute('class', 'filters home-filters');
     const defs = [
+      /* v27.15: 홈 빠른 필터 칩 순서 · 이름을 탭과 통일 — 전체 | 해외축구 | 국내축구 | NBA | 국내농구 | 배구 */
       { id: 'all', label: '전체' },
-      { id: 'football', label: '⚽ 축구' },
-      { id: 'volleyball', label: '🏐 배구' },
-      { id: 'basketball', label: '🏀 농구' }
+      { id: 'football', label: '해외축구' },
+      { id: 'kfootball', label: '국내축구' },
+      { id: 'nba', label: 'NBA' },
+      { id: 'basketball', label: '국내농구' },
+      { id: 'volleyball', label: '배구' }
     ];
     el.innerHTML = defs.map(d =>
       `<button type="button" class="chip ${homeFilter === d.id ? 'active' : ''}" data-home-filter="${d.id}" aria-pressed="${homeFilter === d.id}">${esc(d.label)}</button>`
@@ -10643,7 +10684,7 @@ function renderFilters() {
     return;
   }
   el.setAttribute('class', 'filters');
-  if (activeTab !== 'recent') {
+  if (activeTab !== 'results') {
     el.hidden = true;
     el.innerHTML = '';
     return;
@@ -10655,6 +10696,9 @@ function renderFilters() {
     { id: 'basketball', label: '농구 ' + RESULTS.filter(r => r.sport === 'basketball').length },
     { id: 'football', label: '해외축구 ' + RESULTS.filter(r => r.sport === 'football').length }
   ];
+  /* v27.14: NBA 결과(sport:'nba')가 들어오면 'NBA N' 칩을 자동으로 끼워 넣는다 — 현재 0건이면 기존 4개 그대로 */
+  const nbaResCount = RESULTS.filter(r => r.sport === 'nba').length;
+  if (nbaResCount) defs.splice(3, 0, { id: 'nba', label: 'NBA ' + nbaResCount });
   el.innerHTML = defs.map(d =>
     `<button type="button" class="chip ${activeFilter === d.id ? 'active' : ''}" data-filter="${d.id}">${d.label}</button>`
   ).join('');
@@ -10670,8 +10714,19 @@ function renderFilters() {
 
 /* ---------- 경기 선택 카드 스트립 (sessionStorage 기기별 탐색 상태) ---------- */
 
+/* v27.15: 국내축구(K리그) 탭 — tab 값이 kfootball · domestic_football · kleague 중 어느 것이어도 같은 탭으로 묶는다 */
+const KFOOTBALL_TABS = ['kfootball', 'domestic_football', 'kleague'];
+function matchInTab(m, tab) {
+  if (!m) return false;
+  if (tab === 'kfootball') return KFOOTBALL_TABS.indexOf(m.tab) >= 0;
+  return m.tab === tab;
+}
+/* v27.15: 경기 선택 스트립(종목 카드 선택)을 쓰는 탭 — 즐겨찾기 포함 */
+function isStripTab(tab) {
+  return tab === 'volleyball' || tab === 'basketball' || tab === 'nba' || tab === 'football' || tab === 'kfootball' || tab === 'favorites';
+}
 function tabMatches(tab) {
-  return MATCHES.filter(m => m.tab === tab);
+  return MATCHES.filter(m => matchInTab(m, tab));
 }
 
 function selKey(tab) { return 'sports-sel-' + tab; }
@@ -10705,7 +10760,7 @@ function matchDateLabel(m) {
 
 function renderMatchStrip() {
   const el = document.getElementById('match-strip');
-  const stripOn = (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites');
+  const stripOn = isStripTab(activeTab);
   if (!stripOn) {
     el.hidden = true;
     el.innerHTML = '';
@@ -10756,10 +10811,10 @@ function visibleItems() {
     const id = getSelectedMatchId('favorites');
     return list.filter(m => m.id === id);
   }
-  if (activeTab === 'recent') {
+  if (activeTab === 'results') {
     return RESULTS.filter(r => activeFilter === 'all' || r.sport === activeFilter);
   }
-  if (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football') {
+  if (isStripTab(activeTab) && activeTab !== 'favorites') {
     const id = getSelectedMatchId(activeTab);
     return tabMatches(activeTab).filter(m => m.id === id);
   }
@@ -10785,8 +10840,9 @@ function lsSum(arr) {
 }
 function liveSportOf(m) {
   if (!m) return '';
-  if (m.tab === 'football') return 'fb';
-  if (m.tab === 'basketball') return 'bb';
+  /* v27.15: 국내축구(K리그)도 축구 1줄 바 스코어판(fb) — tab 별칭 포함 */
+  if (m.tab === 'football' || KFOOTBALL_TABS.indexOf(m.tab) >= 0) return 'fb';
+  if (m.tab === 'basketball' || m.tab === 'nba') return 'bb'; /* v27.14: NBA도 농구 쿼터 스코어판 */
   if (m.tab === 'volleyball') return 'vb';
   return '';
 }
@@ -10857,7 +10913,9 @@ function renderCompactComboScore(m) {
   let board = '';
   let aria = '';
 
-  if (sport === 'fb') {
+  /* v29: NBA(Cloudflare 실시간)는 쿼터별 점수 없이 총점(homeScore·awayScore)만 오므로 1줄 총점 바로 그린다 */
+  const totalOnlyNba = (sport === 'bb' && !Array.isArray(ls.home) && !Array.isArray(ls.away) && (lsNum(ls.homeScore) !== null || lsNum(ls.awayScore) !== null));
+  if (sport === 'fb' || totalOnlyNba) {
     const hs = lsNum(ls.homeScore);
     const as = lsNum(ls.awayScore);
     if (hs === null || as === null) return '';
@@ -10916,7 +10974,7 @@ function renderCompactComboScore(m) {
   return `<section class="ls" data-ls-sport="${sport}" data-ls-state="${state}" aria-label="${esc(aria)}">
       ${board}
       <div class="ls-foot">
-        <span class="ls-meta"><span>5분마다 갱신</span><span class="ls-sep" aria-hidden="true">·</span><span class="ls-upd${updCls}">${esc(upd)}</span></span>
+        <span class="ls-meta"><span>1분마다 갱신</span><span class="ls-sep" aria-hidden="true">·</span><span class="ls-upd${updCls}">${esc(upd)}</span></span>
       </div>
     </section>`;
 }
@@ -10925,8 +10983,8 @@ function renderHero(m) {
   const timeHtml = `<span class="hero-time"><span>${esc(m.heroTime || '')}</span>${m.heroTimeSub ? `<span class="hero-time-sub">${esc(m.heroTimeSub)}</span>` : ''}</span>`;
   let midHtml = `${timeHtml}
         <span class="hero-status">경기전</span>`;
-  /* v28: 해외축구 실시간 스코어가 진행중·종료면 전광판에 점수·승패와 상태를 보여 준다 */
-  const ls = (m && m.tab === 'football') ? m.liveScore : null;
+  /* v28: 해외축구 실시간 스코어가 진행중·종료면 전광판에 점수·승패와 상태를 보여 준다 (v29: NBA도 동일) */
+  const ls = (m && (m.tab === 'football' || m.tab === 'nba')) ? m.liveScore : null;
   if (ls && typeof ls === 'object' && (ls.state === 'live' || ls.state === 'final')) {
     const live = ls.state === 'live';
     const cls = live ? 'is-live' : 'is-final';
@@ -12231,12 +12289,13 @@ function goToItemFromSlip(id) {
     return;
   }
   if (item.type === 'result') {
-    activeTab = 'recent';
+    activeTab = 'results';
     activeFilter = FILTERS.includes(item.sport) ? item.sport : 'all';
     try { ssSet('sports-filter', activeFilter); } catch (e) {}
   } else {
-    activeTab = item.tab;
-    if (item.tab === 'volleyball' || item.tab === 'basketball' || item.tab === 'football') setSelectedMatchId(item.tab, item.id);
+    /* v27.15: 국내축구 별칭(domestic_football·kleague)은 kfootball 탭으로 모아 연다 */
+    activeTab = KFOOTBALL_TABS.indexOf(item.tab) >= 0 ? 'kfootball' : item.tab;
+    if (isStripTab(activeTab)) setSelectedMatchId(activeTab, item.id);
   }
   try { ssSet('sports-tab', activeTab); } catch (e) {}
   render();
@@ -12798,7 +12857,7 @@ function renderPicksList(el, items) {
 }
 
 /* ================= v23: 🏠 홈(메인화면) ================= */
-const HOME_FILTERS = ['all', 'football', 'volleyball', 'basketball'];
+const HOME_FILTERS = ['all', 'football', 'kfootball', 'nba', 'basketball', 'volleyball']; /* v27.15: 홈 필터 순서 — 전체 | 해외축구 | 국내축구 | NBA | 국내농구 | 배구 */
 /* v27.7: 새 로드에서는 홈 필터도 항상 '전체' — 실행 중 탭 전환은 메모리 변수로 유지 */
 let homeFilter = 'all';
 if (HOME_FILTERS.indexOf(homeFilter) < 0) homeFilter = 'all';
@@ -12839,9 +12898,10 @@ function matchKstStartMs(m) {
   const h = Math.floor(mins / 60), mi = mins % 60;
   return Date.UTC(y, mo - 1, da, h, mi) - 9 * 3600 * 1000;
 }
-/* 예상 경기 길이(분) — 배구·농구 2시간 30분 · 축구 2시간 10분 */
+/* 예상 경기 길이(분) — 배구·농구 2시간 30분 · 축구 2시간 10분 (v27.14: NBA도 농구와 동일하게 +150분으로 종료 판별 · v27.15: 국내축구(K리그)도 축구와 동일 +130분) */
 function matchRunMinutes(m) {
-  return (m && m.tab === 'football') ? 130 : 150;
+  const t = m && m.tab;
+  return (t === 'football' || KFOOTBALL_TABS.indexOf(t) >= 0) ? 130 : 150;
 }
 function sameTeamKey(a, b) {
   const x = String(a || '').replace(/\s+/g, ''), y = String(b || '').replace(/\s+/g, '');
@@ -12955,11 +13015,8 @@ function applyHomeFavBtn(btn, on) {
   }
 }
 function syncFavTabCount() {
-  const tabsEl = document.getElementById('tabs');
-  if (!tabsEl || !tabsEl.querySelectorAll) return;
-  const favTab = tabsEl.querySelectorAll('[data-tab="favorites"]')[0];
-  if (!favTab) return;
-  const cnt = favTab.querySelectorAll('.tab-count')[0];
+  /* v27.15: ★ 즐겨찾기 개수 배지는 상단 .top-picks-bar(#topFavBtn) 안 #topFavCount */
+  const cnt = document.getElementById('topFavCount');
   if (cnt) cnt.textContent = String(favMatches().length);
 }
 function toggleHomeFav(id, btn) {
@@ -12998,12 +13055,18 @@ function homeRowHtml(m) {
     </div>`;
 }
 function homeFilteredMatches() {
-  return MATCHES.filter(m => homeFilter === 'all' || m.tab === homeFilter);
+  return MATCHES.filter(m => homeFilter === 'all' || matchInTab(m, homeFilter));
 }
 function renderHomeList(el) {
   const all = homeFilteredMatches().slice().sort((a, b) => homeMatchSortKey(a) - homeMatchSortKey(b));
   if (!all.length) {
-    el.innerHTML = `<div class="home-empty">표시할 경기가 없어요.</div>`;
+    /* v27.14: NBA 홈 필터 — 현재 NBA 경기 0건이면 깔끔한 빈 상태 안내 / v27.15: 국내축구(K리그) 동일 */
+    const kfEmpty = homeFilter === 'kfootball';
+    el.innerHTML = homeFilter === 'nba'
+      ? `<div class="home-empty" data-home-empty="nba">오늘 예정된 NBA 경기가 없어요 · 매일 08:00 자동 반영</div>`
+      : (kfEmpty
+        ? `<div class="home-empty" data-home-empty="kfootball">오늘 예정된 국내축구(K리그) 경기가 없어요 · 매일 08:00 자동 반영</div>`
+        : `<div class="home-empty">표시할 경기가 없어요.</div>`);
     bindHomeEvents(el);
     return;
   }
@@ -13118,7 +13181,11 @@ function renderListCore() {
       ? `<div class="empty">아직 저장한 픽이나 관심 경기가 없어요.<br>별표를 탭하거나 배당 버튼을 누르면 여기에 모아 볼 수 있어요.</div>`
       : (activeTab === 'favorites'
         ? `<div class="empty">아직 즐겨찾기한 경기가 없어요.<br>경기 카드의 ☆ 즐겨찾기 버튼을 탭하면 여기에 모아 볼 수 있어요.</div>`
-        : `<div class="empty">표시할 경기가 없어요.</div>`);
+        : (activeTab === 'nba' /* v27.14: NBA 탭 빈 상태 카드 — 현재 NBA 경기 0건 */
+          ? `<div class="empty" data-nba-empty="1">오늘 예정된 NBA 경기가 없어요 · 매일 08:00 자동 반영</div>`
+          : (activeTab === 'kfootball' /* v27.15: 국내축구(K리그) 탭 빈 상태 카드 — 현재 0건 */
+            ? `<div class="empty" data-kfootball-empty="1">오늘 예정된 국내축구(K리그) 경기가 없어요 · 매일 08:00 자동 반영</div>`
+            : `<div class="empty">표시할 경기가 없어요.</div>`)));
     bindListEvents(el);
     return;
   }
@@ -13254,10 +13321,12 @@ function rerenderKeepingScroll() {
 }
 /* ---------- 우측 고정 슬림 4버튼: 맨위 · 다음경기 · 티켓(배당 선택) · 내픽 ---------- */
 function fabNextMatch() {
-  /* v27.11: 홈 탭 — '다음'을 누르면 종목 필터를 전체 → 축구 → 배구 → 농구 → 전체 순환 (다른 종목 탭의 다음 경기 순환과 통일) */
+  /* v27.11: 홈 탭 — '다음'을 누르면 종목 필터를 전체 → 축구 → 배구 → 농구 → 전체 순환 (다른 종목 탭의 다음 경기 순환과 통일)
+     v27.14: 순환에 NBA 추가 — 전체 → 축구 → 배구 → 국내농구 → NBA → 전체 */
   if (activeTab === 'home') {
-    const order = ['all', 'football', 'volleyball', 'basketball'];
-    const labels = { all: '전체', football: '축구', volleyball: '배구', basketball: '농구' };
+    /* v27.15: 홈 '다음' 순환 — 전체 → 해외축구 → 국내축구 → NBA → 국내농구 → 배구 → 전체 */
+    const order = ['all', 'football', 'kfootball', 'nba', 'basketball', 'volleyball'];
+    const labels = { all: '전체', football: '해외축구', kfootball: '국내축구', nba: 'NBA', basketball: '국내농구', volleyball: '배구' };
     const cur = order.indexOf(homeFilter);
     const nextFilter = order[(cur + 1 + order.length) % order.length];
     homeFilter = nextFilter;
@@ -13268,7 +13337,7 @@ function fabNextMatch() {
     return;
   }
   /* v27.7: ★ 즐겨찾기 포함 · renderMatchStrip()과 같은 stripMatches(activeTab) 순서·대상으로 통일 */
-  const isSportTab = activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites';
+  const isSportTab = isStripTab(activeTab);
   if (isSportTab) {
     const list = stripMatches(activeTab);
     if (list.length < 2) {
@@ -14049,15 +14118,18 @@ const UPD_DB_STORE = 'meta';
 const UPD_LAST_KEY = 'lastUpdates';
 const UPD_MAX_PUSHES = 10;
 const UPD_TAB_ALIASES = {
-  epl: 'football', vb: 'volleyball', bb: 'basketball', sc: 'football', res: 'recent',
+  epl: 'football', vb: 'volleyball', bb: 'basketball', sc: 'football', res: 'results',
   volleyball: 'volleyball', basketball: 'basketball', football: 'football',
-  recent: 'recent', picks: 'picks'
+  kfootball: 'kfootball', kleague: 'kfootball', nba: 'nba',
+  recent: 'results', results: 'results', picks: 'picks'
 };
 const UPD_KEYWORDS = [
   ['volleyball', /배구|GS|대한항공|삼성화재|SOOP/],
   ['basketball', /농구|DB|LG|우리은행|KB|현대모비스|SK/],
+  ['nba', /NBA/],
+  ['kfootball', /국내축구|K리그/],
   ['football', /축구|EPL|리즈|에버튼/],
-  ['recent', /적중|미적중|결과|판정|특례/],
+  ['results', /적중|미적중|결과|판정|특례/],
   ['picks', /내 픽|적중|미적중|결과|판정|특례/]
 ];
 const updateState = { pushes: [], seen: {}, loaded: false };
@@ -14084,8 +14156,9 @@ function updTabOfMatchId(id) {
   if (typeof id !== 'string' || !id) return '';
   const m = ALL.find(x => x && x.id === id);
   if (!m) return '';
-  if (m.type === 'result' || m.tab === 'recent') return 'recent';
-  if (m.tab === 'football' || m.tab === 'volleyball' || m.tab === 'basketball') return m.tab;
+  if (m.type === 'result' || m.tab === 'recent' || m.tab === 'results') return 'results';
+  if (m.tab === 'football' || m.tab === 'volleyball' || m.tab === 'basketball' || m.tab === 'nba') return m.tab;
+  if (m.tab && KFOOTBALL_TABS.indexOf(m.tab) >= 0) return 'kfootball';
   if (m.sport === 'football') return 'football';
   if (m.sport === 'volleyball') return 'volleyball';
   if (m.sport === 'basketball') return 'basketball';
@@ -14099,8 +14172,8 @@ function updTargets(u) {
   if (u && Array.isArray(u.tabs)) u.tabs.forEach(t => addTab(updNormTab(t)));
   if (u && Array.isArray(u.matchIds)) u.matchIds.forEach(id => { addMatch(id); addTab(updTabOfMatchId(id)); });
   if (tabs.length || matchIds.length) {
-    /* 적중 결과 관련(명시적 picks/recent 포함) 갱신은 항상 ★ 내 픽 버튼에도 배지를 단다 */
-    if (tabs.indexOf('picks') >= 0 || tabs.indexOf('recent') >= 0) addTab('picks');
+    /* 적중 결과 관련(명시적 picks/results 포함) 갱신은 항상 ★ 내 픽 버튼에도 배지를 단다 */
+    if (tabs.indexOf('picks') >= 0 || tabs.indexOf('results') >= 0) addTab('picks');
     return { tabs: tabs, matchIds: matchIds };
   }
   const text = String((u && u.title) || '') + ' ' + String((u && u.body) || '');
@@ -14185,9 +14258,9 @@ function updMarkSeen(tokens) {
 }
 function updMarkTabSeen(tabId) {
   const tokens = ['tab:' + tabId];
-  /* 적중 결과는 ★ 내 픽(picks)과 최근 결과(recent)에 함께 표시되므로 한쪽을 봐도 같이 확인 처리한다 */
-  if (tabId === 'recent') tokens.push('tab:picks');
-  if (tabId === 'picks') tokens.push('tab:recent');
+  /* 적중 결과는 ★ 내 픽(picks)과 최근 결과(results)에 함께 표시되므로 한쪽을 봐도 같이 확인 처리한다 */
+  if (tabId === 'results') tokens.push('tab:picks');
+  if (tabId === 'picks') tokens.push('tab:results');
   ALL.forEach(m => {
     if (m && m.id && updTabOfMatchId(m.id) === tabId) tokens.push('match:' + m.id);
   });
@@ -14335,6 +14408,21 @@ function bindUpdBanner() {
     updPaintAll();
   });
 }
+/* v27.15: 상단 바의 🏠 홈 · ★ 즐겨찾기 버튼 (구 #tabs 에서 이동) */
+function bindTopNav() {
+  const th = document.getElementById('topHomeBtn');
+  if (th) th.addEventListener('click', goHome);
+  const tf = document.getElementById('topFavBtn');
+  if (tf) tf.addEventListener('click', () => {
+    activeTab = 'favorites';
+    ssSet('sports-tab', activeTab);
+    try { updMarkTabSeen('favorites'); } catch (e) {}
+    const list = stripMatches(activeTab);
+    if (list.length) setSelectedMatchId(activeTab, list[0].id);
+    render();
+    scrollBoardTopInstant();
+  });
+}
 function bindBrandHome() {
   const brand = document.getElementById('brandHome');
   if (!brand || !brand.addEventListener) return;
@@ -14363,6 +14451,7 @@ bindPushPrompt();
 bindInAppGuide();
 initInAppBrowser();
 bindBrandHome();
+bindTopNav();
 bindTopPicksBtn();
 bindSideFab();
 bindPnlModal();
