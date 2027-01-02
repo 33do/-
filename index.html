@@ -5934,6 +5934,14 @@ const MATCHES = [
     league: 'V-리그 여자 3R',
     title: '오늘 16:00 IBK기업은행 vs 흥국생명',
     heroTime: '오늘 16:00',
+    /* 실시간 미니 스코어판 데이터 · 2027-01-02 종료 (IBK기업은행 1-3 흥국생명 · 25-23, 24-26, 13-25, 23-25 · 총 184점) */
+    liveScore: {
+      state: 'final',
+      updatedAt: '종료',
+      home: [25, 24, 13, 23],
+      away: [23, 26, 25, 25],
+      url: 'https://search.naver.com/search.naver?query=IBK%EA%B8%B0%EC%97%85%EC%9D%80%ED%96%89%20%ED%9D%A5%EA%B5%AD%EC%83%9D%EB%AA%85%20%EC%A4%91%EA%B3%84'
+    },
     lean: 'IBK기업은행 우세',
     home: {
       name: 'IBK기업은행',
@@ -7529,6 +7537,21 @@ const MATCHES = [
 
 /* 최근 결과 (1/2 새벽 EPL · 1/1 배구·농구 5경기 · 12/31~12/30 완료분) */
 const RESULTS = [
+  {
+    type: 'result',
+    id: 'res-20270102-ibk-heungkuk',
+    tab: 'recent',
+    sport: 'volleyball',
+    league: 'V-리그 여자',
+    when: '1/2 (토)',
+    home: { name: 'IBK기업은행', score: '1', emblem: EMBLEM_DATA.ibk },
+    away: { name: '흥국생명', score: '3', emblem: EMBLEM_DATA.heungkuk },
+    lines: [
+      '세트 25-23, 24-26, 13-25, 23-25 · 총 184점 (IBK기업은행 85점 · 흥국생명 99점)',
+      'IBK기업은행 — 빅토리아 31점(블로킹 5) · 이주아 15점 · 육서영 14점 (3위 · 승점 28)',
+      '흥국생명 — 자스티스 21점 · 킨델란 14점 · 정호영 12점 · 표승주 12점 · 김수지 11점 (5명 두 자릿수 득점 · 블로킹 13-8 · 서브 5-1 · 시즌 첫 IBK전 승 · 4위 · 승점 21)'
+    ]
+  },
   {
     type: 'result',
     id: 'res-20270102-kepco-kb',
