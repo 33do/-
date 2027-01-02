@@ -1,7 +1,7 @@
 /* 스포츠 분석 & 예측 노트 — 기본 오프라인 캐시 서비스 워커
    정적 파일(HTML·매니페스트·아이콘·엠블럼·선수 사진)을 캐시해 두었다가 네트워크가 없어도 보여 줍니다.
    광고(AdSense) 같은 외부 도메인 요청은 가로채지 않습니다. */
-const CACHE_NAME = 'sports-note-v27';
+const CACHE_NAME = 'sports-note-v28';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -106,6 +106,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  /* v28: 실시간 스코어(Cloudflare Worker · sports-scores.l990young7.workers.dev)처럼 외부 도메인 요청은
+     캐시하지 않고 항상 네트워크로 직통 통과 — 오프라인이면 실패를 돌려주고 앱은 조용히 무시한다. */
   if (url.origin !== self.location.origin) return;
 
   /* 페이지 이동: 네트워크 우선, 실패하면 캐시된 index.html */

@@ -695,6 +695,21 @@
     line-height: 1.3;
     white-space: nowrap;
   }
+  /* v28: 해외축구 실시간 스코어 — 전광판 가운데 점수 + 상태 알약 */
+  .hero-score {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    color: #FFFFFF;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-score b { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+  .hero-score i { font-style: normal; font-size: 13px; font-weight: 800; opacity: .68; }
+  .hero-score b.is-lose { opacity: .55; }
+  .hero-status.is-live { background: rgba(251, 191, 36, .24); border-color: rgba(251, 191, 36, .5); }
+  .hero-status.is-final { background: rgba(255, 255, 255, .10); }
 
   /* Rank summary row under the hero (IMG_4698 top) */
   .rank-row {
@@ -4809,6 +4824,7 @@
   }
   .ls-fb-score.is-h { background: var(--ls-win-h-bg); color: var(--ls-win-h-ink); }
   .ls-fb-score.is-a { background: var(--ls-win-a-bg); color: var(--ls-win-a-ink); }
+  .ls-fb-score.is-lose { opacity: .5; }
   .ls-fb-mid {
     display: inline-flex;
     align-items: center;
@@ -9157,6 +9173,8 @@ function applyDataPayload(payload) {
   RESULTS = next.RESULTS;
   ALL = MATCHES.concat(RESULTS);
   if (next.updatedAt) DATA_UPDATED_AT = next.updatedAt;
+  /* v28: data.json에는 실시간 스코어가 없으므로, 이미 받아 둔 scores.json 응답을 새 MATCHES에 다시 덮어쓴다 */
+  if (lastLiveScoresPayload) { try { mergeLiveScoresIntoMatches(lastLiveScoresPayload); } catch (e) {} }
   return true;
 }
 
@@ -9170,15 +9188,15 @@ function hhmmNow() {
 let dataRefreshBusy = false;
 let dataRefreshHandler = null; /* 시험용 훅(운영에서는 null) */
 
-/* data.json 새로고침 — manual=true: 헤더 '새로고침' 버튼(토스트 표시), false: 앱을 열 때 조용히 최신 확인 */
+/* data.json 새로고침 — manual=true: 토스트 표시, false: 조용히 최신 확인. Promise<{ok, changed}> 반환 */
 function refreshFromDataJson(manual) {
-  if (dataRefreshBusy) return;
+  if (dataRefreshBusy) return Promise.resolve({ ok: false, busy: true, changed: false });
   if (typeof fetch !== 'function') {
     if (manual) showToast('이 브라우저에서는 새로고침을 쓸 수 없어요');
-    return;
+    return Promise.resolve({ ok: false, changed: false });
   }
   dataRefreshBusy = true;
-  fetch(DATA_JSON_URL + '?t=' + Date.now(), { cache: 'no-store' })
+  return fetch(DATA_JSON_URL + '?t=' + Date.now(), { cache: 'no-store' })
     .then(function (res) {
       if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
       return res.json();
@@ -9193,11 +9211,425 @@ function refreshFromDataJson(manual) {
         try { if (typeof updPaintAll === 'function') updPaintAll(); } catch (e) {}
       }
       if (manual) showToast('최신 데이터로 새로고침했어요 · ' + hhmmNow());
+      return { ok: true, changed: changed };
     })
     .catch(function () {
       if (manual) showToast('새로고침하지 못했어요. 연결을 확인한 뒤 다시 눌러 주세요.');
+      return { ok: false, changed: false };
     })
-    .then(function () { dataRefreshBusy = false; });
+    .then(function (r) { dataRefreshBusy = false; return r; });
+}
+
+/* ================= v28: 실시간 해외축구 스코어 (Cloudflare Worker · 1분 자동 갱신) =================
+   - https://sports-scores.l990young7.workers.dev/scores.json — 무료 Worker가 ESPN 공개 JSON을 60초 캐시로 모아 준다.
+   - matches[]를 MATCHES의 해외축구 경기(tab === 'football')와 '리그 접두사 + 킥오프 시각(±45분) + 팀명 별칭'으로
+     매칭해 liveScore(homeScore·awayScore·state·clock·detail·status)와 status만 실시간으로 덮어쓴다.
+   - 매칭 안 되는 경기·파싱 실패는 조용히 무시(기존 data.json 값 유지). 국내 배구·농구는 건드리지 않는다. */
+const LIVE_SCORES_URL = 'https://sports-scores.l990young7.workers.dev/scores.json';
+const LIVE_SCORES_POLL_MS = 60 * 1000;
+const LIVE_LEAGUE_BY_PREFIX = { epl: 'epl', laliga: 'laliga', seriea: 'seriea', ligue1: 'ligue1', bundesliga: 'bundesliga', ucl: 'ucl', uel: 'uel' };
+const LIVE_LEAGUE_BY_TEXT = [
+  ['EPL', 'epl'], ['프리미어', 'epl'],
+  ['라리가', 'laliga'],
+  ['세리에', 'seriea'],
+  ['리그1', 'ligue1'], ['리그 1', 'ligue1'],
+  ['분데스', 'bundesliga'],
+  ['챔피언스', 'ucl'], ['UCL', 'ucl'],
+  ['유로파', 'uel'], ['UEL', 'uel']
+];
+/* 한국어 팀 이름 → ESPN 영문 이름 조각(소문자 부분일치)
+   — scripts/update_scores.py의 TEAM_ALIASES 와 ESPN shortDisplayName(Man Utd·Spurs·C Palace·Nottm Forest 등)을 함께 담는다. */
+const LIVE_TEAM_ALIASES = {
+  "브라이턴": ["brighton"],
+  "맨체스터 유나이티드": ["manchester united", "man utd", "man united", "manutd"],
+  "맨유": ["manchester united", "man utd", "man united", "manutd"],
+  "맨체스터 시티": ["manchester city", "man city", "mancity"],
+  "맨시티": ["manchester city", "man city", "mancity"],
+  "리버풀": ["liverpool"],
+  "아스널": ["arsenal"],
+  "아스날": ["arsenal"],
+  "첼시": ["chelsea"],
+  "토트넘": ["tottenham", "spurs"],
+  "토트넘 홋스퍼": ["tottenham", "spurs"],
+  "뉴캐슬": ["newcastle"],
+  "애스턴 빌라": ["aston villa"],
+  "웨스트햄": ["west ham"],
+  "에버튼": ["everton"],
+  "브렌트퍼드": ["brentford"],
+  "크리스털 팰리스": ["crystal palace", "c palace"],
+  "팰리스": ["crystal palace", "c palace"],
+  "풀럼": ["fulham"],
+  "노팅엄": ["nottingham", "nottm forest", "nottm"],
+  "노팅엄 포레스트": ["nottingham", "nottm forest", "nottm"],
+  "본머스": ["bournemouth", "afc bournemouth"],
+  "AFC 본머스": ["bournemouth", "afc bournemouth"],
+  "울버햄프턴": ["wolves", "wolverhampton", "wolverhampton wanderers"],
+  "리즈": ["leeds"],
+  "입스위치": ["ipswich"],
+  "선덜랜드": ["sunderland"],
+  "코번트리": ["coventry"],
+  "헐 시티": ["hull", "hull city"],
+  "헐시티": ["hull", "hull city"],
+  "번리": ["burnley"],
+  "레알 마드리드": ["real madrid"],
+  "레알": ["real madrid"],
+  "바르셀로나": ["barcelona"],
+  "바르사": ["barcelona"],
+  "아틀레티코 마드리드": ["atletico"],
+  "AT 마드리드": ["atletico"],
+  "ATM": ["atletico"],
+  "아틀레틱 빌바오": ["athletic club", "athletic bilbao", "athletic"],
+  "빌바오": ["athletic club", "athletic bilbao", "athletic"],
+  "레알 소시에다드": ["real sociedad"],
+  "소시에다드": ["real sociedad"],
+  "비야레알": ["villarreal"],
+  "베티스": ["betis"],
+  "세비야": ["sevilla"],
+  "발렌시아": ["valencia"],
+  "지로나": ["girona"],
+  "셀타 비고": ["celta", "celta vigo"],
+  "오사수나": ["osasuna"],
+  "라요": ["rayo"],
+  "라요 바예카노": ["rayo"],
+  "레반테": ["levante"],
+  "에스파뇰": ["espanyol"],
+  "마요르카": ["mallorca", "rcd mallorca"],
+  "헤타페": ["getafe"],
+  "알라베스": ["alaves"],
+  "엘체": ["elche"],
+  "오비에도": ["oviedo", "real oviedo"],
+  "인테르": ["inter", "inter milan"],
+  "인터 밀란": ["inter", "inter milan"],
+  "AC 밀란": ["milan", "ac milan"],
+  "밀란": ["milan", "ac milan"],
+  "유벤투스": ["juventus"],
+  "나폴리": ["napoli"],
+  "AS 로마": ["roma"],
+  "로마": ["roma"],
+  "라치오": ["lazio"],
+  "아탈란타": ["atalanta"],
+  "피오렌티나": ["fiorentina"],
+  "토리노": ["torino"],
+  "볼로냐": ["bologna"],
+  "제노아": ["genoa"],
+  "칼리아리": ["cagliari"],
+  "우디네세": ["udinese"],
+  "베로나": ["verona"],
+  "코모": ["como"],
+  "몬차": ["monza"],
+  "레체": ["lecce"],
+  "사수올로": ["sassuolo"],
+  "파르마": ["parma"],
+  "피사": ["pisa"],
+  "크레모네세": ["cremonese"],
+  "베네치아": ["venezia"],
+  "프로시노네": ["frosinone"],
+  "파리 생제르맹": ["paris saint-germain", "psg", "paris sg"],
+  "PSG": ["paris saint-germain", "paris sg"],
+  "마르세유": ["marseille"],
+  "모나코": ["monaco"],
+  "리옹": ["lyon"],
+  "릴": ["lille"],
+  "니스": ["nice"],
+  "브레스트": ["brest"],
+  "렌": ["rennais", "rennes"],
+  "트루아": ["troyes"],
+  "툴루즈": ["toulouse"],
+  "로리앙": ["lorient"],
+  "오세르": ["auxerre"],
+  "스트라스부르": ["strasbourg"],
+  "낭트": ["nantes"],
+  "랑스": ["lens"],
+  "앙제": ["angers"],
+  "르아브르": ["le havre", "le havre ac"],
+  "메스": ["metz"],
+  "바이에른 뮌헨": ["bayern"],
+  "뮌헨": ["bayern"],
+  "도르트문트": ["dortmund"],
+  "Dortmund": ["dortmund"],
+  "레버쿠젠": ["leverkusen"],
+  "라이프치히": ["leipzig"],
+  "프랑크푸르트": ["frankfurt"],
+  "슈투트가르트": ["stuttgart"],
+  "볼프스부르크": ["wolfsburg"],
+  "묀헨글라트바흐": ["gladbach"],
+  "브레멘": ["bremen"],
+  "프라이부르크": ["freiburg"],
+  "호펜하임": ["hoffenheim"],
+  "마인츠": ["mainz"],
+  "아우크스부르크": ["augsburg"],
+  "우니온 베를린": ["union berlin"],
+  "함부르크": ["hamburg"],
+  "쾰른": ["koln", "cologne"],
+  "하이덴하임": ["heidenheim"],
+  "장크트 파울리": ["st. pauli", "st pauli"],
+  "르망": ["le mans"],
+  "레알 베티스": ["real betis"]
+};
+
+var lastLiveScoresPayload = null; /* 마지막 scores.json 응답 — data.json 새로고침 뒤에도 다시 덮어쓰려고 보관 */
+var lastLiveScoresAt = 0;
+var liveScoresBusy = false;
+var liveScoresTimer = null;
+var refreshAllBusy = false;
+
+function liveNormText(s) {
+  var t = String(s || '');
+  try { if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+  return t.toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/* 팀 이름 별칭 대조 — ESPN 팀 이름(악센트 제거·소문자) 안에 별칭 조각이 들어 있는지 */
+function liveTeamMatches(ourName, espnName) {
+  var hay = liveNormText(espnName);
+  if (!hay) return false;
+  var key = String(ourName || '').trim();
+  if (!key) return false;
+  var aliases = LIVE_TEAM_ALIASES[key] || LIVE_TEAM_ALIASES[key.replace(/\s+/g, '')] || [key];
+  for (var i = 0; i < aliases.length; i++) {
+    var a = liveNormText(aliases[i]);
+    if (a && hay.indexOf(a) >= 0) return true;
+  }
+  return false;
+}
+
+function liveLeagueOfMatch(m) {
+  var mid = String((m && m.id) || '');
+  var prefix = mid.split('-')[0].toLowerCase();
+  if (LIVE_LEAGUE_BY_PREFIX[prefix]) return LIVE_LEAGUE_BY_PREFIX[prefix];
+  var lg = String((m && m.league) || '').toLowerCase();
+  for (var i = 0; i < LIVE_LEAGUE_BY_TEXT.length; i++) {
+    if (lg.indexOf(String(LIVE_LEAGUE_BY_TEXT[i][0]).toLowerCase()) >= 0) return LIVE_LEAGUE_BY_TEXT[i][1];
+  }
+  return '';
+}
+
+function liveEventKickoffMs(ev) {
+  var s = String((ev && ev.date) || '');
+  if (!s) return 0;
+  /* '2027-01-02T12:30Z'처럼 초가 빠진 ISO 표기도 Date.parse가 읽도록 초를 채운다 */
+  s = s.replace(/T(\d{2}:\d{2})(Z|[+-]|$)/, 'T$1:00$2');
+  var t = Date.parse(s);
+  return isNaN(t) ? 0 : t;
+}
+
+/* update_scores.py find_event와 같은 규칙 — 같은 리그 + 킥오프 ±45분 안에서 양 팀 이름(별칭)이 맞는 경기.
+   이름이 낯설어도 같은 리그·같은 시각 후보가 하나뿐이면 그 경기로 본다. 여러 개면 매칭 실패(무시). */
+function findLiveScoreEvent(m, events) {
+  var lg = liveLeagueOfMatch(m);
+  if (!lg) return null;
+  var st = matchKstStartMs(m);
+  if (!st) return null;
+  var near = [];
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    if (!ev || ev.league !== lg) continue;
+    var t = liveEventKickoffMs(ev);
+    if (!t) continue;
+    if (Math.abs(t - st) <= 45 * 60 * 1000) near.push(ev);
+  }
+  if (!near.length) return null;
+  var homeName = (m.home && m.home.name) || '';
+  var awayName = (m.away && m.away.name) || '';
+  for (var j = 0; j < near.length; j++) {
+    var cand = near[j];
+    if (liveTeamMatches(homeName, cand.home && cand.home.name) && liveTeamMatches(awayName, cand.away && cand.away.name)) return cand;
+  }
+  if (near.length === 1) return near[0];
+  return null;
+}
+
+function livePeriodTextOf(ev) {
+  var d = String((ev && ev.detail) || '').trim().toLowerCase();
+  var clock = String((ev && ev.clock) || '').replace(/'/g, '′').trim();
+  if (d === 'ht' || d === 'halftime' || d === 'half') return '하프타임';
+  if (d.indexOf('pen') === 0) return '승부차기';
+  if (d.indexOf('aet') >= 0 || d.indexOf('et') === 0) return ('연장 ' + clock).trim();
+  if (clock) return clock;
+  return String((ev && ev.detail) || '').trim() || '진행 중';
+}
+
+/* Worker 응답의 경기 하나 → 우리 liveScore 형식 */
+function liveScoreFromEvent(ev, updHhmm) {
+  if (!ev) return null;
+  var stateRaw = String(ev.state || '').toLowerCase();
+  if (stateRaw !== 'in' && stateRaw !== 'post' && stateRaw !== 'pre') return null;
+  var hs = lsNum(ev.home && ev.home.score);
+  var as = lsNum(ev.away && ev.away.score);
+  var clock = String(ev.clock || '');
+  var detail = String(ev.detail || '');
+  if (stateRaw === 'in') {
+    if (hs === null || as === null) return null;
+    return { state: 'live', status: 'live', homeScore: hs, awayScore: as, clock: clock, detail: detail || clock, period: livePeriodTextOf(ev), updatedAt: updHhmm || hhmmNow(), winner: null };
+  }
+  if (stateRaw === 'post' || ev.completed) {
+    if (hs === null || as === null) return null;
+    var winner = null;
+    if (ev.home && ev.home.winner) winner = 'home';
+    else if (ev.away && ev.away.winner) winner = 'away';
+    else if (hs > as) winner = 'home';
+    else if (as > hs) winner = 'away';
+    return { state: 'final', status: 'final', homeScore: hs, awayScore: as, clock: clock, detail: detail || 'FT', period: 'FT', updatedAt: '종료', winner: winner };
+  }
+  /* state === 'pre' — 아직 경기 전(예정) */
+  return { state: 'pre', status: 'pre', homeScore: hs === null ? 0 : hs, awayScore: as === null ? 0 : as, clock: clock || "0'", detail: detail || 'Scheduled', period: '', updatedAt: updHhmm || '', winner: null };
+}
+
+/* final 경기의 승리 팀('home'/'away') — 무승부·진행중이면 '' */
+function liveWinnerSideOf(ls) {
+  if (!ls || typeof ls !== 'object') return '';
+  if (ls.state !== 'final') return '';
+  if (ls.winner === 'home' || ls.winner === 'away') return ls.winner;
+  var hs = lsNum(ls.homeScore), as = lsNum(ls.awayScore);
+  if (hs === null || as === null || hs === as) return '';
+  return hs > as ? 'home' : 'away';
+}
+
+function liveStatusLabelOf(ls) {
+  if (!ls || typeof ls !== 'object') return '';
+  if (ls.state === 'final') return '종료';
+  if (ls.state === 'live') return '진행중';
+  if (ls.state === 'pre') return '경기전';
+  return '';
+}
+
+/* scores.json 응답을 MATCHES의 해외축구 경기에 병합 — 바뀐 경기 수를 돌려준다 */
+function mergeLiveScoresIntoMatches(payload) {
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.matches)) return 0;
+  var events = payload.matches;
+  var updHhmm = '';
+  if (payload.updatedAt) {
+    var upd = new Date(payload.updatedAt);
+    if (!isNaN(upd.getTime())) {
+      var k = new Date(upd.getTime() + 9 * 3600 * 1000); /* KST 벽시계 */
+      updHhmm = (k.getUTCHours() < 10 ? '0' : '') + k.getUTCHours() + ':' + (k.getUTCMinutes() < 10 ? '0' : '') + k.getUTCMinutes();
+    }
+  }
+  var list = (typeof MATCHES !== 'undefined' && Array.isArray(MATCHES)) ? MATCHES : [];
+  var changed = 0;
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    if (!m || m.tab !== 'football') continue; /* 국내 배구·농구는 건드리지 않는다 */
+    var ev = findLiveScoreEvent(m, events);
+    if (!ev) continue; /* 매칭 실패 → 기존 data.json 값 유지 */
+    var next = liveScoreFromEvent(ev, updHhmm);
+    if (!next) continue;
+    var old = (m.liveScore && typeof m.liveScore === 'object') ? m.liveScore : null;
+    /* 이미 종료·진행 중이던 경기를 캐시된 늦은 응답으로 뒤로 되돌리지 않는다 */
+    if (old) {
+      if (old.state === 'final' && next.state !== 'final') continue;
+      if (old.state === 'live' && next.state === 'pre') continue;
+    }
+    if (old && old.url && !next.url) next.url = old.url;
+    var nextStatus = liveStatusLabelOf(next);
+    var sameLive = false;
+    try { sameLive = JSON.stringify(old) === JSON.stringify(next); } catch (e) { sameLive = false; }
+    var sameStatus = m.status === nextStatus;
+    if (sameLive && sameStatus) continue;
+    if (!sameLive) m.liveScore = next;
+    if (!sameStatus) m.status = nextStatus;
+    changed += 1;
+  }
+  return changed;
+}
+
+/* 공개 진입점 — scores.json 페이로드를 받아 병합한다. 페이로드를 보관해 data.json 새로고침 뒤에도 다시 덮어쓴다. */
+function applyLiveScoresPayload(payload) {
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.matches)) return 0;
+  lastLiveScoresPayload = payload;
+  lastLiveScoresAt = Date.now();
+  var changed = mergeLiveScoresIntoMatches(payload);
+  if (changed) {
+    render();
+    try { if (typeof updPaintAll === 'function') updPaintAll(); } catch (e) {}
+  }
+  return changed;
+}
+
+/* scores.json 조회 — 실패해도 조용히 무시(기존 값 유지). 결과는 { ok, changed } */
+function fetchLiveScores(opts) {
+  if (liveScoresBusy) return Promise.resolve({ ok: false, busy: true, changed: 0 });
+  if (typeof fetch !== 'function') return Promise.resolve({ ok: false, changed: 0 });
+  liveScoresBusy = true;
+  return fetch(LIVE_SCORES_URL, { cache: 'no-store' })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+      return res.json();
+    })
+    .then(function (payload) {
+      if (!payload || payload.ok === false || !Array.isArray(payload.matches)) throw new Error('invalid scores.json');
+      var changed = applyLiveScoresPayload(payload);
+      return { ok: true, changed: changed };
+    })
+    .catch(function (err) {
+      return { ok: false, changed: 0, error: String((err && err.message) || err) };
+    })
+    .then(function (result) { liveScoresBusy = false; return result; });
+}
+
+/* 1분 자동 폴링 대상 — 해외축구 중 '경기전(pre)' 또는 '진행중(live)' 경기가 있을 때만 */
+function footballAwaitingLive(m) {
+  if (!m || m.tab !== 'football') return false;
+  var ls = (m.liveScore && typeof m.liveScore === 'object') ? m.liveScore : null;
+  if (ls) {
+    if (ls.state === 'live' || ls.state === 'pre') return true;
+    if (ls.state === 'final') return false;
+  }
+  if (isMatchEnded(m)) return false;
+  /* liveScore가 아직 없을 때(첫 로드·실패)는 킥오프 -5분 ~ +150분 시간대로 판단 — update_scores.py와 같은 규칙 */
+  var start = matchKstStartMs(m);
+  if (!start) return false;
+  var now = Date.now();
+  return now >= start - 5 * 60000 && now <= start + 150 * 60000;
+}
+
+function hasFootballAwaitingLive() {
+  var list = (typeof MATCHES !== 'undefined' && Array.isArray(MATCHES)) ? MATCHES : [];
+  for (var i = 0; i < list.length; i++) { if (footballAwaitingLive(list[i])) return true; }
+  return false;
+}
+
+/* 1분 폴링 1회분 — 화면을 보고 있을 때(visible)만 + 해외축구에 pre/in 경기가 있을 때만 호출 */
+function liveScoresPollTick() {
+  if (typeof document !== 'undefined' && document && document.visibilityState && document.visibilityState !== 'visible') return;
+  if (!hasFootballAwaitingLive()) return;
+  fetchLiveScores({ silent: true });
+}
+
+function startLiveScoresPolling() {
+  if (liveScoresTimer) return liveScoresTimer;
+  if (typeof setInterval !== 'function') return null;
+  liveScoresTimer = setInterval(liveScoresPollTick, LIVE_SCORES_POLL_MS);
+  return liveScoresTimer;
+}
+
+/* 헤더 '새로고침' — data.json과 실시간 스코어(scores.json)를 병렬로 받아 병합한 뒤 다시 그린다.
+   스코어만 성공하거나 데이터만 성공해도 무엇이 갱신됐는지 정확히 안내한다. */
+function refreshAllData(manual) {
+  if (refreshAllBusy) return;
+  if (typeof fetch !== 'function') {
+    if (manual) showToast('이 브라우저에서는 새로고침을 쓸 수 없어요');
+    return;
+  }
+  refreshAllBusy = true;
+  var dataRes = { ok: false, changed: false };
+  var scoreRes = { ok: false, changed: 0 };
+  Promise.all([
+    refreshFromDataJson(false).then(function (r) { dataRes = r || dataRes; return r; }, function () { return dataRes; }),
+    fetchLiveScores({ silent: true }).then(function (r) { scoreRes = r || scoreRes; return r; }, function () { return scoreRes; })
+  ]).then(function () {
+    refreshAllBusy = false;
+    if (dataRes.changed || scoreRes.changed) {
+      render();
+      try { if (typeof updPaintAll === 'function') updPaintAll(); } catch (e) {}
+    }
+    if (!manual) return;
+    var stamp = hhmmNow();
+    if (dataRes.ok && scoreRes.ok) showToast('최신 데이터·실시간 스코어를 불러왔어요 · ' + stamp);
+    else if (dataRes.ok) showToast('최신 데이터로 새로고침했어요 · 실시간 스코어는 불러오지 못했어요 · ' + stamp);
+    else if (scoreRes.ok) showToast('실시간 스코어만 불러왔어요 · 최신 데이터는 연결을 확인해 주세요 · ' + stamp);
+    else showToast('새로고침하지 못했어요. 연결을 확인한 뒤 다시 눌러 주세요.');
+  });
 }
 
 const LEAGUE_STATUS = [
@@ -10398,7 +10830,8 @@ function liveStatePill(m) {
   const ls = m && m.liveScore;
   if (!ls || typeof ls !== 'object') return '';
   if (ls.state === 'live') return `<span class="gi-state is-live" data-gi-state="live"><i aria-hidden="true"></i>진행중</span>`;
-  return `<span class="gi-state is-final" data-gi-state="final">경기종료</span>`;
+  if (ls.state === 'final') return `<span class="gi-state is-final" data-gi-state="final">경기종료</span>`;
+  return '';
 }
 /* '팀 vs 팀' → 상태 알약 뒤에 놓는 컴팩트 중계 링크 알약 */
 function liveWatchLink(m) {
@@ -10409,6 +10842,8 @@ function liveWatchLink(m) {
 function renderCompactComboScore(m) {
   const ls = m && m.liveScore;
   if (!ls || typeof ls !== 'object') return '';
+  /* v28: state 가 'pre'(경기전)면 아직 스코어판을 그리지 않는다(0-0을 종료처럼 보이지 않게) */
+  if (ls.state !== 'live' && ls.state !== 'final') return '';
   const sport = liveSportOf(m);
   if (!sport) return '';
   const state = ls.state === 'live' ? 'live' : 'final';
@@ -10427,12 +10862,13 @@ function renderCompactComboScore(m) {
     const as = lsNum(ls.awayScore);
     if (hs === null || as === null) return '';
     const period = ls.period ? String(ls.period) : stateTxt;
+    const wSide = liveWinnerSideOf(ls);
     const liveDot = state === 'live' ? '<i class="ls-fb-live-dot" aria-hidden="true"></i>' : '';
-    aria = `${hName} ${hs} 대 ${as} ${aName} · ${period} · ${stateTxt}`;
+    aria = `${hName} ${hs} 대 ${as} ${aName} · ${period} · ${stateTxt}${wSide === 'home' ? ' · ' + hName + ' 승' : (wSide === 'away' ? ' · ' + aName + ' 승' : '')}`;
     board = `<div class="ls-fb-bar" data-ls-fb="1">
-        <span class="ls-fb-score is-h" data-ls-fb-score="home">${esc(String(hs))}</span>
+        <span class="ls-fb-score is-h${wSide === 'away' ? ' is-lose' : ''}" data-ls-fb-score="home">${esc(String(hs))}</span>
         <span class="ls-fb-mid"><i class="ls-fb-dot" aria-hidden="true">·</i><span class="ls-fb-period" data-ls-fb-period="1">${liveDot}${esc(period)}</span><i class="ls-fb-dot" aria-hidden="true">·</i></span>
-        <span class="ls-fb-score is-a" data-ls-fb-score="away">${esc(String(as))}</span>
+        <span class="ls-fb-score is-a${wSide === 'home' ? ' is-lose' : ''}" data-ls-fb-score="away">${esc(String(as))}</span>
       </div>`;
   } else if (sport === 'vb' || sport === 'bb') {
     const home = (Array.isArray(ls.home) ? ls.home : []).map(lsNum);
@@ -10486,6 +10922,28 @@ function renderCompactComboScore(m) {
 }
 
 function renderHero(m) {
+  const timeHtml = `<span class="hero-time"><span>${esc(m.heroTime || '')}</span>${m.heroTimeSub ? `<span class="hero-time-sub">${esc(m.heroTimeSub)}</span>` : ''}</span>`;
+  let midHtml = `${timeHtml}
+        <span class="hero-status">경기전</span>`;
+  /* v28: 해외축구 실시간 스코어가 진행중·종료면 전광판에 점수·승패와 상태를 보여 준다 */
+  const ls = (m && m.tab === 'football') ? m.liveScore : null;
+  if (ls && typeof ls === 'object' && (ls.state === 'live' || ls.state === 'final')) {
+    const live = ls.state === 'live';
+    const cls = live ? 'is-live' : 'is-final';
+    const hs = lsNum(ls.homeScore);
+    const as = lsNum(ls.awayScore);
+    const wSide = liveWinnerSideOf(ls);
+    const stTxt = live ? ('진행중' + (ls.period ? ' · ' + ls.period : '')) : '종료';
+    if (hs !== null && as !== null) {
+      const hCls = wSide === 'away' ? 'is-lose' : (wSide === 'home' ? 'is-win' : '');
+      const aCls = wSide === 'home' ? 'is-lose' : (wSide === 'away' ? 'is-win' : '');
+      midHtml = `<span class="hero-score ${cls}" data-hero-score="1"><b class="${hCls}" data-hero-score-home="1">${hs}</b><i aria-hidden="true">:</i><b class="${aCls}" data-hero-score-away="1">${as}</b></span>
+        <span class="hero-status ${cls}" data-hero-state="${live ? 'live' : 'final'}">${esc(stTxt)}</span>`;
+    } else {
+      midHtml = `${timeHtml}
+        <span class="hero-status ${cls}" data-hero-state="${live ? 'live' : 'final'}">${esc(stTxt)}</span>`;
+    }
+  }
   return `
     <div class="match-hero">
       <div class="hero-team">
@@ -10496,8 +10954,7 @@ function renderHero(m) {
         </div>
       </div>
       <div class="hero-mid">
-        <span class="hero-time"><span>${esc(m.heroTime || '')}</span>${m.heroTimeSub ? `<span class="hero-time-sub">${esc(m.heroTimeSub)}</span>` : ''}</span>
-        <span class="hero-status">경기전</span>
+        ${midHtml}
       </div>
       <div class="hero-team">
         ${emblemImg('hero-emblem', m.away.emblem, m.away.name + ' 엠블럼')}
@@ -12416,6 +12873,8 @@ function homePhaseOf(m) {
   if (isMatchEnded(m)) return 'done';
   if (isLiveMatch(m)) return 'live';
   if (homeResultEntryOf(m)) return 'done';
+  /* v28: 실시간 스코어가 '경기전'이면 시각 계산보다 이를 우선한다(지연 시작 등) */
+  if (m.liveScore && typeof m.liveScore === 'object' && m.liveScore.state === 'pre') return 'pre';
   const start = matchKstStartMs(m);
   if (!start) return 'pre';
   const now = Date.now();
@@ -12962,7 +13421,7 @@ function bindRefreshBtn() {
   const btn = document.getElementById('refreshBtn');
   if (!btn) return;
   btn.addEventListener('click', () => {
-    refreshFromDataJson(true);
+    refreshAllData(true);
   });
 }
 /* ---------- OneSignal 웹 푸시 알림 버튼 ---------- */
@@ -13915,6 +14374,14 @@ if (roundChangedAtBoot) {
 }
 initUpdateIndicators();
 refreshFromDataJson(false);
+/* v28: 앱을 열면 실시간 스코어를 바로 1회 조회하고(조용히) 화면을 보고 있는 동안 1분마다 자동 갱신한다 */
+fetchLiveScores({ silent: true });
+startLiveScoresPolling();
+try {
+  document.addEventListener('visibilitychange', function () {
+    try { if (document.visibilityState === 'visible') liveScoresPollTick(); } catch (e) {}
+  });
+} catch (e) {}
 </script>
 <script>
 /* ---------- 홈 화면 앱 아이콘 미확인 알림 배지 정리 ----------
