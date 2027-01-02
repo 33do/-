@@ -1,7 +1,7 @@
 /* 스포츠 분석 & 예측 노트 — 기본 오프라인 캐시 서비스 워커
    정적 파일(HTML·매니페스트·아이콘·엠블럼·선수 사진)을 캐시해 두었다가 네트워크가 없어도 보여 줍니다.
    광고(AdSense) 같은 외부 도메인 요청은 가로채지 않습니다. */
-const CACHE_NAME = 'sports-note-v26';
+const CACHE_NAME = 'sports-note-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './terms.html',
   './contact.html',
   './manifest.json',
+  './data.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './emblems/asan-woori-bank.png',
@@ -117,6 +118,24 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  /* data.json(경기·배당·결과 데이터): 항상 네트워크 우선(network-first) — 최신 데이터를 받고,
+     실패(오프라인)할 때만 캐시된 data.json으로 대체한다. */
+  if (url.pathname.endsWith('/data.json')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./data.json', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./data.json', { ignoreSearch: true })
+          .then((hit) => hit || new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json' } })))
     );
     return;
   }

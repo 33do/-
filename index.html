@@ -120,6 +120,9 @@
     --calc-divider: #E3E6EC;
     --calc-total-bg: #FCEFF2;
     --calc-total-ink: #BE123C;
+    /* v27.1 조합 합계 바 — 금액(설명) 색상 (라이트 배경 대비 ≥ 4.5:1) */
+    --grand-win: #047857;
+    --grand-loss: #C81E1E;
 
     /* 조합 기록 상태 배지 (라이트 대비 ≥ 4.5:1) */
     --st-done-bg: #E6F4EC;
@@ -183,6 +186,8 @@
       --calc-divider: rgb(255 255 255 / .10);
       --calc-total-bg: rgb(244 63 94 / .14);
       --calc-total-ink: #FDA4AF;
+      --grand-win: #34D399;
+      --grand-loss: #F87171;
 
       /* 조합 기록 상태 배지 (다크 대비 ≥ 4.5:1) */
       --st-done-bg: rgb(16 185 129 / .18);
@@ -351,28 +356,33 @@
     color: var(--key);
   }
 
-  /* Tabs (내 픽은 위 단독 버튼으로 분리, 4개 탭만) */
+  /* Tabs (내 픽은 위 단독 버튼으로 분리, 4개 탭만)
+     v27.10: 큰 회색 캡슐 제거 → 탭마다 개별 알약(칩) 버튼.
+     비활성: 라이트 흰 배경 + #CBD5E1 테두리 + #1E293B / 다크 rgba(255,255,255,.07) + rgba(255,255,255,.16) + #E2E8F0
+     활성: 라이트 #111214 + 흰 글씨 / 다크 #F4F5F7 + #111214 */
   .tabs {
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--fill);
-    margin-bottom: 12px;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    margin-bottom: 5px;
     overflow-x: auto;
     scrollbar-width: none;
     min-width: 0;
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
     min-height: 44px;
-    padding: 0 8px;
-    border: 0;
+    padding: 0 9px;
+    border: 1px solid #CBD5E1;
     border-radius: 999px;
-    background: transparent;
-    color: var(--quiet);
+    background: #FFFFFF;
+    color: #1E293B;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -383,17 +393,23 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    transition: transform 120ms ease-out;
+    transition: transform 120ms ease-out, background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
   }
   .tab:active { transform: scale(.97); }
   .tab.active {
-    background: var(--key);
-    color: var(--on-key);
+    background: #111214;
+    border-color: #111214;
+    color: #FFFFFF;
   }
   .tab-count {
     font-size: 11.5px;
     opacity: .78;
     font-weight: 500;
+  }
+  @media (prefers-color-scheme: dark) {
+    .tab { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); color: #E2E8F0; }
+    .tab.active { background: #F4F5F7; border-color: #F4F5F7; color: #111214; }
   }
   @media (max-width: 359px) {
     .tab { padding: 0 4px; gap: 3px; font-size: 12.5px; }
@@ -2514,6 +2530,156 @@
   .slip-go-btn:active { transform: scale(.97); }
   .slip-go-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* v27: 내 픽 '배당 미선택' 카드 — 초슬림 인라인 배당 선택 칩 + 작은 분석 › 버튼 */
+  .slip-nopick.slip-nopick-quick {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px 5px 5px 7px;
+  }
+  .slip-quick-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .slip-quick-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--quiet);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .slip-go-mini {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--msel-off-line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .slip-go-mini:active { transform: scale(.96); background: var(--fill); }
+  .slip-go-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* v27.1: 마켓별 줄바꿈 세로 컴팩트 행 — 왼쪽 고정폭 마켓 라벨 + 오른쪽 2·3열 균등 배당 버튼 */
+  .slip-chip-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .slip-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+  }
+  .slip-chip-mk {
+    flex: 0 0 58px;
+    width: 58px;
+    padding: 2px 3px;
+    border-radius: 4px;
+    background: #EEF2F8;
+    color: #64748B;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .slip-chip-btns {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+  }
+  .slip-chip-row[data-cols="2"] .slip-chip-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slip-chip-row[data-cols="1"] .slip-chip-btns { grid-template-columns: minmax(0, 1fr); }
+  .slip-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    height: 30px;
+    min-width: 0;
+    padding: 2px 4px;
+    border: 1px solid #D5DEEB;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #334155;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 110ms ease-out, background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+  }
+  .slip-chip:active { transform: scale(.96); background: #F1F5FF; }
+  .slip-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .slip-chip-nm {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .slip-chip-od {
+    display: block;
+    color: #0F172A;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .slip-chip.picked {
+    border-color: #2563EB;
+    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+    color: #FFFFFF;
+  }
+  .slip-chip.picked .slip-chip-nm { color: #FFFFFF; }
+  .slip-chip.picked .slip-chip-od { color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .slip-chip { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); color: #E2E8F0; }
+    .slip-chip:active { background: rgba(255, 255, 255, .12); }
+    .slip-chip-mk { background: rgba(255, 255, 255, .10); color: #B6C2D4; }
+    .slip-chip-nm { color: #E2E8F0; }
+    .slip-chip-od { color: #F8FAFC; }
+    .slip-chip.picked { border-color: #93C5FD; background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%); color: #FFFFFF; }
+    .slip-chip.picked .slip-chip-nm { color: #FFFFFF; }
+    .slip-chip.picked .slip-chip-od { color: #FFFFFF; }
+  }
+
   .calc-card {
     gap: 6px;
     padding: 7px 9px;
@@ -2841,25 +3007,36 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  /* v27.1: 조합 합계 바 — 금액(설명) 4항목 한 줄 요약 */
   .card.grand-total {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: center;
-    gap: 3px 5px;
-    padding: 8px 9px;
+    display: block;
+    padding: 7px 7px;
     border-radius: 10px;
     background: var(--calc-total-bg);
     min-width: 0;
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.4;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
     text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
-  .grand-label { color: var(--text); font-weight: 800; }
-  .grand-sep, .grand-arrow, .grand-hit { color: var(--calc-total-ink); font-weight: 800; }
-  .grand-amount { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
-  .grand-hit { font-variant-numeric: tabular-nums; }
+  .grand-item {
+    display: inline;
+    white-space: nowrap;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .grand-buy { color: var(--text); }
+  .grand-refund.is-up { color: var(--grand-win); }
+  .grand-refund.is-zero,
+  .grand-loss.is-zero,
+  .grand-total-val.is-zero { color: var(--quiet); }
+  .grand-loss.is-down { color: var(--grand-loss); }
+  .grand-total-val.is-up { color: var(--grand-win); }
+  .grand-total-val.is-down { color: var(--grand-loss); }
+  .grand-sep { color: var(--faint); font-weight: 700; margin: 0 3px; }
 
   /* 조합 카드별 기록 고정 버튼 (각 조합 카드 하단 요약 바 바로 아래) — 기록·확정 전용 */
   .group-confirm-btn {
@@ -4757,11 +4934,10 @@
 
   /* ===== v21: 상단 탭 — ★ 즐겨찾기 맨 앞 + 5개 탭 390px 맞춤 ===== */
   .tab.tab-fav { font-weight: 700; }
-  /* v24: ★ 즐겨찾기 활성 탭도 다른 탭과 같은 검정(--key) 통일 (앰버 제거) */
-  .tab.tab-fav.active { background: var(--key); color: var(--on-key); }
+  /* v24: ★ 즐겨찾기 활성 탭도 다른 탭과 같은 검정 통일 (앰버 제거) — v27.10: 톤·테두리는 .tab / .tab.active 규칙을 그대로 따른다 */
   @media (max-width: 430px) {
-    .tabs { gap: 3px; padding: 3px; }
-    .tab { padding: 0 5px; gap: 3px; font-size: 11.8px; }
+    .tabs { gap: 4px; padding: 0; }
+    .tab { padding: 0 6px; gap: 2px; font-size: 11.8px; }
     .tab-count { font-size: 10.5px; }
   }
 
@@ -4815,97 +4991,137 @@
     white-space: nowrap;
   }
 
-  /* ===== v22: 우측 고정 플로팅 유리 4버튼 (상단 1/4 · 반투명 유리 통일 · 활성 글로우) ===== */
+  /* ===== v22: 우측 고정 플로팅 유리 4버튼 (v27.7: 2글자 1줄 통일 — 콤팩트 동그라미 28px · 밝은 카드 대비 어두운/어두운 카드 대비 밝은 반투명 유리 · 항상 선명) ===== */
   .side-fab {
     position: fixed;
-    /* v24: 상단 1/5 지점(20vh)으로 올림 */
-    top: 20vh;
-    right: 6px;
+    /* v27.11: 하단 끝을 홈 필터 칩 '농구' 상단선에 맞춰 내림 — top 66px + 바 높이 142px = 하단 208px,
+       홈 필터 칩 상단 208.4px(390·393 실측)보다 0.4px 위 → 겹침 0px.
+       탭 알약 바(159.4~203.4px)와 세로 구간이 겹치므로 가로 여유 확인: 390px 바 좌측 357px > '최근 결과' 알약 우측 353.5px (3.5px 여유). */
+    top: calc(env(safe-area-inset-top, 0px) + 66px);
+    right: 5px;
     bottom: auto;
     transform: none;
     z-index: 60;
-    width: 44px;
+    isolation: isolate;
+    width: auto;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 10px;
     border-radius: 0;
-    background: transparent;
     border: 0;
+    /* v27.2: 컨테이너 통박스 제거 — 버튼 사이 공간이 그대로 보이도록 완전 투명 */
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
+    /* v27.5: 항상 선명(opacity 1) — v27.4 평상시 45% 반투명·터치 깨우기 타이머 제거 */
+    opacity: 1;
   }
+  /* v27.11: 폭 386px 이하(예: 375px)에서는 '최근 결과' 알약 우측 끝(353.5px)이 바 좌측(뷰포트-33px)과 가로로 겹치므로
+     아래로 내리지 않고 기존 상단 위치(top 16px)를 유지해 겹침 0px 보장 */
+  @media (max-width: 386px) {
+    .side-fab { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  }
+  /* v27.5: v27.3 좌측 페이드 스크림(.side-fab::before) 없음 */
   .fab-btn {
-    width: 100%;
-    min-height: 44px;
-    padding: 2px 0;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.50);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    color: var(--text);
+    position: relative;
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    padding: 0;
+    /* v27.5: 밝은 카드 위 완전 대비 — 어두운 반투명 유리 + 1px 흰 테두리 + 굵은 흰 글자 */
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.68);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    backdrop-filter: blur(10px) saturate(1.3);
+    color: #FFFFFF;
     font-family: inherit;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1.0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 0;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, .10);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
     transition: transform 120ms ease-out, background 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
   }
+  .fab-lbl { display: block; pointer-events: none; }
+  /* v27.5: 히트 영역은 버튼 원 안 그대로(오버플로우 0 — 배지·라벨 잘림 없음) */
+  .fab-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
   .fab-btn:active { transform: scale(.95); }
-  /* 내픽도 나머지 3개와 같은 반투명 유리 (진한 검정 배경 제거) */
-  .fab-btn.fab-picks {
-    background: rgba(255, 255, 255, 0.50);
-    color: var(--text);
-  }
-  @media (prefers-color-scheme: dark) {
-    .fab-btn { background: rgba(24, 24, 28, 0.52); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 2px 10px rgba(0, 0, 0, .30); }
-    .fab-btn.fab-picks { background: rgba(24, 24, 28, 0.52); color: var(--text); }
-  }
-  /* ③ 활성/이동 하이라이트 (v24: 쨍한 파랑 글로우 → 은은한 소프트 블루/슬레이트 틴트) */
+  /* v27.12: 우측 4버튼 파란불 통일 — 마지막으로 누른 버튼 1개만 선명한 딥 블루 (라이트, 흰 글씨 대비 ≥ 4.5:1) */
   .fab-btn.is-active {
-    background: rgba(59, 130, 246, 0.16);
-    border-color: rgba(30, 41, 59, 0.20);
-    color: #0F172A;
-    box-shadow: 0 1px 6px rgba(15, 23, 42, .10);
+    background: rgba(29, 78, 216, 0.92);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, .45);
   }
   .fab-btn.is-tap { animation: fabTapGlow 280ms ease-out; }
   @keyframes fabTapGlow {
     0% { box-shadow: 0 0 0 0 rgba(100, 116, 139, .34), 0 0 0 rgba(100, 116, 139, 0); }
-    100% { box-shadow: 0 0 0 8px rgba(100, 116, 139, 0), 0 1px 6px rgba(15, 23, 42, .10); }
-  }
-  @media (prefers-color-scheme: dark) {
-    .fab-btn.is-active {
-      background: rgba(148, 163, 184, 0.22);
-      border-color: rgba(226, 232, 240, 0.28);
-      color: #F1F5F9;
-      box-shadow: 0 1px 8px rgba(0, 0, 0, .28);
-    }
+    100% { box-shadow: 0 0 0 8px rgba(100, 116, 139, 0), 0 3px 10px rgba(15, 23, 42, 0.22); }
   }
   .fab-badge {
+    /* v27.7: 작아진 28px 원에 맞춘 12×12 배지 — 원 테두리 오른쪽 상단에 얹되 라벨 박스와 겹치지 않게(top -4px) */
+    position: absolute;
+    top: -4px;
+    right: -4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 16px;
-    height: 15px;
-    padding: 0 4px;
-    border-radius: 999px;
-    /* v24: 쨍한 빨강 → 차분한 슬레이트 */
-    background: #64748B;
-    color: #FFFFFF;
-    font-size: 9.5px;
-    font-weight: 800;
+    min-width: 12px;
+    height: 12px;
+    padding: 0 2px;
+    border-radius: 99px;
+    background: #FFFFFF;
+    color: #111214;
+    border: 1px solid rgba(17, 18, 20, 0.4);
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    z-index: 1;
   }
   .fab-badge[hidden] { display: none; }
+  /* v27.12: 우측 4버튼 파란불 통일 — 내픽 전용 검정 활성 override 제거, 활성 버튼의 배지는 흰 배경 + 파란 글씨 */
+  .fab-btn.is-active .fab-badge,
+  .fab-btn.fab-picks.is-active .fab-badge { background: #FFFFFF; color: #1D4ED8; border-color: rgba(255, 255, 255, 0.9); box-shadow: none; }
+  @media (prefers-color-scheme: dark) {
+    .fab-btn {
+      /* v27.5: 어두운 카드 위 완전 대비 — 밝은 반투명 유리 + 1px 어두운 테두리 + 굵은 어두운 글자 */
+      background: rgba(248, 250, 252, 0.78);
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #0F172A;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    /* v27.12: 다크도 4버튼 모두 같은 파란불 (흰 글씨 대비 ≥ 4.5:1) */
+    .fab-btn.is-active {
+      background: rgba(37, 99, 235, 0.94);
+      border-color: rgba(255, 255, 255, 0.78);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, .55);
+    }
+    .fab-btn.fab-picks .fab-badge { background: #111214; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.35); }
+    .fab-btn.is-active .fab-badge,
+    .fab-btn.fab-picks.is-active .fab-badge { background: #FFFFFF; color: #1D4ED8; border-color: rgba(255, 255, 255, 0.9); box-shadow: none; }
+  }
 
   /* ===== v21: 📊 나의 손익 모달 ===== */
   .pnl-modal {
@@ -4926,11 +5142,12 @@
     position: relative;
     width: 100%;
     max-width: 520px;
-    max-height: 88vh;
+    max-height: 92vh;
     overflow-y: auto;
     background: var(--ground);
     border-radius: 22px 22px 0 0;
-    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    /* v27.10: 하단은 기기 홈 인디케이터에 가리지 않는 안전 여백을 두고, 나머지 여백은 컴팩트하게 */
+    padding: 8px 14px calc(72px + env(safe-area-inset-bottom));
     box-shadow: 0 -8px 30px rgba(15, 23, 42, .25);
   }
   .pnl-sheet-head {
@@ -4938,7 +5155,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 2px 2px 8px;
+    padding: 0 2px 4px;
   }
   .pnl-title {
     margin: 0;
@@ -4958,14 +5175,52 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .pnl-body { display: flex; flex-direction: column; gap: 8px; }
+  /* ===== v27.8: 나의 손익 — 5칸 기간 탭 (전체·일간·주간·월간·연간) · v27.9: 선택 기간 필터·2줄 헤더 ===== */
+  .pnl-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 0 5px;
+    padding: 3px;
+    border-radius: 16px;
+    background: var(--fill);
+    min-width: 0;
+  }
+  .pnl-tab {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #475569;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms ease-out;
+  }
+  .pnl-tab:active { transform: scale(.97); }
+  .pnl-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pnl-tab.active { background: #111214; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .pnl-tab { color: #CBD5E1; }
+    .pnl-tab.active { background: #F4F5F7; color: #111214; }
+  }
+  .pnl-body { display: flex; flex-direction: column; gap: 5px; }
   .pnl-card {
     background: var(--card);
     border-radius: 16px;
-    padding: 12px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
   }
   .pnl-sec {
     margin: 0;
@@ -4973,6 +5228,7 @@
     font-weight: 800;
     color: var(--quiet);
     letter-spacing: -0.01em;
+    line-height: 1.2;
   }
   .pnl-sum {
     display: grid;
@@ -4982,8 +5238,8 @@
   .pnl-sum-item {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 8px 6px;
+    gap: 1px;
+    padding: 5px 6px;
     border-radius: 12px;
     background: var(--fill);
     min-width: 0;
@@ -4997,17 +5253,73 @@
     .pnl-up { color: #4ADE80; }
     .pnl-down { color: #F87171; }
   }
-  .pnl-sum-sub { margin: 0; font-size: 11px; color: var(--quiet); line-height: 1.45; }
+  .pnl-sum-sub { margin: 0; font-size: 11px; color: var(--quiet); line-height: 1.35; }
   .pnl-empty { margin: 0; font-size: 12px; color: var(--quiet); }
-  .pnl-months { display: flex; flex-direction: column; gap: 8px; }
-  .pnl-month { display: flex; flex-direction: column; gap: 5px; }
+  .pnl-months { display: flex; flex-direction: column; gap: 4px; }
+  .pnl-month { display: flex; flex-direction: column; gap: 4px; }
   .pnl-month-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
   .pnl-month-name { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .pnl-month-meta { font-size: 11px; color: var(--quiet); line-height: 1.4; }
   .pnl-month-meta b { font-weight: 800; }
+  /* ===== v27.9: 선택 기간 배지 · 기간 선택 버튼(44px+) · 2줄 헤더 통일 ===== */
+  .pnl-sec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .pnl-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pnl-bucket {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 5px 10px;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+  }
+  .pnl-bucket:active { transform: scale(.99); }
+  .pnl-bucket:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pnl-bucket.is-selected {
+    background: rgba(17, 18, 20, .05);
+    border-color: #111214;
+  }
+  .pnl-bucket-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .pnl-bucket-head .pnl-month-name { display: block; line-height: 1.3; }
+  .pnl-bucket-head .pnl-month-meta { display: block; }
+  @media (prefers-color-scheme: dark) {
+    .pnl-bucket.is-selected {
+      background: rgba(244, 245, 247, .10);
+      border-color: #F4F5F7;
+    }
+  }
   .pnl-mchart {
     position: relative;
-    height: 16px;
+    height: 14px;
     border-radius: 8px;
     background: var(--fill);
     overflow: hidden;
@@ -5029,7 +5341,7 @@
   }
   .pnl-mchart-bar.is-loss { background: #DC2626; }
   .pnl-mchart-bar.is-gain { background: #16A34A; }
-  .pnl-sports { display: flex; flex-direction: column; gap: 7px; }
+  .pnl-sports { display: flex; flex-direction: column; gap: 4px; }
   .pnl-sport {
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr) auto;
@@ -5050,7 +5362,7 @@
     background: var(--accent);
   }
   .pnl-sport-val { font-size: 11.5px; font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .pnl-foot { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+  .pnl-foot { display: flex; flex-direction: column; gap: 5px; padding: 0 2px 0; }
   .pnl-note { margin: 0; font-size: 11px; color: var(--quiet); line-height: 1.45; }
   .pnl-reset-btn {
     align-self: flex-start;
@@ -5090,8 +5402,13 @@
   .pnl-open { overflow: hidden; }
 
   /* ===== v23: 🏠 홈(메인화면) · 내 픽 가시성 3종 개편 ===== */
-  /* 390px 모바일에서 헤더 제목 1줄 유지(홈 11경기 한눈에) */
-  @media (max-width: 430px) { h1 { font-size: 19.5px; } }
+  /* 390px 모바일에서 헤더 제목 1줄 유지(홈 11경기 한눈에) — v27.2: 우측 바 레인(36px)만큼 좁아진 헤더에서도 1줄 유지 */
+  @media (max-width: 430px) {
+    h1 { font-size: 17px; letter-spacing: -0.03em; }
+    header { gap: 6px; }
+    header .head-left { gap: 9px; }
+    header .refresh-link { padding: 0 8px; font-size: 11px; }
+  }
   /* 헤더(브랜드) 클릭 → 홈 복귀 */
   .head-left.brand {
     -webkit-appearance: none;
@@ -5112,48 +5429,78 @@
 
   /* 상단 탭 맨 앞: 🏠 홈 (아이콘만 — 390px에서 6개 탭이 한 줄에) */
   /* v24: 🏠 홈 버튼 터치 영역 확대 (40×40 이상 · flex-shrink 0) */
-  .tab.tab-home { flex: 0 0 auto; flex-shrink: 0; min-width: 40px; min-height: 40px; padding: 0 8px; font-size: 16px; line-height: 1; }
+  /* v27.10: 🏠 홈도 다른 알약과 같은 높이(44)의 원형 아이콘 알약 — 같은 톤·테두리 규칙(.tab / .tab.active) 공유 */
+  .tab.tab-home { flex: 0 0 auto; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 3px; font-size: 16px; line-height: 1; justify-content: center; }
   @media (max-width: 430px) {
-    .tabs { gap: 2px; padding: 3px; }
-    .tab { padding: 0 4px; gap: 2px; font-size: 11.3px; letter-spacing: -0.035em; }
+    .tabs { gap: 4px; padding: 0; }
+    .tab { padding: 0 5px; gap: 2px; font-size: 11.3px; letter-spacing: -0.035em; }
     .tab-count { font-size: 10px; }
-    .tab.tab-home { flex-shrink: 0; min-width: 40px; min-height: 40px; padding: 0 6px; font-size: 15px; }
+    .tab.tab-home { flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 3px; font-size: 15px; }
   }
 
   /* 홈: 상단 얇은 종목 퀵 필터 칩 1줄 */
   .filters.home-filters { gap: 6px; margin-bottom: 2px; }
   .filters.home-filters .chip { min-height: 30px; padding: 0 10px; font-size: 12px; font-weight: 700; }
-  .filters.home-filters .chip.active { background: #1D4ED8; color: #FFFFFF; }
+  /* v27.7: 홈 종목 필터 활성 칩도 다른 탭·칩과 동일하게 var(--text)/var(--on-key) — 라이트 #111214/흰색 · 다크 #F4F5F7/#111214 */
+  .filters.home-filters .chip.active { background: var(--text); color: var(--on-key); }
 
-  /* 홈(v24): 시간대별 묶음 — 크고 또렷한 시간대 헤더(접기/펼치기 아코디언) + 밝고 차분한 화이트 카드 */
-  .grid.home-grid { display: flex; flex-direction: column; gap: 2px; }
-  @media (max-width: 520px) { .grid.home-grid { padding-right: 34px; } }
-  .home-sec { display: flex; flex-direction: column; gap: 4px; margin-top: 0; min-width: 0; }
+  /* 홈(v26): 시간대 접기/펼치기 — 흰 배경과 확 구분되는 연한 블루 아코디언 바 + 접기/펼치기 칩 */
+  .grid.home-grid { display: flex; flex-direction: column; gap: 8px; }
+  /* v27: v26의 우측 34px 전용 레인 제거 — 좌우 16px 대칭 여백으로 꽉 채우고, 우측 유리 바는 카드 위에 그라데이션으로 겹쳐 띄운다 */
+  .home-sec { display: flex; flex-direction: column; gap: 5px; margin-top: 0; min-width: 0; }
   .home-sec-head {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
+    align-items: center;
+    gap: 7px;
     width: 100%;
-    min-height: 44px;
-    margin: 2px 0 0;
-    padding: 6px 2px 2px;
-    border: 0;
-    background: transparent;
+    min-height: 48px;
+    margin: 0;
+    padding: 8px 9px 8px 12px;
+    border: 1px solid #B7CCF2;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #EEF4FF 0%, #DCE9FC 100%);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .07), inset 0 1px 0 rgba(255, 255, 255, .65);
+    color: #0F172A;
     font-family: inherit;
     text-align: left;
     cursor: pointer;
     min-width: 0;
     -webkit-appearance: none;
     appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 140ms ease, border-color 140ms ease, transform 110ms ease-out;
   }
-  .home-sec-head:active { opacity: .72; }
+  .home-sec-head:active { transform: scale(.99); background: linear-gradient(180deg, #E3EDFF 0%, #CFE0FA 100%); }
   .home-sec-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .home-sec-title { color: #0F172A; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-  .home-sec-range { color: #64748B; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
-  .home-sec-meta { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: #64748B; }
-  .home-sec-count { color: #64748B; font-size: 11.5px; font-weight: 700; }
-  .home-sec-caret { color: #64748B; font-size: 10px; line-height: 1; transition: transform 180ms ease; }
-  .home-sec.is-collapsed .home-sec-caret { transform: rotate(-90deg); }
+  .home-sec-title { flex: 0 0 auto; color: #0F172A; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .home-sec-range { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #475569; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .home-sec-meta { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
+  .home-sec-count { color: #334155; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .home-sec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(29, 78, 216, .28);
+  }
+  .home-sec-chip-open, .home-sec-chip-closed { display: inline-flex; align-items: center; gap: 3px; }
+  .home-sec-chip-closed { display: none; }
+  .home-sec-chip .home-sec-caret { font-size: 8.5px; line-height: 1; }
+  /* 접힌 상태: 바·칩을 슬레이트 톤으로 낮추고 '펼치기 ▼' 칩 표시 */
+  .home-sec.is-collapsed .home-sec-head { background: linear-gradient(180deg, #F1F5F9 0%, #E4EAF3 100%); border-color: #C2CEDF; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+  .home-sec.is-collapsed .home-sec-title { color: #334155; }
+  .home-sec.is-collapsed .home-sec-count { color: #64748B; }
+  .home-sec.is-collapsed .home-sec-chip { background: #475569; box-shadow: none; }
+  .home-sec.is-collapsed .home-sec-chip-open { display: none; }
+  .home-sec.is-collapsed .home-sec-chip-closed { display: inline-flex; }
   .home-sec-body { display: flex; flex-direction: column; gap: 4px; }
   .home-sec.is-collapsed .home-sec-body { display: none; }
   .home-row {
@@ -5182,9 +5529,10 @@
   .home-row:active { transform: scale(.985); }
   .home-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .home-row.is-ended { background: #F8FAFC; color: #64748B; }
-  .home-row-time { flex: 0 0 auto; width: 33px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1; }
-  .home-row-clock { font-size: 12.8px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #334155; }
-  .home-row-state { font-size: 9px; font-weight: 800; color: #64748B; line-height: 1; }
+  /* v27.10: '경기전 / 진행중 / 종료' 3글자 라벨이 1줄로 잘리지 않게 시간 칸을 33px → 40px */
+  .home-row-time { flex: 0 0 auto; width: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1; }
+  .home-row-clock { font-size: 12.8px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #334155; white-space: nowrap; }
+  .home-row-state { font-size: 9px; font-weight: 800; color: #64748B; line-height: 1; white-space: nowrap; }
   .home-row-state.is-live { color: #B45309; }
   .home-row-state.is-done { color: #94A3B8; }
   .home-row-teams { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
@@ -5207,29 +5555,27 @@
     line-height: 1.3;
   }
   .home-vs { flex: 0 0 auto; color: #94A3B8; font-size: 8.5px; font-weight: 700; line-height: 1; }
-  /* 홈 카드 ☆/★ 토글 — 카드 안에서 바로 즐겨찾기 (터치 영역 ::after 44×44) */
+  /* 홈 카드 ☆/★ 토글 (v27: 원형 테두리 제거 · 단독 25px 별 아이콘 + 골드 글로우/반짝임) */
   .home-fav-btn {
     flex: 0 0 auto;
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     margin: 0;
     padding: 0;
-    border: 1px solid #CBD5E1;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    color: #64748B;
-    font-family: inherit;
-    font-size: 19px;
-    font-weight: 700;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #94A3B8;
     line-height: 1;
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
-    transition: transform 120ms ease-out, color 120ms ease-out, background 120ms ease-out, border-color 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), color 180ms ease-out;
   }
   .home-fav-btn::after {
     content: "";
@@ -5240,13 +5586,78 @@
     height: 44px;
     transform: translate(-50%, -50%);
   }
-  .home-fav-btn:active { transform: scale(.9); }
-  .home-fav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .home-fav-btn.is-starred { color: #D97706; border-color: #FCD34D; background: #FFFBEB; }
+  .home-fav-star {
+    width: 25px;
+    height: 25px;
+    display: block;
+    overflow: visible;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+  }
+  .home-fav-star path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: fill 180ms ease-out, stroke 180ms ease-out;
+  }
+  .home-fav-btn:active .home-fav-star { transform: scale(.86); }
+  .home-fav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 8px; }
+  /* 찜 상태: 따뜻한 골드 그라데이션 채움 + 은은한 골드 글로우 + 부드러운 반짝임 */
+  .home-fav-btn.is-starred { color: #F59E0B; }
+  .home-fav-btn.is-starred .home-fav-star path {
+    fill: url(#favStarGold) #FBBF24;
+    stroke: #E08A00;
+    filter: drop-shadow(0 0 3px rgba(251, 191, 36, .62)) drop-shadow(0 1px 1px rgba(180, 83, 9, .22));
+  }
+  .home-fav-btn.is-starred .home-fav-star { animation: favStarTwinkle 2.4s ease-in-out infinite; }
+  /* 스파클 글린트: 별 오른쪽 위에서 작게 반짝 */
+  .home-fav-spark {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, #FFFFFF 0 16%, #FFE68A 34%, rgba(251, 191, 36, 0) 72%);
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+  }
+  .home-fav-btn.is-starred .home-fav-spark { animation: favStarSpark 2.4s ease-in-out infinite; }
+  .home-fav-btn.is-pop .home-fav-star { animation: favStarPop 420ms cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes favStarTwinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    32% { transform: scale(1.08) rotate(-3deg); }
+    52% { transform: scale(.97) rotate(2deg); }
+    68% { transform: scale(1.04) rotate(0deg); }
+  }
+  @keyframes favStarSpark {
+    0%, 58%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); }
+    70% { opacity: 1; transform: scale(1) rotate(22deg); }
+    82% { opacity: .5; transform: scale(.68) rotate(44deg); }
+  }
+  @keyframes favStarPop {
+    0% { transform: scale(.55) rotate(-22deg); }
+    58% { transform: scale(1.24) rotate(8deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-fav-star, .home-fav-spark, .home-fav-btn.is-pop .home-fav-star { animation: none !important; }
+    .home-fav-btn.is-starred .home-fav-spark { opacity: .85; }
+  }
   .home-row-go { flex: 0 0 auto; width: 8px; text-align: center; color: #94A3B8; font-size: 15px; font-weight: 700; line-height: 1; }
   @media (prefers-color-scheme: dark) {
-    .home-sec-title { color: var(--text); }
-    .home-sec-range, .home-sec-count, .home-sec-caret, .home-sec-meta { color: var(--quiet); }
+    .home-sec-head { background: linear-gradient(180deg, rgba(59, 130, 246, .24) 0%, rgba(37, 99, 235, .14) 100%); border-color: rgba(147, 197, 253, .38); box-shadow: none; }
+    .home-sec-head:active { background: rgba(37, 99, 235, .30); }
+    .home-sec-title { color: #F1F5F9; }
+    .home-sec-range { color: #CBD5E1; }
+    .home-sec-count { color: #E2E8F0; }
+    .home-sec-chip { background: #3B82F6; color: #FFFFFF; box-shadow: none; }
+    .home-sec.is-collapsed .home-sec-head { background: rgba(148, 163, 184, .14); border-color: rgba(148, 163, 184, .32); }
+    .home-sec.is-collapsed .home-sec-title { color: #CBD5E1; }
+    .home-sec.is-collapsed .home-sec-count { color: #94A3B8; }
+    .home-sec.is-collapsed .home-sec-chip { background: #64748B; color: #F8FAFC; }
     .home-row { background: linear-gradient(135deg, rgba(255, 255, 255, .07) 0%, rgba(241, 245, 255, .03) 62%, rgba(232, 238, 249, .015) 100%), var(--card); border-color: rgba(255, 255, 255, .10); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .28); }
     .home-row.is-ended { background: rgba(255, 255, 255, .04); color: var(--quiet); }
     .home-team-name { color: var(--text); }
@@ -5254,8 +5665,9 @@
     .home-row.is-ended .home-team-name, .home-row.is-ended .home-row-clock { color: var(--quiet); }
     .home-row-state, .home-vs, .home-row-go { color: var(--quiet); }
     .home-fav { background: rgba(245, 158, 11, .20); border-color: rgba(245, 158, 11, .45); color: #FDE68A; }
-    .home-fav-btn { color: #94A3B8; border-color: rgba(255, 255, 255, .20); background: rgba(255, 255, 255, .06); }
-    .home-fav-btn.is-starred { color: #FBBF24; border-color: rgba(252, 211, 77, .55); background: rgba(245, 158, 11, .18); }
+    .home-fav-btn { color: #94A3B8; }
+    .home-fav-btn.is-starred { color: #FBBF24; }
+    .home-fav-btn.is-starred .home-fav-star path { stroke: #FCD34D; filter: drop-shadow(0 0 4px rgba(251, 191, 36, .55)) drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
   }
 
   /* 홈: 종료 경기 자동 접기 아코디언 */
@@ -5288,33 +5700,36 @@
   .home-ended.is-open .home-ended-body { display: flex; }
   .home-empty { padding: 18px 12px; border-radius: 12px; background: var(--card); color: var(--quiet); font-size: 12.5px; text-align: center; }
 
-  /* v24: 상단 ★ 내 픽 버튼 — 차분한 소프트 슬레이트 (로얄 블루 그라디언트·노란 배지 제거) */
+  /* v27.2: 상단 ★ 내 픽 버튼 — 비선택(화이트/슬레이트) vs 선택(활성 탭과 같은 솔리드 #111214 + 흰 글자) */
   .top-picks-btn {
-    border: 1px solid #CBD5E1;
-    background: #F1F5F9;
-    color: #1E293B;
-    box-shadow: none;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #475569;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
   }
-  .top-picks-btn .top-picks-star { color: #64748B; }
+  .top-picks-btn .top-picks-star { color: #94A3B8; }
   .top-picks-btn .top-picks-count {
-    background: #E2E8F0;
-    color: #334155;
+    background: #E8EDF4;
+    color: #475569;
     font-weight: 800;
     box-shadow: none;
   }
   .top-picks-btn.active {
-    border-color: #94A3B8;
-    background: #E2E8F0;
-    color: #1E293B;
-    box-shadow: none;
+    border: 1.5px solid #111214;
+    background: #111214;
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .22);
   }
-  .top-picks-btn.active .top-picks-count { background: #CBD5E1; color: #1E293B; }
+  .top-picks-btn.active .top-picks-star { color: #FFFFFF; }
+  .top-picks-btn.active .top-picks-count { background: #FFFFFF; color: #111214; box-shadow: none; }
   @media (prefers-color-scheme: dark) {
-    .top-picks-btn { border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #E2E8F0; }
+    .top-picks-btn { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); color: #CBD5E1; }
     .top-picks-btn .top-picks-star { color: #94A3B8; }
-    .top-picks-btn .top-picks-count { background: rgba(255, 255, 255, .14); color: #E2E8F0; }
-    .top-picks-btn.active { border-color: rgba(255, 255, 255, .32); background: rgba(255, 255, 255, .16); color: #F1F5F9; }
-    .top-picks-btn.active .top-picks-count { background: rgba(255, 255, 255, .24); color: #F1F5F9; }
+    .top-picks-btn .top-picks-count { background: rgba(255, 255, 255, .14); color: #CBD5E1; }
+    /* 다크: 활성 탭(--key #F4F5F7 + --on-key #111214)과 완전히 동일하게 통일 */
+    .top-picks-btn.active { border: 1.5px solid #F4F5F7; background: #F4F5F7; color: #111214; box-shadow: 0 2px 10px rgba(0, 0, 0, .40); }
+    .top-picks-btn.active .top-picks-star { color: #111214; }
+    .top-picks-btn.active .top-picks-count { background: #111214; color: #F4F5F7; }
   }
 
   /* 내 픽: 상단 1줄 미니 현황 바 */
@@ -5408,6 +5823,18 @@
     .group-card.is-final.is-miss,
     .group-card.is-final.is-voidall { border-left-color: #3A3F48; background: #17191D; }
   }
+  /* ===== v27.2: 상단 3영역(업데이트 · 나의 손익 · ★ 내 픽)만 우측 유리 바 폭만큼 오른쪽 여백 (v27.7: 원형 28px · right 5px 기준) =====
+     오른쪽 바: right 5px + width 28px → 좌측 경계 = 뷰포트 우측 -33px.
+     .wrap 우측 padding 16px 기준 레인 = 28 + 5 + 6 - 16 = 23px → 요소 우측 끝이 바 좌측보다 6px 왼쪽(겹침 0, 여유 ≥ 4px).
+     아래 본문(탭 바·경기 스트립·카드·조합/합계 바)은 좌우 16px/16px 대칭 유지. */
+  :root { --fab-lane: 23px; }
+  @media (max-width: 1020px) {
+    header { margin-right: var(--fab-lane); }
+    .pnl-bar { width: calc(100% - var(--fab-lane)); }
+    .top-picks-bar { margin-right: var(--fab-lane); }
+    /* 공개용: 업데이트 배너(공개 전용 요소)도 우측 버튼 바 레인만큼 오른쪽 여백 */
+    .upd-banner { margin-right: var(--fab-lane); }
+  }
 </style>
 <style>
   /* ===== v25 공개용 헤더: 왼쪽 아이콘·제목·짧은 1줄 부제 + 오른쪽 3단 세로 정렬(새로고침 → 알림 → 내 픽) ===== */
@@ -5467,7 +5894,9 @@
   .head-actions.head-stack .top-picks-star { font-size: 11.5px; line-height: 1; }
   .head-actions.head-stack .top-picks-count { min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
   .head-actions.head-stack #refreshBtn,
-  .head-actions.head-stack #pushBtn { border: 1px solid rgba(15, 23, 42, .10); }
+  .head-actions.head-stack #pushBtn { border: 1px solid rgba(15, 23, 42, .10); padding: 0 5px; gap: 4px; font-size: 10px; }
+  .head-actions.head-stack #refreshBtn .glyph,
+  .head-actions.head-stack #pushBtn .glyph { width: 12px; height: 12px; }
   .head-actions.head-stack .stack-btn::after {
     content: "";
     position: absolute;
@@ -5489,6 +5918,11 @@
   <defs>
     <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
     <symbol id="glyph-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 17.3l-5.5 2.9 1.2-6.1L3.2 9.9l6.1-.8z"/></symbol>
+    <linearGradient id="favStarGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE680"/>
+      <stop offset="0.5" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#E08A00"/>
+    </linearGradient>
     <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="glyph-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
     <symbol id="glyph-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V3"/><path d="m8 7 4-4 4 4"/></symbol>
@@ -5527,7 +5961,7 @@
   </div>
 
   <button type="button" class="pnl-bar" id="pnlOpenBtn" aria-label="나의 손익 열기">
-    <span class="pnl-bar-text" id="pnlBarText">이번 주 0P · 수익 0P · 적중 0%</span>
+    <span class="pnl-bar-text" id="pnlBarText">오늘 기록 없음</span>
     <span class="pnl-bar-cta">📊 나의 손익</span>
   </button>
 
@@ -5554,10 +5988,10 @@
 </div>
 
 <div class="side-fab" id="sideFab" role="group" aria-label="빠른 이동">
-  <button type="button" class="fab-btn" id="fabTop" aria-label="맨 위로">맨위</button>
-  <button type="button" class="fab-btn" id="fabNext" aria-label="다음 경기로">다음경기</button>
-  <button type="button" class="fab-btn" id="fabTicket" aria-label="배당 선택으로 이동">티켓</button>
-  <button type="button" class="fab-btn fab-picks" id="fabPicks" aria-label="내 픽으로 이동">내픽<span class="fab-badge" id="fabPickCount" hidden>0</span></button>
+  <button type="button" class="fab-btn is-active" id="fabTop" aria-label="맨 위로" aria-pressed="true"><span class="fab-lbl">맨위</span></button>
+  <button type="button" class="fab-btn" id="fabNext" aria-label="다음 경기로" aria-pressed="false"><span class="fab-lbl">다음</span></button>
+  <button type="button" class="fab-btn" id="fabTicket" aria-label="배당 선택으로 이동" aria-pressed="false"><span class="fab-lbl">티켓</span></button>
+  <button type="button" class="fab-btn fab-picks" id="fabPicks" aria-label="내 픽으로 이동" aria-pressed="false"><span class="fab-lbl">내픽</span><span class="fab-badge" id="fabPickCount" hidden>0</span></button>
 </div>
 
 <div class="pnl-modal" id="pnlModal" hidden>
@@ -5567,7 +6001,14 @@
       <h2 class="pnl-title">📊 나의 손익</h2>
       <button type="button" class="pnl-close" id="pnlCloseBtn" aria-label="나의 손익 닫기">닫기</button>
     </div>
-    <div class="pnl-body" id="pnlBody"></div>
+    <div class="pnl-tabs" id="pnlRangeTabs" role="tablist" aria-label="손익 기간">
+      <button type="button" class="pnl-tab active" id="pnlTabAll" role="tab" aria-selected="true" aria-controls="pnlBody" tabindex="0" data-pnl-range="all">전체</button>
+      <button type="button" class="pnl-tab" id="pnlTabDay" role="tab" aria-selected="false" aria-controls="pnlBody" tabindex="-1" data-pnl-range="day">일간</button>
+      <button type="button" class="pnl-tab" id="pnlTabWeek" role="tab" aria-selected="false" aria-controls="pnlBody" tabindex="-1" data-pnl-range="week">주간</button>
+      <button type="button" class="pnl-tab" id="pnlTabMonth" role="tab" aria-selected="false" aria-controls="pnlBody" tabindex="-1" data-pnl-range="month">월간</button>
+      <button type="button" class="pnl-tab" id="pnlTabYear" role="tab" aria-selected="false" aria-controls="pnlBody" tabindex="-1" data-pnl-range="year">연간</button>
+    </div>
+    <div class="pnl-body" id="pnlBody" role="tabpanel" aria-labelledby="pnlTabAll"></div>
   </div>
 </div>
 
@@ -5754,7 +6195,7 @@ const EMBLEM_DATA = {
   lazio: 'data:image/webp;base64,UklGRmgKAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSEkDAAABoATJtmnbGnPO9fht2zafbbW+bdu2bdst27Zt2z5nYXzsd/baZ+/mfxERMQGYNqa4ik3ziLmKtZMuFJNSauhexZhLTjn5tFNP+e/JJxWeUHj88ccfd/yx+0xZFICWMGCmdTbd+7DDDzv88MMPO/zQQwoPKjzggAP232f/Y4dAi0Rnu4IV//XIlj1gnYhg1Uu/YMVXzqtS9N9ht/9G/tX2mQPJF/vBTU0hxwYy+cytNvn9ZSuhcwWW2OQq0ofErCl4+g3Ro8ihzy1MPjFrip68bvP5AZOOYApgr59IpiwkQ+I49FARc5jlQbYT80aSX64HwBSl1RkW3O/eQB9SFsb4+zgU9nuDnllT8PQvHjYXnBPkNQCjPyMZUg4m8uzVZ51r6OWJgVkDyedXA2DIr84w+y43/UmGlIGJ5Pc/k4zMmHziT/du1RPiBNUqgLXu+Jb0oRwZSMaQWD56kjfOB0BRvTgD5jg/kjGkUmRKzJnI1tEDADVBd6oCKx/5KMmQSuWMPvHV69cGRNDFogA2f/IPMlYVAsnDBXCGLlcnwBK3ezJWkGIkX710KMQUdTQBln2cjCFXIHnP9j0ARW1V4VZ6mIwxRwpsPbM9ADPUWQE3/DyWT8GTN/cD1AnqrgA2ecaXIfnN9oAYmlBM4QY/l2IHKbbu2XtumKIJ1cwc5D4f2WHkTgB6OWeAqtSscNnLPFMHMe6EBl118KChgw9rMbHDFPfYcKMNNthg/Q3Hi1ux33yQGgleJsn4JzN/JQOnDN5uAUidnoztGFk6+OC9b/vXZhjRb6uBg6F1epqB2SPfcWP7rzRxxSaT2UcOGqCCxnpbgZ6odReIQpsNgnr/H8IzDad4tJo3pXYOV9PnC3wSgtrtV4Xn1XB1MwxkrGKP+gmm+5IpW0qrwOoGh4vpc8X0uglqb1iLMZfnfnD1g+I+hjwp/jiHSAMYVk8+ZfE8EIYmNJzKdo7A13urNIJYz6fpy8XYWhWKZlTM9yF9mRi4AQxNaVj8PbY7C+Q2cGhOw7wPMYWpRc+fpsChSQ3u2MAYEskYyPuXhkOzKrDmnSSDJ/nu1oChacWAYTf9SvLJbaaDKBpYFVhg64NWBWBoaDP81wTNrc4ppjUKAFZQOCD4BgAAsB8AnQEqYABgAD5RJI1Eo6IhFVyt1DgFBLYAPBv6l5qlZ/v2/IlKsD+oD7oPcA/UXzjv0A9x/7VeoD9nvXD9C/+Q9QD+u9Qr6AHlo/tv8Fn7WfuB8Av7Ef/+63+Fvic8me1OVPRjsihzsti+g/7zwRtUqSg/gPAG8N9gD+U/1f/S+yx/Wf9/yifSf/Z9wf+U/1H/n/3TtgftH7Jf6woOP4j+ZpmGlhm5bcegVMA4+oPF4fdzb3o4DuKo20Il2rnXDvMLX58DI96xt5QoW+ftDX1d3/zB0pSwvne/qFn7bWmKMmcS9bshBBguLnzlJNzvhFqyGe8bPHLVTgVxj/S/R0Jx3j4rgAD+/keER/dvVL74W1F9euWMWWAxmEjhgYl62R8ag2AGxc16fKroW8IUtEPLhr7dCVK/9bufkK/0RjVxyVS5tw7//83H/irPIpSqUF6/zQPHLbn6m4pmJ/vqBx//kyXHllwj11nlK0gTKM2j6e9ZyiY5etcA3niCeBrxB8baAcMhaZwm0Qzjn2VJ+Gtnlw6PcQOnSoDh4lyZsHLGGMGARC0LKCsTjZb3H0vQyx8xqh6A09muMSdo/iCkPrdjxr/9STeXlMDlqE2SwwtQekUCU3h43j4UIqcMeypo4UBPvAEo/BxaPpWqKviDqRhjO8v3hzkaszh754YzqhveU3jHt3c8uHTcqZF35BRwRaxyLePo7MZGRpDmQosDd244SFQ1lxrDzHrbqhS8c6aPa1+youYN/jkdbZaQFeb+ZBc/ep/lyr+ZsXUD8K3+ZUfyv/eDy8quGA/fLRQTWQSESKZ20kyR02GajgKW1WJjvE4KRs7LPt4gN+mn0GH4tDutkE6OSpSbBGp9HwqootlaO1SUfGrm5KXXD+4q2UrpnKqs8zJ/wPExqGABC5PXbiKIel4rBCnbAohBtrWA31+zMfVv2JHEtdwCnanDiEf3Q7W52T+0YW5FxT95IZPKI8WIVv109A9pIj/RoWAtYiOfHjMcaY0l9XKtfuk/SQ8A9icFcMhfOe8CLms9LLRFl4LCiAJhjuIQVzMPKHyG9oRsbI94LTgrkQ9djCCgODz0W1GgW2ucJ2byJOJYRXrud88aIFUyTLUsJJsw8sPm9t73VPujzmTgv2rmWnvG4nmdw2Pth/AS12OSj+rwarjulmMkPriwFUbg7h+O7Ltub5b2mrt6TtvWv/2kZ73E4vd2iPSUncmXZz/D+IeWQ+g1wO9ooBVCjBOUMZe3L18j+l7J+TYjgBZirH5EcUf1wDeLbz0I6Vs2+X8SD9/C/z6/z7FZfeCcfhM6PLzW+kU8lfzWl3yBVj9MTwf2Ab0NWAsmedsaMUV+sW38Y2Sn9WD6tR+C1HRNLJ1pfvGZETwCH+cU3W3OdBv/Q+15n/fH31ZxjiD2g8nRNjq+tBy3l13ODGoCqN8rqic0Zd1qkKS6kIAkVgkjjiEVnGviF4eBV/VdAiK0ay5P0L1KwnLzZIWcs9DWkwAx+Df+5OT41z2u6GSeWSQXQv+2DkatszdRe26Vg2Nb7p3/roOySNN89xy/nmopPOfm8t7/tGJx0VOxUB+QBHXtKK4I8ndOH/iY48AbJ8N+O/pCUfO9eZvKlqAOB0O4cC/1K4/SjhYO5lfyWVRnOcShCFuypohMOpYGeuJkfcAWvsL04dvYq4S2TnnTZfqUPLqyEQj+uWVk8LNjR0qlrvnfxDW7WjvGK36xSVkcj5muH8MgeG85iyOR8/I5vbTJ8KAFhGy5vcCyJ0X+/4xmHI/n1nnPkEMch90TJLL0PmxmF2VX0gYA7yWhmkS+8R9lE9nEQw+WXS+ctiLI7HYCgG9fVLVP5u2OTu3G//59dH/Ex8JrfXuw+k33vcFDRYtYXxuDisTIkjb1/oplN9jiaGCSr+Uw61aZopNV/tqQ8yJBjubMQQrCYL2Cb64NaUjGf60NTqChC5v1HjaE09n64Oor5r3fHn/lxeACDXQJacKEv9H1nQRA9bASMhFRojKUhnBWljFm87T/85W4U6ec6QAs7eBHS7ahw7BS1jMvzgIBsbhAHXcRKdRaaalAxws9a2YEyxDayJ2lc2jhfNtk2Mp9MhcCf6M4uJoFixFm+i/CSjC/sk6m9WiPtf5Ee/pEISMw3POHTBXDlrbBR+qfaSDwld4IhcI6/TkRfwV5XISSi1tnEx/+jmWBInkmr7p31GnbMnYb2OawxCQhLsMpXgf6VASDMLUPyX6L5LLJmW4MoAxxpw/8pR2i2w9GTMyR7voo1bdnOmFlqZNzQPm/fjdCamj+TS7H509t/Zke1u6geTpdu58Yo6SUSu14mrauMEBgmhX0P1uB36aLYdzmVd1/NqNkCJVfFJo+Q+YwBwCxyAAAAAA='
 };
 
-const MATCHES = [
+let MATCHES = [
   {
     type: 'match',
     id: 'vb-20270102-kepco-kb',
@@ -7536,7 +7977,7 @@ const MATCHES = [
 ];
 
 /* 최근 결과 (1/2 새벽 EPL · 1/1 배구·농구 5경기 · 12/31~12/30 완료분) */
-const RESULTS = [
+let RESULTS = [
   {
     type: 'result',
     id: 'res-20270102-ibk-heungkuk',
@@ -7810,7 +8251,7 @@ const RESULTS = [
 /* ================= 프로토 승부식 회차 & 같은 회차 아카이브 ================= */
 /* 현재 회차 — 프로토 승부식 2027년 2회차 (발매 1/1 08:00 ~ 1/3 23:00 마감 · 대상 1/1~1/4).
    회차가 바뀌면 이 PROTO_ROUND.key만 새 회차 값으로 바꾼다 — 내 픽은 회차가 바뀔 때만 정리된다. */
-const PROTO_ROUND = {
+let PROTO_ROUND = {
   key: '2027-02',
   label: '승부식 2회차',
   year: 2027,
@@ -7822,7 +8263,7 @@ const PROTO_ROUND = {
 
 /* 같은 회차의 이전 날짜 경기(2027-01-01 금요일 5경기) 아카이브.
    매일 08:00 갱신으로 MATCHES에서 빠져도 같은 회차인 동안 내 픽의 경기 정보·배당·적중 결과를 그대로 복원한다. */
-const ARCHIVE_MATCHES = [
+let ARCHIVE_MATCHES = [
   {
     type: 'match',
     id: 'vb-20270101-kal-sam',
@@ -8639,16 +9080,125 @@ const ARCHIVE_MATCHES = [
     }
   }
 ];
-ARCHIVE_MATCHES.forEach(m => {
-  m.archived = true;
-  m.round = PROTO_ROUND.key;
-  const h = String(m.id || '').match(/-(\d{4})(\d{2})(\d{2})-/);
-  const dt = h ? (Number(h[2]) + '/' + Number(h[3])) : '';
-  if (dt) {
-    if (m.title && m.title.indexOf('오늘 ') === 0) m.title = dt + ' ' + m.title.slice(3);
-    if (m.heroTime && m.heroTime.indexOf('오늘 ') === 0) m.heroTime = dt + ' ' + m.heroTime.slice(3);
+/* ================= data.json — 경기·배당·라인업·결과 데이터 =================
+   - index.html 안의 MATCHES 등은 첫 페인트용 기본값(폴백)이고, 화면은 열 때 data.json을 받아 최신으로 맞춘다.
+   - 헤더 '새로고침' 버튼은 AI 호출 없이(사용량 0) data.json만 다시 받아 데이터를 갈아 끼우고 화면을 다시 그린다.
+   - data.json의 '@E:키'·'@P:키' 토큰은 이 페이지에 내장된 EMBLEM_DATA·BB_PHOTOS 값을 가리킨다. */
+let DATA_UPDATED_AT = '2027-01-02T23:48:15+09:00';
+const DATA_JSON_URL = './data.json';
+
+function decorateArchiveMatches(list) {
+  (list || []).forEach(m => {
+    m.archived = true;
+    m.round = PROTO_ROUND.key;
+    const h = String(m.id || '').match(/-(\d{4})(\d{2})(\d{2})-/);
+    const dt = h ? (Number(h[2]) + '/' + Number(h[3])) : '';
+    if (dt) {
+      if (m.title && m.title.indexOf('오늘 ') === 0) m.title = dt + ' ' + m.title.slice(3);
+      if (m.heroTime && m.heroTime.indexOf('오늘 ') === 0) m.heroTime = dt + ' ' + m.heroTime.slice(3);
+    }
+  });
+}
+decorateArchiveMatches(ARCHIVE_MATCHES);
+
+/* data.json 안의 '@E:키'·'@P:키' 토큰을 내장 엠블럼·선수 사진 값으로 되돌린다 */
+function decodeDataTokens(v) {
+  if (typeof v === 'string') {
+    if (v.indexOf('@E:') === 0) {
+      const k = v.slice(3);
+      return (typeof EMBLEM_DATA !== 'undefined' && EMBLEM_DATA && EMBLEM_DATA[k] !== undefined) ? EMBLEM_DATA[k] : '';
+    }
+    if (v.indexOf('@P:') === 0) {
+      const k = v.slice(3);
+      return (typeof BB_PHOTOS !== 'undefined' && BB_PHOTOS && BB_PHOTOS[k] !== undefined) ? BB_PHOTOS[k] : '';
+    }
+    return v;
   }
-});
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) v[i] = decodeDataTokens(v[i]);
+    return v;
+  }
+  if (v && typeof v === 'object') {
+    Object.keys(v).forEach(k => { v[k] = decodeDataTokens(v[k]); });
+    return v;
+  }
+  return v;
+}
+
+function normalizeDataPayload(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  if (!Array.isArray(payload.MATCHES) || !Array.isArray(payload.RESULTS)) return null;
+  if (!payload.PROTO_ROUND || typeof payload.PROTO_ROUND !== 'object') return null;
+  return {
+    PROTO_ROUND: payload.PROTO_ROUND,
+    MATCHES: payload.MATCHES,
+    ARCHIVE_MATCHES: Array.isArray(payload.ARCHIVE_MATCHES) ? payload.ARCHIVE_MATCHES : [],
+    RESULTS: payload.RESULTS,
+    updatedAt: typeof payload.updatedAt === 'string' ? payload.updatedAt : ''
+  };
+}
+
+function dataSignatureOf(d) {
+  try { return JSON.stringify([d.PROTO_ROUND, d.MATCHES, d.ARCHIVE_MATCHES, d.RESULTS]); } catch (e) { return ''; }
+}
+
+function currentDataSignature() {
+  return dataSignatureOf({ PROTO_ROUND: PROTO_ROUND, MATCHES: MATCHES, ARCHIVE_MATCHES: ARCHIVE_MATCHES, RESULTS: RESULTS });
+}
+
+/* data.json 페이로드를 화면 전역 데이터에 반영한다(성공 시 true) */
+function applyDataPayload(payload) {
+  const next = normalizeDataPayload(decodeDataTokens(payload));
+  if (!next) return false;
+  PROTO_ROUND = next.PROTO_ROUND;
+  MATCHES = next.MATCHES;
+  ARCHIVE_MATCHES = next.ARCHIVE_MATCHES;
+  decorateArchiveMatches(ARCHIVE_MATCHES);
+  RESULTS = next.RESULTS;
+  ALL = MATCHES.concat(RESULTS);
+  if (next.updatedAt) DATA_UPDATED_AT = next.updatedAt;
+  return true;
+}
+
+function hhmmNow() {
+  const d = new Date();
+  const h = d.getHours();
+  const m = d.getMinutes();
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+
+let dataRefreshBusy = false;
+let dataRefreshHandler = null; /* 시험용 훅(운영에서는 null) */
+
+/* data.json 새로고침 — manual=true: 헤더 '새로고침' 버튼(토스트 표시), false: 앱을 열 때 조용히 최신 확인 */
+function refreshFromDataJson(manual) {
+  if (dataRefreshBusy) return;
+  if (typeof fetch !== 'function') {
+    if (manual) showToast('이 브라우저에서는 새로고침을 쓸 수 없어요');
+    return;
+  }
+  dataRefreshBusy = true;
+  fetch(DATA_JSON_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+      return res.json();
+    })
+    .then(function (payload) {
+      const before = currentDataSignature();
+      const beforeAt = DATA_UPDATED_AT;
+      if (!applyDataPayload(payload)) throw new Error('invalid data.json');
+      const changed = (before !== currentDataSignature()) || (beforeAt !== DATA_UPDATED_AT);
+      if (changed) {
+        render();
+        try { if (typeof updPaintAll === 'function') updPaintAll(); } catch (e) {}
+      }
+      if (manual) showToast('최신 데이터로 새로고침했어요 · ' + hhmmNow());
+    })
+    .catch(function () {
+      if (manual) showToast('새로고침하지 못했어요. 연결을 확인한 뒤 다시 눌러 주세요.');
+    })
+    .then(function () { dataRefreshBusy = false; });
+}
 
 const LEAGUE_STATUS = [
   ['EPL 19R (오늘 밤~내일 새벽)', '21:30 브라이턴-맨유 · 00:00 아스널-입스위치 · 리버풀-코번트리 · 브렌트퍼드-팰리스 · 노팅엄-풀럼 · 선덜랜드-헐시티 · 02:30 본머스-빌라'],
@@ -8660,15 +9210,16 @@ const LEAGUE_STATUS = [
 ];
 
 
-const ALL = MATCHES.concat(RESULTS);
+let ALL = MATCHES.concat(RESULTS);
 /* 공개용 PWA 전용 저장소 접두사 — 개인 미니앱 저장값과 겹치지 않도록 모든 키 앞에 붙인다 */
 const LS_PREFIX = 'pub:';
 const TABS = ['home', 'picks', 'favorites', 'football', 'volleyball', 'basketball', 'recent'];
 const FILTERS = ['all', 'volleyball', 'basketball', 'football'];
 
-let activeTab = ssGet('sports-tab') || 'home';
+/* v27.7: 첫 화면 원칙 — 껐다 켜면(새 로드) 무조건 🏠 홈·전체로 시작. 실행 중에만 메모리 변수로 이어본다. */
+let activeTab = 'home';
 if (!TABS.includes(activeTab)) activeTab = 'home';
-let activeFilter = ssGet('sports-filter') || 'all';
+let activeFilter = 'all';
 if (!FILTERS.includes(activeFilter)) activeFilter = 'all';
 const copyOpenMap = {};
 
@@ -9028,6 +9579,14 @@ function starButton(m) {
 function favMatches() {
   return pickScopeMatches().filter(m => m && m.type === 'match' && getStar(m.id));
 }
+/* v27.1: ★ 즐겨찾기 탭도 종목 탭과 같은 경기 선택 스트립을 쓴다 — 시간순 정렬 */
+function favTabMatches() {
+  return favMatches().slice().sort((a, b) => homeMatchSortKey(a) - homeMatchSortKey(b));
+}
+function stripMatches(tab) {
+  if (tab === 'favorites') return favTabMatches();
+  return tabMatches(tab);
+}
 
 /* ================= 📊 나의 손익 — 영구 누적 장부 bet:ledger ================= */
 /* 회차가 바뀌어도 bet:ledger는 절대 지우지 않는다 (직접 초기화 버튼 + 확인을 눌렀을 때만 리셋). */
@@ -9198,6 +9757,125 @@ function ledgerMonthly(entries) {
   return out;
 }
 
+/* ===== v27.8: 나의 손익 — 5칸 기간 탭 (전체 · 일간 · 주간 · 월간 · 연간) · v27.9: 선택 기간 필터 ===== */
+const PNL_RANGES = [
+  { id: 'all', label: '전체', summaryTitle: '전체 누적 요약', listTitle: '월별 손익·적중률' },
+  { id: 'day', label: '일간', summaryTitle: '일간 손익 요약', listTitle: '일간 손익·적중률' },
+  { id: 'week', label: '주간', summaryTitle: '주간 손익 요약', listTitle: '주간 손익·적중률' },
+  { id: 'month', label: '월간', summaryTitle: '월간 손익 요약', listTitle: '월별 손익·적중률' },
+  { id: 'year', label: '연간', summaryTitle: '연간 손익 요약', listTitle: '연도별 손익·적중률' }
+];
+const PNL_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+/* 모달을 열 때마다 '전체'로 시작한다 (openPnlModal에서 초기화) */
+let pnlRange = 'all';
+/* v27.9: 기간 탭(일간·주간·월간·연간)에서 선택된 버킷 키. null이면 그 탭의 가장 최근 버킷을 자동 선택한다. */
+let pnlSelectedKey = null;
+
+function pnlRangeDef(id) {
+  for (let i = 0; i < PNL_RANGES.length; i++) if (PNL_RANGES[i].id === id) return PNL_RANGES[i];
+  return PNL_RANGES[0];
+}
+
+/* 장부 항목의 KST 날짜 조각 — date(YYYY.MM.DD)가 있으면 우선 사용, 없으면 at(ms)에서 계산한다.
+   둘 다 없는 항목(날짜 없음)은 '전체' 탭에서만 집계하고 기간별 묶음·기간 필터에서는 제외한다. */
+function ledgerEntryDate(e) {
+  if (!e || typeof e !== 'object') return null;
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(String(e.date || ''));
+  if (m) {
+    const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    if (y && mo >= 1 && mo <= 12 && da >= 1 && da <= 31) return { y: y, mo: mo, da: da, date: e.date, stamp: y * 10000 + mo * 100 + da };
+  }
+  const at = Number(e.at) || 0;
+  if (at > 0) {
+    const dp = ledgerDateParts(at);
+    return { y: dp.y, mo: dp.mo, da: dp.da, date: dp.date, stamp: dp.stamp };
+  }
+  return null;
+}
+
+/* 기간별 묶음(일별·주간·월간·연간) — 장부 항목의 날짜(date/at) 기준, 최신순.
+   주간은 월요일~일요일 주로 묶고, 주 이름은 일요일이 속한 월의 몇 번째 주인지로 붙인다.
+   (예: 2026.12.28(월)~2027.01.03(일) 주 → '1월 1주 (12.28~01.03)') */
+/* v27.9: 항목 하나의 기간 버킷(키·이름·정렬용 stamp) — 묶음 생성과 선택 기간 필터가 같은 함수를 쓴다. */
+function ledgerPeriodOf(d, range) {
+  const p2 = n => (n < 10 ? '0' + n : String(n));
+  let key, name, stamp;
+  if (range === 'day') {
+    const wd = new Date(Date.UTC(d.y, d.mo - 1, d.da)).getUTCDay();
+    key = d.date;
+    name = d.date + ' (' + PNL_WEEKDAYS[wd] + ')';
+    stamp = d.stamp;
+  } else if (range === 'week') {
+    const wd = new Date(Date.UTC(d.y, d.mo - 1, d.da)).getUTCDay();
+    const back = (wd + 6) % 7;
+    const mon = new Date(Date.UTC(d.y, d.mo - 1, d.da - back));
+    const sun = new Date(Date.UTC(d.y, d.mo - 1, d.da - back + 6));
+    const sunMonth = sun.getUTCMonth() + 1;
+    const weekNo = Math.floor((sun.getUTCDate() - 1) / 7) + 1;
+    const mmdd = dt => p2(dt.getUTCMonth() + 1) + '.' + p2(dt.getUTCDate());
+    key = 'W' + sun.getUTCFullYear() + p2(sunMonth) + p2(sun.getUTCDate());
+    name = sunMonth + '월 ' + weekNo + '주 (' + mmdd(mon) + '~' + mmdd(sun) + ')';
+    stamp = sun.getUTCFullYear() * 10000 + sunMonth * 100 + sun.getUTCDate();
+  } else if (range === 'month') {
+    key = d.y + '.' + p2(d.mo);
+    name = key;
+    stamp = d.y * 100 + d.mo;
+  } else {
+    key = String(d.y);
+    name = d.y + '년';
+    stamp = d.y;
+  }
+  return { key: key, name: name, stamp: stamp };
+}
+
+function ledgerPeriodBuckets(entries, range) {
+  const map = {};
+  const out = [];
+  (entries || []).forEach(e => {
+    const d = ledgerEntryDate(e);
+    if (!d) return;
+    const per = ledgerPeriodOf(d, range);
+    const key = per.key, name = per.name, stamp = per.stamp;
+    if (!map[key]) { map[key] = { key: key, name: name, stamp: stamp, count: 0, stake: 0, payout: 0, hits: 0, misses: 0 }; out.push(map[key]); }
+    const b = map[key];
+    b.count += 1;
+    b.stake += Number(e.amount) || 0;
+    b.payout += Number(e.payout) || 0;
+    if (e.status === 'hit') b.hits += 1;
+    else if (e.status === 'miss') b.misses += 1;
+  });
+  out.sort((a, b) => b.stamp - a.stamp);
+  out.forEach(b => {
+    b.profit = b.payout - b.stake;
+    b.decided = b.hits + b.misses;
+    b.rate = b.decided ? Math.round(b.hits * 100 / b.decided) : 0;
+  });
+  return out;
+}
+
+function syncPnlRangeTabs() {
+  const tablist = document.getElementById('pnlRangeTabs');
+  if (!tablist) return;
+  tablist.querySelectorAll('[data-pnl-range]').forEach(btn => {
+    const on = btn.getAttribute('data-pnl-range') === pnlRange;
+    if (btn.classList) btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.setAttribute('tabindex', on ? '0' : '-1');
+  });
+  const body = document.getElementById('pnlBody');
+  const def = pnlRangeDef(pnlRange);
+  if (body && def) body.setAttribute('aria-labelledby', 'pnlTab' + def.id.charAt(0).toUpperCase() + def.id.slice(1));
+}
+
+function setPnlRange(id) {
+  const def = pnlRangeDef(id);
+  if (!def || def.id !== id) return;
+  if (pnlRange !== id) pnlSelectedKey = null; /* v27.9: 탭을 바꾸면 그 기간의 가장 최근 버킷을 기본 선택 */
+  pnlRange = id;
+  syncPnlRangeTabs();
+  renderPnlModal();
+}
+
 function ledgerBySport(entries) {
   const map = {};
   LEDGER_SPORTS.forEach(s => { map[s.id] = { id: s.id, label: s.label, hits: 0, misses: 0, voids: 0 }; });
@@ -9227,11 +9905,14 @@ function renderPnlBar() {
   if (!el) return;
   const ledger = readLedger() || { entries: [] };
   const entries = Array.isArray(ledger.entries) ? ledger.entries : [];
-  const weekStart = ledgerWeekStart(Date.now());
-  const week = entries.filter(e => (Number(e.at) || 0) >= weekStart);
-  const st = ledgerStats(week);
+  /* v27.10: '이번 주' → '오늘'(KST 오늘 날짜) 기준 집계. 다른 날짜 합계를 '오늘'로 보여주지 않는다. */
+  const todayDate = ledgerDateParts(Date.now()).date;
+  const today = entries.filter(e => { const d = ledgerEntryDate(e); return !!(d && d.date === todayDate); });
+  if (!today.length) { el.innerHTML = '오늘 기록 없음'; return; }
+  const st = ledgerStats(today);
   const cls = st.profit > 0 ? 'pnl-up' : (st.profit < 0 ? 'pnl-down' : '');
-  el.innerHTML = '이번 주 <b>' + comma(st.stake) + 'P</b> · 수익 <b class="' + cls + '">' + pnlSigned(st.profit) + '</b> · 적중 <b>' + st.rate + '%</b>';
+  const rateTxt = st.decided ? (st.rate + '%') : '-';
+  el.innerHTML = '오늘 <b>' + comma(st.stake) + 'P</b> · 수익 <b class="' + cls + '">' + pnlSigned(st.profit) + '</b> · 적중 <b>' + rateTxt + '</b>';
 }
 
 let pnlResetConfirm = false;
@@ -9239,14 +9920,40 @@ let pnlResetConfirm = false;
 function renderPnlModal() {
   const body = document.getElementById('pnlBody');
   if (!body) return;
+  const range = pnlRangeDef(pnlRange);
+  const isAll = range.id === 'all';
   const ledger = readLedger() || { entries: [] };
   const entries = Array.isArray(ledger.entries) ? ledger.entries : [];
-  const st = ledgerStats(entries);
-  const months = ledgerMonthly(entries);
-  const sports = ledgerBySport(entries);
+  /* v27.8: '전체' 탭은 v27.7과 완전히 동일한 데이터·문구(ledgerStats/ledgerMonthly/ledgerBySport에 전체 entries 그대로).
+     기간 탭(일별·주간·월간·연간)은 날짜(date/at)가 있는 항목만 기간별로 묶고, 요약·종목별 적중률도 그 항목들로 계산한다.
+     장부 항목(entry)에 날짜가 있고 종목별 데이터는 그 entry.items에 sport/result가 있으므로 entry 날짜로 필터링된다.
+     날짜가 전혀 없는 항목은 기간 탭에서 제외하고 '전체' 탭에만 포함한다. */
+  const dated = entries.filter(e => !!ledgerEntryDate(e));
+  const buckets = isAll
+    ? ledgerMonthly(entries).map(m => ({ key: m.month, name: m.month, count: m.count, stake: m.stake, payout: m.payout, hits: m.hits, misses: m.misses, profit: m.profit, decided: m.decided, rate: m.rate }))
+    : ledgerPeriodBuckets(dated, range.id);
+  /* v27.9: 기간 탭은 선택된 버킷 1개에 속한 항목만 집계한다.
+     선택이 없거나 사라진 버킷이면 그 탭의 가장 최근 버킷(내림차순 첫 번째)을 기본 선택한다. */
+  let selectedBucket = null;
+  let scope;
+  if (isAll) {
+    scope = entries;
+  } else {
+    if (pnlSelectedKey && !buckets.some(b => b.key === pnlSelectedKey)) pnlSelectedKey = null;
+    if (!pnlSelectedKey) pnlSelectedKey = buckets.length ? buckets[0].key : null;
+    selectedBucket = buckets.find(b => b.key === pnlSelectedKey) || null;
+    scope = selectedBucket
+      ? dated.filter(e => { const d = ledgerEntryDate(e); return d && ledgerPeriodOf(d, range.id).key === pnlSelectedKey; })
+      : [];
+  }
+  const st = ledgerStats(scope);
+  const sports = ledgerBySport(scope);
   const sumCls = st.profit > 0 ? 'pnl-up' : (st.profit < 0 ? 'pnl-down' : '');
+  body.setAttribute('data-pnl-range', range.id);
+  syncPnlRangeTabs();
   let html = '';
-  html += `<section class="pnl-card" data-pnl="summary">
+  if (isAll) {
+    html += `<section class="pnl-card" data-pnl="summary">
     <h3 class="pnl-sec">전체 누적 요약</h3>
     <div class="pnl-sum">
       <div class="pnl-sum-item"><span class="pnl-k">누적 참여금</span><strong class="pnl-v">${comma(st.stake)}P</strong></div>
@@ -9255,29 +9962,65 @@ function renderPnlModal() {
     </div>
     <p class="pnl-sum-sub">확정 ${st.count}건 · 적중 ${st.hits} · 미적중 ${st.misses}${st.voids ? ' · 특례 ' + st.voids : ''} · 누적 정산 ${comma(st.payout)}P</p>
   </section>`;
+  } else {
+    html += `<section class="pnl-card" data-pnl="summary">
+    <div class="pnl-sec-head">
+      <h3 class="pnl-sec">${range.summaryTitle}</h3>
+      ${selectedBucket ? `<span class="pnl-badge" data-pnl-selected="${esc(selectedBucket.key)}">${esc(selectedBucket.name)}</span>` : ''}
+    </div>
+    <div class="pnl-sum">
+      <div class="pnl-sum-item"><span class="pnl-k">참여금</span><strong class="pnl-v">${comma(st.stake)}P</strong></div>
+      <div class="pnl-sum-item"><span class="pnl-k">순수익</span><strong class="pnl-v ${sumCls}">${pnlSigned(st.profit)}</strong></div>
+      <div class="pnl-sum-item"><span class="pnl-k">적중률</span><strong class="pnl-v">${st.rate}%</strong></div>
+    </div>
+    <p class="pnl-sum-sub">확정 ${st.count}건 · 적중 ${st.hits} · 미적중 ${st.misses}${st.voids ? ' · 특례 ' + st.voids : ''} · 정산 ${comma(st.payout)}P</p>
+  </section>`;
+  }
 
   html += `<section class="pnl-card" data-pnl="months">
-    <h3 class="pnl-sec">월별 손익·적중률</h3>`;
-  if (!months.length) {
-    html += `<p class="pnl-empty">아직 기록된 손익이 없어요.</p>`;
+    <h3 class="pnl-sec">${range.listTitle}</h3>`;
+  if (!buckets.length) {
+    html += `<p class="pnl-empty">${isAll ? '아직 기록된 손익이 없어요.' : '기록 없음'}</p>`;
   } else {
-    const maxAbs = Math.max.apply(null, months.map(m => Math.abs(m.profit)).concat([1]));
-    html += `<div class="pnl-months">` + months.map(m => {
-      const pct = Math.max(4, Math.min(50, Math.round(Math.abs(m.profit) / maxAbs * 50)));
-      const bar = m.profit < 0
-        ? `<span class="pnl-mchart-bar is-loss" style="right:50%;width:${pct}%"></span>`
-        : `<span class="pnl-mchart-bar is-gain" style="left:50%;width:${pct}%"></span>`;
-      const pcls = m.profit > 0 ? 'pnl-up' : (m.profit < 0 ? 'pnl-down' : '');
-      return `<div class="pnl-month" data-pnl-month="${esc(m.month)}">
+    const maxAbs = Math.max.apply(null, buckets.map(m => Math.abs(m.profit)).concat([1]));
+    if (isAll) {
+      /* 전체 탭: v27.8과 100% 동일한 월별 리스트(정적) */
+      html += `<div class="pnl-months">` + buckets.map(m => {
+        const pct = Math.max(4, Math.min(50, Math.round(Math.abs(m.profit) / maxAbs * 50)));
+        const bar = m.profit < 0
+          ? `<span class="pnl-mchart-bar is-loss" style="right:50%;width:${pct}%"></span>`
+          : `<span class="pnl-mchart-bar is-gain" style="left:50%;width:${pct}%"></span>`;
+        const pcls = m.profit > 0 ? 'pnl-up' : (m.profit < 0 ? 'pnl-down' : '');
+        return `<div class="pnl-month" data-pnl-month="${esc(m.key)}" data-pnl-bucket="${esc(m.key)}" data-pnl-label="${esc(m.name)}">
         <div class="pnl-month-head">
-          <strong class="pnl-month-name">${esc(m.month)}</strong>
+          <strong class="pnl-month-name">${esc(m.name)}</strong>
           <span class="pnl-month-meta">참여 ${comma(m.stake)}P · 손익 <b class="${pcls}">${pnlSigned(m.profit)}</b> · 적중 ${m.hits}/${m.decided} (${m.rate}%)</span>
         </div>
-        <div class="pnl-mchart" role="img" aria-label="${esc(m.month)} 손익 ${pnlSigned(m.profit)}">
+        <div class="pnl-mchart" role="img" aria-label="${esc(m.name)} 손익 ${pnlSigned(m.profit)}">
           <span class="pnl-mchart-zero" aria-hidden="true"></span>${bar}
         </div>
       </div>`;
-    }).join('') + `</div>`;
+      }).join('') + `</div>`;
+    } else {
+      /* v27.9: 기간 탭 — 각 행이 기간 선택 버튼(터치 44px+)이고, 선택 행은 은은하게 강조. 헤더는 항상 2줄 구조. */
+      html += `<div class="pnl-months">` + buckets.map(m => {
+        const pct = Math.max(4, Math.min(50, Math.round(Math.abs(m.profit) / maxAbs * 50)));
+        const bar = m.profit < 0
+          ? `<span class="pnl-mchart-bar is-loss" style="right:50%;width:${pct}%"></span>`
+          : `<span class="pnl-mchart-bar is-gain" style="left:50%;width:${pct}%"></span>`;
+        const pcls = m.profit > 0 ? 'pnl-up' : (m.profit < 0 ? 'pnl-down' : '');
+        const on = m.key === pnlSelectedKey;
+        return `<button type="button" class="pnl-bucket${on ? ' is-selected' : ''}" role="button" tabindex="0" aria-pressed="${on ? 'true' : 'false'}" data-pnl-month="${esc(m.key)}" data-pnl-bucket="${esc(m.key)}" data-pnl-label="${esc(m.name)}" data-pnl-bucket-btn="1">
+        <span class="pnl-bucket-head">
+          <strong class="pnl-month-name">${esc(m.name)}</strong>
+          <span class="pnl-month-meta">참여 ${comma(m.stake)}P · 손익 <b class="${pcls}">${pnlSigned(m.profit)}</b> · 적중 ${m.hits}/${m.decided} (${m.rate}%)</span>
+        </span>
+        <span class="pnl-mchart" role="img" aria-label="${esc(m.name)} 손익 ${pnlSigned(m.profit)}">
+          <span class="pnl-mchart-zero" aria-hidden="true"></span>${bar}
+        </span>
+      </button>`;
+      }).join('') + `</div>`;
+    }
   }
   html += `</section>`;
 
@@ -9313,6 +10056,23 @@ function renderPnlModal() {
 
 function bindPnlBodyEvents(body) {
   if (!body || !body.querySelectorAll) return;
+  body.querySelectorAll('[data-pnl-bucket-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.getAttribute('data-pnl-bucket');
+      if (!k) return;
+      /* v27.9: 키보드로 선택한 경우에만 다시 렌더 뒤 포커스를 되돌린다 (터치 탭에는 포커스 링을 남기지 않음) */
+      let kbFocus = false;
+      try { kbFocus = !!(btn.matches && btn.matches(':focus-visible')); } catch (e) {}
+      pnlSelectedKey = k;
+      renderPnlModal();
+      if (kbFocus) {
+        try {
+          const sel = body.querySelector('[data-pnl-bucket-btn][aria-pressed="true"]');
+          if (sel && sel.focus) sel.focus({ preventScroll: true });
+        } catch (e) {}
+      }
+    });
+  });
   body.querySelectorAll('[data-pnl-reset]').forEach(btn => {
     btn.addEventListener('click', () => { pnlResetConfirm = true; renderPnlModal(); });
   });
@@ -9333,7 +10093,10 @@ function bindPnlBodyEvents(body) {
 function openPnlModal() {
   const m = document.getElementById('pnlModal');
   if (!m) return;
+  pnlRange = 'all'; /* v27.8: 모달을 열 때마다 기본 탭 '전체'로 시작 */
+  pnlSelectedKey = null; /* v27.9: 기간 탭으로 전환하면 가장 최근 버킷부터 선택 */
   pnlResetConfirm = false;
+  syncPnlRangeTabs();
   renderPnlModal();
   m.hidden = false;
   if (m.classList) m.classList.add('show');
@@ -9395,12 +10158,12 @@ function renderTabs() {
       activeTab = btn.dataset.tab;
       ssSet('sports-tab', activeTab);
       updMarkTabSeen(activeTab);
-      if (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football') {
-        const list = tabMatches(activeTab);
+      if (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites') {
+        const list = stripMatches(activeTab);
         if (list.length) setSelectedMatchId(activeTab, list[0].id);
         render();
         scrollBoardTopInstant();
-      } else if (activeTab === 'favorites' || activeTab === 'home') {
+      } else if (activeTab === 'home') {
         render();
         scrollBoardTopInstant();
       } else {
@@ -9482,7 +10245,7 @@ function tabMatches(tab) {
 function selKey(tab) { return 'sports-sel-' + tab; }
 
 function getSelectedMatchId(tab) {
-  const list = tabMatches(tab);
+  const list = stripMatches(tab);
   if (!list.length) return null;
   let id = null;
   try { id = ssGet(selKey(tab)); } catch (e) {}
@@ -9510,16 +10273,18 @@ function matchDateLabel(m) {
 
 function renderMatchStrip() {
   const el = document.getElementById('match-strip');
-  if (activeTab !== 'volleyball' && activeTab !== 'basketball' && activeTab !== 'football') {
+  const stripOn = (activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites');
+  if (!stripOn) {
     el.hidden = true;
     el.innerHTML = '';
     el.classList.remove('is-single', 'is-many');
     return;
   }
-  const list = tabMatches(activeTab);
+  const list = stripMatches(activeTab);
   if (!list.length) {
     el.hidden = true;
     el.innerHTML = '';
+    el.classList.remove('is-single', 'is-many');
     return;
   }
   const selected = getSelectedMatchId(activeTab);
@@ -9554,7 +10319,11 @@ function renderMatchStrip() {
 
 function visibleItems() {
   if (activeTab === 'picks') return pickScopeMatches().filter(m => hasPick(m.id) || getStar(m.id));
-  if (activeTab === 'favorites') return favMatches();
+  if (activeTab === 'favorites') {
+    const list = favTabMatches();
+    const id = getSelectedMatchId('favorites');
+    return list.filter(m => m.id === id);
+  }
   if (activeTab === 'recent') {
     return RESULTS.filter(r => activeFilter === 'all' || r.sport === activeFilter);
   }
@@ -9711,7 +10480,7 @@ function renderCompactComboScore(m) {
   return `<section class="ls" data-ls-sport="${sport}" data-ls-state="${state}" aria-label="${esc(aria)}">
       ${board}
       <div class="ls-foot">
-        <span class="ls-meta"><span>10분마다 갱신</span><span class="ls-sep" aria-hidden="true">·</span><span class="ls-upd${updCls}">${esc(upd)}</span></span>
+        <span class="ls-meta"><span>5분마다 갱신</span><span class="ls-sep" aria-hidden="true">·</span><span class="ls-upd${updCls}">${esc(upd)}</span></span>
       </div>
     </section>`;
 }
@@ -10865,24 +11634,57 @@ function slipHeroHtml(m) {
   </div>`;
 }
 
+function slipShortMarket(label) {
+  return String(label || '')
+    .replace(/^세트핸디캡\s*/, '세트핸디 ')
+    .replace(/^소수\s*핸디캡\s*/, '소수핸디 ')
+    .replace(/^핸디캡\s*/, '핸디 ')
+    .trim();
+}
+/* v27.1: 내 픽 미확정(그룹 전) 경기 — 모든 발매 마켓을 줄바꿈 세로 컴팩트 행으로 전부 표시.
+   선택된 배당은 picked 하이라이트, 나머지는 그대로 남아 기존 togglePick으로 즉시 변경 가능 */
+function slipQuickChipsHtml(m, pickedList) {
+  const rows = (m && m.odds && Array.isArray(m.odds.rows)) ? m.odds.rows : [];
+  const picked = Array.isArray(pickedList) ? pickedList : (pickedList ? [pickedList] : []);
+  const out = [];
+  rows.forEach(r => {
+    const cells = (r.cells || []).filter(c => c && c.key);
+    if (!cells.length) return;
+    const mk = slipShortMarket(r.label) || '배당';
+    const cols = cells.length <= 2 ? cells.length : 3;
+    const btns = cells.map(c => {
+      const on = picked.indexOf(c.key) >= 0;
+      return `<button type="button" class="slip-chip${on ? ' picked' : ''}" data-slip-chip="1" data-pick-id="${esc(m.id)}" data-pick-val="${esc(c.key)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${esc(mk + ' ' + (c.name || '') + ' 배당 ' + (c.val || '') + (on ? ' · 선택됨' : ''))}"><span class="slip-chip-nm">${esc(c.name || '')}</span><b class="slip-chip-od">${esc(c.val || '–')}</b></button>`;
+    }).join('');
+    out.push(`<div class="slip-chip-row" data-slip-market="${esc(mk)}" data-cols="${cols}"><span class="slip-chip-mk">${esc(mk)}</span><div class="slip-chip-btns">${btns}</div></div>`);
+  });
+  return out.join('');
+}
+
 function renderSlipCard(m, choice) {
-  const pv = m.type === 'match' ? (choice || null) : null;
-  const slipKey = m.type === 'match' && pv ? (m.id + ':' + pv) : m.id;
+  /* v27.1: 한 경기에서 여러 배당을 중복 선택한 경우 choice에 배열이 올 수 있다.
+     선택한 배당은 각각 별도 픽 행(체크·삭제 따로)으로 표시하고, 전체 배당 행은 한 번만 그린다. */
+  const pvList = m.type === 'match'
+    ? (Array.isArray(choice) ? choice.filter(Boolean) : (choice ? [choice] : []))
+    : [];
+  const pv = pvList[0] || null;
+  const slipKey = m.type === 'match' && pvList.length ? pvList.map(p => m.id + ':' + p).join('|') : m.id;
   let body = '';
   if (m.type === 'result') {
     body = `<div class="slip-nopick">
       <p class="slip-nopick-msg"><span class="slip-nopick-tag">최종 결과</span>${esc(m.home.name)} ${esc(m.home.score)} : ${esc(m.away.score)} ${esc(m.away.name)}</p>
       <button type="button" class="slip-go-btn" data-slip-go="${esc(m.id)}">최근 결과에서 보기</button>
     </div>`;
-  } else if (pv) {
-    const e = resolvePickEntry(m, pv);
-    const checked = e.odds !== null && isBetChecked(e.key);
-    const res = readItemResult(e.key);
-    const stamp = renderResultStamp(res);
-    const scoreHtml = (res && res.score) ? `<span class="slip-sep" aria-hidden="true">·</span><span class="slip-score">${esc(res.score)}</span>` : '';
-    const stampLine = stamp ? `\n        ${stamp}` : '';
-    const label = `${e.market} ${e.selection} 배당 계산에 포함`;
-    body = `<div class="slip-pick-row${checked ? '' : ' is-off'}">
+  } else if (pvList.length) {
+    const pickRows = pvList.map(pv => {
+      const e = resolvePickEntry(m, pv);
+      const checked = e.odds !== null && isBetChecked(e.key);
+      const res = readItemResult(e.key);
+      const stamp = renderResultStamp(res);
+      const scoreHtml = (res && res.score) ? `<span class="slip-sep" aria-hidden="true">·</span><span class="slip-score">${esc(res.score)}</span>` : '';
+      const stampLine = stamp ? `\n        ${stamp}` : '';
+      const label = `${e.market} ${e.selection} 배당 계산에 포함`;
+      return `<div class="slip-pick-row${checked ? '' : ' is-off'}" data-slip-pick-row="${esc(e.key)}">
       <label class="slip-row">
         <input type="checkbox" class="slip-cb" data-bet-check="${esc(e.key)}"${checked ? ' checked' : ''} aria-label="${esc(label)}"${e.odds === null ? ' disabled' : ''}>
         <span class="slip-row-main">
@@ -10894,16 +11696,26 @@ function renderSlipCard(m, choice) {
       </label>
       <button type="button" class="slip-del" data-slip-del="${esc(m.id)}" data-slip-choice="${esc(pv)}" aria-label="${esc(e.selection)} 픽 삭제"><span aria-hidden="true">×</span></button>
     </div>`;
+    }).join('\n    ');
+    const allChips = slipQuickChipsHtml(m, getPicks(m.id));
+    const chipsBlock = allChips ? `\n    <div class="slip-chip-rows slip-chip-rows-picked" role="group" aria-label="배당 다시 선택">${allChips}</div>` : '';
+    body = `${pickRows}${chipsBlock}`;
   } else {
-    body = `<div class="slip-nopick">
-      <p class="slip-nopick-msg"><span class="slip-nopick-tag">배당 미선택</span>아직 고른 배당이 없어요</p>
-      <button type="button" class="slip-go-btn" data-slip-go="${esc(m.id)}">경기 분석 보기</button>
+    const chips = slipQuickChipsHtml(m, getPicks(m.id));
+    const hint = chips ? '배당을 탭해 바로 선택' : esc((m.odds && m.odds.note) || '배당 준비 중');
+    body = `<div class="slip-nopick slip-nopick-quick">
+      <div class="slip-quick-top">
+        <span class="slip-nopick-tag">배당 미선택</span>
+        <span class="slip-quick-hint">${esc(hint)}</span>
+        <button type="button" class="slip-go-mini" data-slip-go="${esc(m.id)}" aria-label="${esc((m.title || '') + ' 분석 보기')}">분석 ›</button>
+      </div>
+      ${chips ? `<div class="slip-chip-rows" role="group" aria-label="배당 빠른 선택">${chips}</div>` : ''}
     </div>`;
   }
   const aria = m.type === 'result'
     ? `${m.league || ''} ${m.home.name} 대 ${m.away.name} 결과 보기`
     : `${m.title || (m.home.name + ' 대 ' + m.away.name)} 전체 분석 보기`;
-  const livePick = (m.type === 'match' && !isMatchEnded(m) && (!pv || !readItemResult(m.id + ':' + pv)));
+  const livePick = (m.type === 'match' && !isMatchEnded(m) && (!pvList.length || pvList.some(pv => !readItemResult(m.id + ':' + pv))));
   return `<article class="card slip-card${livePick ? ' is-live-pick' : ''}" data-slip-card="${esc(m.id)}" data-slip-key="${esc(slipKey)}">
     <button type="button" class="slip-hero-btn" data-slip-go="${esc(m.id)}" aria-label="${esc(aria)}">${slipHeroHtml(m)}</button>
     ${body}
@@ -11203,6 +12015,14 @@ function bindSlipEvents(el) {
   el.querySelectorAll('[data-slip-go]').forEach(btn => {
     btn.addEventListener('click', () => goToItemFromSlip(btn.dataset.slipGo));
   });
+  /* v27: 배당 미선택 카드의 슬림 배당 칩 — 상세 화면과 같은 togglePick/pick:<id> 키 사용 */
+  el.querySelectorAll('[data-slip-chip]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      togglePick(btn.dataset.pickId, btn.dataset.pickVal);
+      rerenderKeepingScroll();
+    });
+  });
   el.querySelectorAll('[data-slip-del]').forEach(btn => {
     btn.addEventListener('click', () => deleteSlipPick(btn.dataset.slipDel, btn.dataset.slipChoice || ''));
   });
@@ -11362,21 +12182,72 @@ function renderGroupCard(x) {
   </article>`;
 }
 
-function renderGrandTotal(groups) {
-  let amount = 0;
-  let hit = 0;
-  groups.forEach(x => {
-    const c = groupCalc(x.group, x.entries);
-    amount += c.amount;
-    hit += c.hit;
+/* v27.1: 조합 합계 바 — 만 단위 축약(소수 첫째 자리, .0 제거) · 1만 미만은 콤마 숫자 */
+function grandMan(v) {
+  const n = Math.abs(Math.round(Number(v) || 0));
+  if (n === 0) return '0';
+  if (n >= 10000) {
+    let s = String(Math.round(n / 1000) / 10);
+    if (s.indexOf('.') >= 0) s = s.replace(/\.0$/, '');
+    return s + '만';
+  }
+  return comma(n);
+}
+
+/* 부호 포함 표기 — 양수 +, 음수 -, 0은 부호 없음 */
+function grandSigned(v) {
+  const n = Math.round(Number(v) || 0);
+  if (n === 0) return '0';
+  return (n > 0 ? '+' : '-') + grandMan(n);
+}
+
+/* 조합 합계 산출 — 정산 완료(적중·미적중·특례) 조합만 손익에 반영, 참여 금액은 확정 조합 전체 */
+/* · buy   = 확정 조합 전체 stake 합계
+   · refund = 적중 조합 환급금(특례 시 원금) 합계
+   · net    = 환급금 − 정산된 조합 원금 합계 (적중 환급금의 순이익)
+   · loss   = 미적중 확정 조합 stake 합계
+   · total  = 지금까지 정산된 순손익 = 환급금 − 정산된 조합 원금 합계 (ledgerStats.profit와 동일 산식) */
+function grandSummary(groups) {
+  let buy = 0, refund = 0, net = 0, loss = 0, total = 0;
+  (groups || []).forEach(x => {
+    const g = (x && x.group) || {};
+    const entries = (x && Array.isArray(x.entries)) ? x.entries : [];
+    const c = groupCalc(g, entries);
+    const amount = c.amount;
+    const res = getGroupResult(x);
+    buy += amount;
+    if (res.state === 'hit') {
+      const calc = (res.voids > 0) ? groupActiveCalc(g, entries, res.statuses) : c;
+      const payout = (calc && isFinite(calc.hit)) ? calc.hit : 0;
+      refund += payout;
+      net += payout - amount;
+      total += payout - amount;
+    } else if (res.state === 'voidall') {
+      refund += amount;
+      total += 0;
+    } else if (res.state === 'miss') {
+      loss += amount;
+      total -= amount;
+    }
   });
-  return `<div class="card wide grand-total" id="betGrandTotal" role="status" aria-label="전체 합계">
-    <span class="grand-label">총 ${groups.length}개 조합</span>
-    <span class="grand-sep" aria-hidden="true">·</span>
-    <span class="grand-amount">${comma(amount)}P</span>
-    <span class="grand-arrow" aria-hidden="true">→</span>
-    <span class="grand-hit">모두 적중 시 ${comma(hit)}P</span>
-  </div>`;
+  return { buy: buy, refund: refund, net: net, loss: loss, total: total };
+}
+
+function renderGrandTotal(groups) {
+  const s = grandSummary(groups);
+  const refundCls = s.refund > 0 ? ' is-up' : ' is-zero';
+  const lossCls = s.loss > 0 ? ' is-down' : ' is-zero';
+  const totalCls = s.total > 0 ? ' is-up' : (s.total < 0 ? ' is-down' : ' is-zero');
+  const aria = '조합 합계 · 참여 ' + comma(s.buy) + 'P · 환급금 ' + comma(s.refund) + 'P(순이익 ' + pnlSigned(s.net) + ') · 손실 ' + comma(s.loss) + 'P · 현재까지 총 수익 ' + pnlSigned(s.total);
+  return `<div class="card wide grand-total grand-bar" id="betGrandTotal" role="status" aria-label="${esc(aria)}">` +
+    `<span class="grand-item grand-buy" data-grand="buy">${esc(grandMan(s.buy))}(참여)</span>` +
+    `<span class="grand-sep" aria-hidden="true">·</span>` +
+    `<span class="grand-item grand-refund${refundCls}" data-grand="refund">${esc(grandMan(s.refund))}(${esc(grandSigned(s.net))})</span>` +
+    `<span class="grand-sep" aria-hidden="true">·</span>` +
+    `<span class="grand-item grand-loss${lossCls}" data-grand="loss">${esc(grandMan(s.loss))}(손실)</span>` +
+    `<span class="grand-sep" aria-hidden="true">·</span>` +
+    `<span class="grand-item grand-total-val${totalCls}" data-grand="total">${esc(grandSigned(s.total))}(총)</span>` +
+    `</div>`;
 }
 
 function renderGroupConfirm(x, c) {
@@ -11449,11 +12320,16 @@ function renderPicksList(el, items) {
     ` <span class="ps-sep" aria-hidden="true">·</span> 확정 <b class="ps-num" data-ps-groups="1">${groups.length}</b>조합` +
     ` <span class="ps-sep" aria-hidden="true">·</span> <span class="ps-round">${esc(roundShort)} 합계</span> <b class="ps-num" data-ps-total="1">${comma(groupAmountTotal)}</b>P</div>`;
   /* ① 작성 중인 새 픽·금액 입력칸(미확정 슬립)을 맨 위에, 확정 조합은 최신순(마지막에 고정한 조합 → 처음 조합)으로.
-     저장은 bet:groupOrder 그대로 두고 표시만 역순으로 그려 기존 조합 번호·데이터와 100% 호환한다. */
+     저장은 bet:groupOrder 그대로 두고 표시만 역순으로 그려 기존 조합 번호·데이터와 100% 호환한다.
+     v27.1: 한 경기 중복 선택은 카드 1장에 선택 항목별 픽 행을 각각(체크·삭제 따로) 표시한다. */
+  const renderedMatch = {};
   pool.forEach(x => {
-    const e = resolvePickEntry(x.match, x.choice);
-    html += renderSlipCard(x.match, x.choice);
-    if (lastCheckedKey && e.key === lastCheckedKey) html += renderBetCalc();
+    const mid = x.match.id;
+    if (renderedMatch[mid]) return;
+    renderedMatch[mid] = true;
+    const pvs = pool.filter(y => y.match.id === mid).map(y => y.choice);
+    html += renderSlipCard(x.match, pvs);
+    if (lastCheckedKey && pvs.some(pv => (mid + ':' + pv) === lastCheckedKey)) html += renderBetCalc();
   });
   groups.slice().reverse().forEach(x => { html += renderGroupCard(x); });
   if (groups.length) {
@@ -11466,7 +12342,8 @@ function renderPicksList(el, items) {
 
 /* ================= v23: 🏠 홈(메인화면) ================= */
 const HOME_FILTERS = ['all', 'football', 'volleyball', 'basketball'];
-let homeFilter = ssGet('sports-home-filter') || 'all';
+/* v27.7: 새 로드에서는 홈 필터도 항상 '전체' — 실행 중 탭 전환은 메모리 변수로 유지 */
+let homeFilter = 'all';
 if (HOME_FILTERS.indexOf(homeFilter) < 0) homeFilter = 'all';
 
 function homeMatchDateStamp(m) {
@@ -11492,10 +12369,65 @@ function homeTimeBucket(m) {
   if (h >= 6 && h < 12) return { id: 'morning', title: '오전', range: '06:00~11:59', label: '오전 (06:00~11:59)', order: 0 };
   return { id: 'night', title: '밤·새벽', range: '21:00~', label: '밤·새벽 (21:00~)', order: 3 };
 }
+/* v27.10: 홈 경기 상태 자동 판별 재료 — 경기 ID의 날짜(YYYYMMDD)와 표시 시계(HH:MM)를 KST epoch(ms)로 바꾼다.
+   날짜가 다른 경기(내일 새벽·어제 경기)를 오늘 시각과 잘못 비교하지 않도록 반드시 이 값으로 비교한다. */
+function matchKstStartMs(m) {
+  const stamp = homeMatchDateStamp(m);
+  if (!stamp) return 0;
+  const t = matchClock(m);
+  if (!/^\d{1,2}:\d{2}$/.test(t)) return 0;
+  const y = Math.floor(stamp / 10000), mo = Math.floor(stamp / 100) % 100, da = stamp % 100;
+  if (!y || mo < 1 || mo > 12 || da < 1 || da > 31) return 0;
+  const mins = homeMatchMinutes(m);
+  const h = Math.floor(mins / 60), mi = mins % 60;
+  return Date.UTC(y, mo - 1, da, h, mi) - 9 * 3600 * 1000;
+}
+/* 예상 경기 길이(분) — 배구·농구 2시간 30분 · 축구 2시간 10분 */
+function matchRunMinutes(m) {
+  return (m && m.tab === 'football') ? 130 : 150;
+}
+function sameTeamKey(a, b) {
+  const x = String(a || '').replace(/\s+/g, ''), y = String(b || '').replace(/\s+/g, '');
+  if (!x || !y) return false;
+  return x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+}
+/* 최근 결과(RESULTS)에 같은 경기가 이미 들어왔는지 — 같은 종목 + 날짜 ±1일 + 양 팀 이름 */
+function homeResultEntryOf(m) {
+  if (!m || typeof RESULTS === 'undefined' || !Array.isArray(RESULTS)) return null;
+  const stamp = homeMatchDateStamp(m);
+  for (let i = 0; i < RESULTS.length; i++) {
+    const r = RESULTS[i];
+    if (!r) continue;
+    if (r.id && r.id === m.id) return r;
+    if (r.sport && m.tab && r.sport !== m.tab) continue;
+    const hit = String(r.id || '').match(/(\d{4})(\d{2})(\d{2})/);
+    if (stamp && hit) {
+      const rs = Date.UTC(Number(hit[1]), Number(hit[2]) - 1, Number(hit[3]));
+      const ms = Date.UTC(Math.floor(stamp / 10000), Math.floor(stamp / 100) % 100 - 1, stamp % 100);
+      if (Math.abs(rs - ms) > 86400000) continue;
+    }
+    if (sameTeamKey(r.home && r.home.name, m.home && m.home.name) && sameTeamKey(r.away && r.away.name, m.away && m.away.name)) return r;
+  }
+  return null;
+}
+/* 'done' 종료 · 'live' 진행중 · 'pre' 경기전 — 기존 플래그(liveScore·status) → RESULTS → 시작/종료 시각(KST) 순서로 판별 */
+function homePhaseOf(m) {
+  if (!m) return 'pre';
+  if (isMatchEnded(m)) return 'done';
+  if (isLiveMatch(m)) return 'live';
+  if (homeResultEntryOf(m)) return 'done';
+  const start = matchKstStartMs(m);
+  if (!start) return 'pre';
+  const now = Date.now();
+  if (now >= start + matchRunMinutes(m) * 60000) return 'done';
+  if (now >= start) return 'live';
+  return 'pre';
+}
 function homeStatusOf(m) {
-  if (isMatchEnded(m)) return { key: 'done', label: '종료' };
-  if (isLiveMatch(m)) return { key: 'live', label: '중' };
-  return { key: 'pre', label: '전' };
+  const phase = homePhaseOf(m);
+  if (phase === 'done') return { key: 'done', label: '종료' };
+  if (phase === 'live') return { key: 'live', label: '진행중' };
+  return { key: 'pre', label: '경기전' };
 }
 function homeLeanScore(team, compactLean) {
   const raw = String((team && team.name) || '');
@@ -11551,7 +12483,13 @@ function toggleHomeSec(id) {
 function applyHomeFavBtn(btn, on) {
   if (!btn) return;
   if (btn.classList && btn.classList.toggle) btn.classList.toggle('is-starred', !!on);
-  try { btn.textContent = on ? '★' : '☆'; } catch (e) {}
+  if (on && btn.classList && btn.classList.add) {
+    btn.classList.remove('is-pop');
+    try { void btn.offsetWidth; } catch (e) {}
+    btn.classList.add('is-pop');
+    try { if (btn.__favPopTimer) clearTimeout(btn.__favPopTimer); } catch (e) {}
+    btn.__favPopTimer = setTimeout(() => { try { btn.classList.remove('is-pop'); } catch (e) {} }, 440);
+  }
   if (btn.setAttribute) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? '즐겨찾기 해제' : '즐겨찾기 추가');
@@ -11596,7 +12534,7 @@ function homeRowHtml(m) {
         <span class="home-vs">vs</span>
         <span class="home-team away">${emblemImg('home-emblem', m.away.emblem, '')}${fav === 'away' ? '<span class="home-fav" data-fav="away">우세</span>' : ''}<span class="home-team-name">${esc(m.away.name)}</span></span>
       </span>
-      <button type="button" class="home-fav-btn${starred ? ' is-starred' : ''}" data-home-fav="${esc(m.id)}" aria-label="${starred ? '즐겨찾기 해제' : '즐겨찾기 추가'}" aria-pressed="${starred ? 'true' : 'false'}">${starred ? '★' : '☆'}</button>
+      <button type="button" class="home-fav-btn${starred ? ' is-starred' : ''}" data-home-fav="${esc(m.id)}" aria-label="${starred ? '즐겨찾기 해제' : '즐겨찾기 추가'}" aria-pressed="${starred ? 'true' : 'false'}"><svg class="home-fav-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.9l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.5l-5.72 3.01 1.09-6.37L2.74 9.63l6.4-.93z"/></svg><span class="home-fav-spark" aria-hidden="true"></span></button>
       <span class="home-row-go" aria-hidden="true">›</span>
     </div>`;
 }
@@ -11610,8 +12548,9 @@ function renderHomeList(el) {
     bindHomeEvents(el);
     return;
   }
-  const ended = all.filter(m => isMatchEnded(m));
-  const upcoming = all.filter(m => !isMatchEnded(m));
+  /* v27.10: 시간이 지나 끝난 경기도 '종료 N경기' 접힘 그룹으로 (기존 플래그 + 시각 + RESULTS 판별) */
+  const ended = all.filter(m => homePhaseOf(m) === 'done');
+  const upcoming = all.filter(m => homePhaseOf(m) !== 'done');
   const sections = {};
   upcoming.forEach(m => {
     const b = homeTimeBucket(m);
@@ -11624,9 +12563,9 @@ function renderHomeList(el) {
     const collapsed = homeSecIsCollapsed(sec.id);
     const sid = esc(sec.id);
     html += `<section class="home-sec${collapsed ? ' is-collapsed' : ''}" data-home-sec="${sid}" aria-label="${esc(sec.label)}">
-      <button type="button" class="home-sec-head" data-home-sec-toggle="${sid}" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${esc(sec.title)} ${sec.items.length}경기 ${collapsed ? '펼치기' : '접기'}">
+      <button type="button" class="home-sec-head" data-home-sec-toggle="${sid}" data-home-sec-label="${esc(sec.label)}" data-home-sec-count="${sec.items.length}" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${esc(sec.label)} ${sec.items.length}경기 ${collapsed ? '펼치기' : '접기'}">
         <span class="home-sec-title">${esc(sec.title)}</span><span class="home-sec-range">${esc(sec.range)}</span>
-        <span class="home-sec-meta"><span class="home-sec-count">${sec.items.length}경기</span><span class="home-sec-caret" aria-hidden="true">▼</span></span>
+        <span class="home-sec-meta"><span class="home-sec-count">${sec.items.length}경기</span><span class="home-sec-chip" aria-hidden="true"><span class="home-sec-chip-open">접기<span class="home-sec-caret">▲</span></span><span class="home-sec-chip-closed">펼치기<span class="home-sec-caret">▼</span></span></span></span>
       </button>
       <div class="home-sec-body">${sec.items.map(homeRowHtml).join('')}</div>
     </section>`;
@@ -11668,7 +12607,12 @@ function bindHomeEvents(el) {
       const collapsed = toggleHomeSec(secId);
       const sec = (tog.closest ? tog.closest('.home-sec') : null);
       if (sec && sec.classList && sec.classList.toggle) sec.classList.toggle('is-collapsed', collapsed);
-      if (tog.setAttribute) tog.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (tog.setAttribute) {
+        tog.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        const lbl = (tog.dataset && tog.dataset.homeSecLabel) || '';
+        const cnt = (tog.dataset && tog.dataset.homeSecCount) || '';
+        if (lbl) tog.setAttribute('aria-label', lbl + (cnt ? ' ' + cnt + '경기' : '') + ' ' + (collapsed ? '펼치기' : '접기'));
+      }
     });
   });
   const tog = el.querySelector('[data-home-ended-toggle]');
@@ -11686,11 +12630,12 @@ function bindHomeEvents(el) {
   }
 }
 function goHome() {
-  if (activeTab !== 'home') {
-    activeTab = 'home';
-    ssSet('sports-tab', 'home');
-    render();
-  }
+  /* v27.13: 🏠 탭·헤더 로고를 누르면 홈 안에서 어떤 필터를 보던 항상 '홈 · 전체'로 초기화 */
+  homeFilter = 'all';
+  ssSet('sports-home-filter', 'all');
+  activeTab = 'home';
+  ssSet('sports-tab', 'home');
+  render();
   scrollBoardTop();
 }
 
@@ -11850,10 +12795,27 @@ function rerenderKeepingScroll() {
 }
 /* ---------- 우측 고정 슬림 4버튼: 맨위 · 다음경기 · 티켓(배당 선택) · 내픽 ---------- */
 function fabNextMatch() {
-  const isSportTab = activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football';
+  /* v27.11: 홈 탭 — '다음'을 누르면 종목 필터를 전체 → 축구 → 배구 → 농구 → 전체 순환 (다른 종목 탭의 다음 경기 순환과 통일) */
+  if (activeTab === 'home') {
+    const order = ['all', 'football', 'volleyball', 'basketball'];
+    const labels = { all: '전체', football: '축구', volleyball: '배구', basketball: '농구' };
+    const cur = order.indexOf(homeFilter);
+    const nextFilter = order[(cur + 1 + order.length) % order.length];
+    homeFilter = nextFilter;
+    ssSet('sports-home-filter', homeFilter);
+    render();
+    scrollBoardTop();
+    showToast('홈 · ' + labels[nextFilter]);
+    return;
+  }
+  /* v27.7: ★ 즐겨찾기 포함 · renderMatchStrip()과 같은 stripMatches(activeTab) 순서·대상으로 통일 */
+  const isSportTab = activeTab === 'volleyball' || activeTab === 'basketball' || activeTab === 'football' || activeTab === 'favorites';
   if (isSportTab) {
-    const list = tabMatches(activeTab);
-    if (list.length < 2) { showToast('이 종목에는 다른 경기가 없어요'); return; }
+    const list = stripMatches(activeTab);
+    if (list.length < 2) {
+      showToast(activeTab === 'favorites' ? '즐겨찾기에 다른 경기가 없어요' : '이 종목에는 다른 경기가 없어요');
+      return;
+    }
     const curId = getSelectedMatchId(activeTab);
     let idx = -1;
     for (let i = 0; i < list.length; i++) if (list[i].id === curId) { idx = i; break; }
@@ -11890,13 +12852,12 @@ function fabGoTicket() {
   let blocks = [];
   if (list && list.querySelectorAll) blocks = list.querySelectorAll('[data-odds-anchor]');
   if (blocks.length) {
-    let sy = 0;
-    try { sy = (window && window.scrollY) || 0; } catch (e) {}
+    /* v27.7: 뷰포트 좌표(getBoundingClientRect)끼리 비교 — scrollY를 더하던 버그 수정 */
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       let bottom = 0;
       try { if (b.getBoundingClientRect) bottom = b.getBoundingClientRect().bottom; } catch (e) {}
-      if (bottom > sy + 80) { anchor = b; break; }
+      if (bottom > 80) { anchor = b; break; }
     }
     if (!anchor) anchor = blocks[0];
   }
@@ -11911,45 +12872,28 @@ function fabGoTicket() {
   try { if (anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 
-/* ---------- v22: 우측 유리 4버튼 활성 하이라이트 (탭·스크롤·탭 피드백) ---------- */
+/* ---------- v27.12: 우측 4버튼 파란불 통일 — 마지막으로 누른 버튼 1개만 활성 ---------- */
 const FAB_BTN_IDS = ['fabTop', 'fabNext', 'fabTicket', 'fabPicks'];
-function setFabActive(which) {
+const FAB_ID_BY_KEY = { top: 'fabTop', next: 'fabNext', ticket: 'fabTicket', picks: 'fabPicks' };
+let lastFabKey = 'top'; /* 초기 진입 시 '맨위' 파란불 */
+function setActiveFab(key) {
+  lastFabKey = FAB_ID_BY_KEY[key] ? key : 'top';
+  const activeId = FAB_ID_BY_KEY[lastFabKey];
   FAB_BTN_IDS.forEach(id => {
     const el = document.getElementById(id);
     if (!el || !el.classList || !el.classList.toggle) return;
-    const on = which === id;
+    const on = id === activeId;
     el.classList.toggle('is-active', on);
-    if (el.setAttribute) el.setAttribute('data-fab-active', on ? '1' : '0');
+    if (el.setAttribute) {
+      el.setAttribute('data-fab-active', on ? '1' : '0');
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   });
-}
-function fabOddsNear() {
-  const list = document.getElementById('list');
-  if (!list || !list.querySelectorAll) return false;
-  const anchors = list.querySelectorAll('[data-odds-anchor]');
-  if (!anchors.length) return false;
-  let vh = 800;
-  try { vh = (typeof window !== 'undefined' && window.innerHeight) || 800; } catch (e) {}
-  const bandTop = vh * 0.25;
-  const bandBottom = vh * 0.80;
-  for (let i = 0; i < anchors.length; i++) {
-    let top = 0;
-    let bottom = 0;
-    try {
-      const rc = anchors[i].getBoundingClientRect ? anchors[i].getBoundingClientRect() : null;
-      if (rc) { top = rc.top; bottom = rc.bottom; }
-    } catch (e) {}
-    if (bottom > bandTop && top < bandBottom) return true;
-  }
-  return false;
 }
 function updateSideFabActive() {
   if (typeof document === 'undefined') return;
-  if (activeTab === 'picks') { setFabActive('fabPicks'); return; }
-  let sy = 0;
-  try { sy = (typeof window !== 'undefined' && window.scrollY) || 0; } catch (e) {}
-  if (sy < 160) { setFabActive('fabTop'); return; }
-  if (fabOddsNear()) { setFabActive('fabTicket'); return; }
-  setFabActive('');
+  /* v27.12: 스크롤 위치에 따른 자동 변경 제거 — 항상 마지막으로 누른 버튼(lastFabKey) 1개만 파란불 */
+  setActiveFab(lastFabKey);
 }
 function flashFabTap(el) {
   if (!el || !el.classList || !el.classList.add) return;
@@ -11958,27 +12902,16 @@ function flashFabTap(el) {
   el.__fabTapTimer = setTimeout(() => { try { el.classList.remove('is-tap'); } catch (e) {} }, 280);
 }
 function bindSideFab() {
+  /* v27.5: .side-fab 항상 선명(opacity 1) — v27.4 터치 깨우기 타이머 제거 */
+  setActiveFab(activeTab === 'picks' ? 'picks' : 'top');
   const t = document.getElementById('fabTop');
-  if (t) t.addEventListener('click', () => { flashFabTap(t); setFabActive('fabTop'); scrollBoardTop(); });
+  if (t) t.addEventListener('click', () => { flashFabTap(t); setActiveFab('top'); scrollBoardTop(); });
   const nx = document.getElementById('fabNext');
-  if (nx) nx.addEventListener('click', () => { flashFabTap(nx); fabNextMatch(); });
+  if (nx) nx.addEventListener('click', () => { flashFabTap(nx); setActiveFab('next'); fabNextMatch(); });
   const tk = document.getElementById('fabTicket');
-  if (tk) tk.addEventListener('click', () => { flashFabTap(tk); fabGoTicket(); });
+  if (tk) tk.addEventListener('click', () => { flashFabTap(tk); setActiveFab('ticket'); fabGoTicket(); });
   const pk = document.getElementById('fabPicks');
-  if (pk) pk.addEventListener('click', () => { flashFabTap(pk); goToPicks(); });
-  if (typeof window !== 'undefined' && window.addEventListener) {
-    window.addEventListener('scroll', () => {
-      try {
-        if (typeof requestAnimationFrame === 'function') {
-          if (window.__fabRaf) return;
-          window.__fabRaf = 1;
-          requestAnimationFrame(() => { window.__fabRaf = 0; updateSideFabActive(); });
-          return;
-        }
-      } catch (e) {}
-      updateSideFabActive();
-    }, { passive: true });
-  }
+  if (pk) pk.addEventListener('click', () => { flashFabTap(pk); setActiveFab('picks'); goToPicks(); });
 }
 
 /* ---------- 📊 나의 손익 모달 바인딩 ---------- */
@@ -11989,6 +12922,27 @@ function bindPnlModal() {
   if (close) close.addEventListener('click', closePnlModal);
   const back = document.getElementById('pnlBackdrop');
   if (back) back.addEventListener('click', closePnlModal);
+  /* v27.8: 기간 탭(전체·일별·주간·월간·연간) 클릭 + 좌우 화살표/Home/End 키 이동 */
+  const tablist = document.getElementById('pnlRangeTabs');
+  if (tablist) {
+    const tabs = Array.prototype.slice.call(tablist.querySelectorAll('[data-pnl-range]'));
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => { setPnlRange(btn.getAttribute('data-pnl-range')); });
+    });
+    tablist.addEventListener('keydown', e => {
+      if (!e) return;
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0 || !tabs.length) return;
+      let i = 0;
+      for (let k = 0; k < tabs.length; k++) if (tabs[k].getAttribute('data-pnl-range') === pnlRange) i = k;
+      if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = tabs.length - 1;
+      if (e.preventDefault) e.preventDefault();
+      setPnlRange(tabs[i].getAttribute('data-pnl-range'));
+      if (tabs[i].focus) tabs[i].focus();
+    });
+  }
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('keydown', e => { if (e && e.key === 'Escape') closePnlModal(); });
   }
@@ -12000,6 +12954,7 @@ function bindTopPicksBtn() {
     activeTab = 'picks';
     try { ssSet('sports-tab', 'picks'); } catch (e) {}
     updMarkTabSeen('picks');
+    setActiveFab('picks'); /* v27.12: 상단 ★ 내 픽으로 직접 이동해도 '내픽' 파란불로 sync */
     render();
   });
 }
@@ -12007,7 +12962,7 @@ function bindRefreshBtn() {
   const btn = document.getElementById('refreshBtn');
   if (!btn) return;
   btn.addEventListener('click', () => {
-    try { location.reload(); } catch (e) {}
+    refreshFromDataJson(true);
   });
 }
 /* ---------- OneSignal 웹 푸시 알림 버튼 ---------- */
@@ -12959,6 +13914,7 @@ if (roundChangedAtBoot) {
   setTimeout(() => { try { showToast('새 회차(' + currentRoundLabel() + ')가 열려 지난 회차 내 픽을 정리했어요'); } catch (e) {} }, 300);
 }
 initUpdateIndicators();
+refreshFromDataJson(false);
 </script>
 <script>
 /* ---------- 홈 화면 앱 아이콘 미확인 알림 배지 정리 ----------
